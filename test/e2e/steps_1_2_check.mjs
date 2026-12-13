@@ -196,8 +196,17 @@ try {
   check((await cardBorder("b1_risks-other")) === RED && (await errorOf("b1_risks")) === msg("min_selected"), "B1 keeps its error until B1 is changed");
   await clickLabel("None identified");
   check(await waitFor(async () => (await errorOf("b1_risks")) === null && (await cardBorder("b1_risks-other")) !== RED, "b1 cleared"), "ticking B1 clears its error and red border at once");
+  check(
+    (await errorOf("b2_mitigation")) === null,
+    "B2's \"required\" error clears when B1 changes to only None identified (requiredUnless depends on B1)",
+  );
   await next();
   check((await errorOf("b3_change")) === msg("required"), "B3 = Yes: the follow-up is required");
+  await clickLabel("No");
+  check(await waitFor(async () => !(await visible("#b3_change")), "hidden for switch"), "B3 = No hides the follow-up and its error");
+  await clickLabel("Yes");
+  check(await waitFor(() => visible("#b3_change"), "shown again"), "B3 = Yes shows the follow-up again");
+  check((await errorOf("b3_change")) === null, "the follow-up's old error does not come back after B3 changes (showWhen depends on B3)");
   check((await errorOf("b2_mitigation")) === null, "B2 not required when only None identified is ticked [ASSUMPTION, PRD 6.2]");
   await fill("b3_change", "We changed our policy.");
   await clickLabel("No");

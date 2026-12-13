@@ -16,6 +16,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import { locationKey, locationPath, nextLocation, parseLocation, prevLocation, type Location } from "@/lib/steps";
 import { validateRendered, type Errors } from "@/lib/validation/rendered";
+import { errorKeysToClear } from "@/lib/validation/dependents";
 import { saveStep, type SaveInput } from "../actions";
 import type { ShellData } from "./data";
 
@@ -30,7 +31,7 @@ type ShellContext = ShellData & {
   savedOpen: boolean;
   closeSaved: () => void;
   values: (loc: Location) => Values;
-  setValue: (loc: Location, key: string, value: unknown) => void;
+  setValue: (loc: Location, key: string, value: unknown, changed?: string) => void;
   next: () => void;
   back: () => void;
   /** Call from a side-panel link's onClick: saves the current step, then the link navigates. */
@@ -190,15 +191,21 @@ export function ShellProvider({ data, children }: { data: ShellData; children: R
     (loc: Location) => store.current.get(keyOf(loc)) ?? saved[keyOf(loc)] ?? {},
     [saved],
   );
+  /**
+   * Store an answer. `changed` is the error key of what changed when it is
+   * deeper than `key` (a facts cell: key "figures", changed
+   * "figures.C2.1.now"). Clears that error and the errors of fields whose
+   * rules depend on it (errorKeysToClear). New errors only ever appear
+   * after Next (PRD 5.3), so this never adds one.
+   */
   const setValue = useCallback(
-    (loc: Location, key: string, value: unknown) => {
+    (loc: Location, key: string, value: unknown, changed: string = key) => {
       store.current.set(keyOf(loc), { ...values(loc), [key]: value });
-      // Changing a field clears its error at once. New errors only ever
-      // appear after Next (PRD 5.3), so this never adds one.
+      const clear = errorKeysToClear(loc, changed);
       setErrorState((s) => {
-        if (s.path !== pathname || !(key in s.errors)) return s;
+        if (s.path !== pathname || !clear.some((k) => k in s.errors)) return s;
         const rest = { ...s.errors };
-        delete rest[key];
+        for (const k of clear) delete rest[k];
         return { path: s.path, errors: rest };
       });
       rerender((n) => n + 1);
