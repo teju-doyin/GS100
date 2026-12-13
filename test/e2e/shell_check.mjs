@@ -1,154 +1,39 @@
 // Browser check of the application shell (step 6, PRD 4.2, 5.1, 5.7, 8)
-// against a running app and the LOCAL Supabase stack. Drives headless Edge
-// (or Chrome) over the DevTools protocol, so it needs no test framework.
-// Prints PASS/FAIL lines and exits 1 on any failure.
+// against a running app and the LOCAL Supabase stack. Prints PASS/FAIL lines
+// and exits 1 on any failure. Harness and env vars: test/e2e/lib/browser.mjs.
 //
 // Usage (from the repo, app running on BASE_URL against local Supabase):
 //   node test/e2e/shell_check.mjs
-// Optional env: BASE_URL (http://localhost:3000), DB_CONTAINER
-// (supabase_db_gs100), EDGE_PATH (browser executable), SCREENSHOT_DIR
-// (test/e2e/screenshots, git-ignored).
+//
+// Steps 1 and 2 have real fields (checked by steps_1_2_check.mjs); here their
+// answers are written straight to the draft so the shell can be checked alone.
 //
 // While it runs it briefly: adds a trigger that refuses saves (failed-save
 // check), switches save_later_enabled off, and deletes its own draft
 // (expired-draft check). It puts everything back and deletes the drafts and
 // users it created. Never point it at a shared or production database.
-import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import {
+  BASE,
+  UUID,
+  check,
+  dbNow,
+  deleteDraftsSince,
+  finish,
+  newestDraft as newestSince,
+  openBrowser,
+  sql,
+  VALID_A_AND_B_SQL,
+} from "./lib/browser.mjs";
 
-const BASE = process.env.BASE_URL ?? "http://localhost:3000";
-const DB_CONTAINER = process.env.DB_CONTAINER ?? "supabase_db_gs100";
-const OUT = process.env.SCREENSHOT_DIR ?? fileURLToPath(new URL("./screenshots/", import.meta.url));
-const PORT = 9333;
+const page = await openBrowser();
+const { evaluate, waitFor, path, bodyText, visible, clickSel, clickButton, shot, viewport, goto, consoleErrors, dialogs } = page;
 
-const BROWSERS = [
-  process.env.EDGE_PATH,
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/usr/bin/microsoft-edge",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-].filter(Boolean);
-const BROWSER = BROWSERS.find((p) => existsSync(p));
-if (!BROWSER) {
-  console.log("FAIL  no Edge or Chrome found; set EDGE_PATH");
-  process.exit(1);
-}
-
-mkdirSync(OUT, { recursive: true });
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const sql = (q) =>
-  execFileSync("docker", ["exec", DB_CONTAINER, "psql", "-U", "postgres", "-tAc", q], { encoding: "utf8" }).trim();
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-
-let failures = 0;
-const check = (ok, label) => {
-  console.log(`${ok ? "PASS" : "FAIL"}  ${label}`);
-  if (!ok) failures++;
-};
-
-const profile = mkdtempSync(join(tmpdir(), "gs100-shell-"));
-const browser = spawn(BROWSER, [
-  "--headless=new",
-  `--remote-debugging-port=${PORT}`,
-  `--user-data-dir=${profile}`,
-  "--no-first-run",
-  "--disable-gpu",
-  // Headless pages can drop to visibilityState "hidden", which stops
-  // requestAnimationFrame: React then never reveals streamed Suspense
-  // content and the page looks blank. Keep the page treated as visible.
-  "--disable-renderer-backgrounding",
-  "--disable-backgrounding-occluded-windows",
-  "--disable-background-timer-throttling",
-  "about:blank",
-]);
-
-let wsUrl;
-for (let i = 0; i < 50 && !wsUrl; i++) {
-  try {
-    const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-    wsUrl = list.find((t) => t.type === "page")?.webSocketDebuggerUrl;
-  } catch {}
-  if (!wsUrl) await sleep(300);
-}
-const ws = new WebSocket(wsUrl);
-await new Promise((r) => (ws.onopen = r));
-let nextId = 0;
-const pending = new Map();
-const consoleErrors = [];
-ws.onmessage = (e) => {
-  const m = JSON.parse(e.data);
-  if (m.id && pending.has(m.id)) {
-    pending.get(m.id)(m);
-    pending.delete(m.id);
-  }
-  if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") {
-    consoleErrors.push(m.params.args.map((a) => a.value ?? a.description ?? "").join(" ").split("\n")[0]);
-  }
-  if (m.method === "Runtime.exceptionThrown") consoleErrors.push(m.params.exceptionDetails.text);
-  // A dialog (e.g. "Leave site?" while a save is pending) would freeze the
-  // page: record it and accept it so the run can continue.
-  if (m.method === "Page.javascriptDialogOpening") {
-    dialogs.push(`${m.params.type}: ${m.params.message}`);
-    ws.send(JSON.stringify({ id: ++nextId, method: "Page.handleJavaScriptDialog", params: { accept: true } }));
-  }
-};
-const dialogs = [];
-const send = (method, params = {}) =>
-  new Promise((res, rej) => {
-    const id = ++nextId;
-    pending.set(id, (m) => (m.error ? rej(new Error(`${method}: ${m.error.message}`)) : res(m.result)));
-    ws.send(JSON.stringify({ id, method, params }));
-  });
-const evaluate = async (expression) =>
-  (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
-const waitFor = async (fn, label, ms = 30000) => {
-  const t0 = Date.now();
-  while (Date.now() - t0 < ms) {
-    try {
-      if (await fn()) return true;
-    } catch {}
-    await sleep(250);
-  }
-  console.log(`      (timed out waiting for: ${label})`);
-  return false;
-};
-const path = () => evaluate("location.pathname");
-const bodyText = () => evaluate("document.body.innerText");
-const visible = (sel) =>
-  evaluate(`[...document.querySelectorAll(${JSON.stringify(sel)})].some(e => e.offsetParent !== null)`);
-const clickSel = (sel) =>
-  evaluate(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(sel)})].find(x => x.offsetParent !== null); if (!e) return false; e.click(); return true; })()`);
-const clickButton = (label) =>
-  evaluate(`(() => { const e = [...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') || b.innerText).trim() === ${JSON.stringify(label)} && b.offsetParent !== null); if (!e) return false; e.click(); return true; })()`);
-const shot = async (name) => {
-  const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
-  writeFileSync(join(OUT, `${name}.png`), Buffer.from(r.data, "base64"));
-};
-const viewport = (width, height, mobile = false) =>
-  send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
-const goto = async (url) => {
-  await send("Page.bringToFront");
-  await send("Page.navigate", { url });
-  await waitFor(() => evaluate("document.readyState === 'complete'"), `load ${url}`);
-};
-
-const started = sql("select now()");
-const newestDraft = () =>
-  sql(`select id from public.applications where status = 'draft' and created_at > '${started}' order by created_at desc limit 1`);
+const started = dbNow();
+const newestDraft = () => newestSince(started);
 let draft = null;
 const draftRow = () => sql(`select last_step || '|' || visited_steps::text from public.applications where id = '${draft}'`);
 
 try {
-  await send("Page.enable");
-  await send("Runtime.enable");
-  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await viewport(1280, 1100);
 
   // 1. Start application → step 1
@@ -163,6 +48,11 @@ try {
   check(t1.toUpperCase().includes("PART A · NOT SCORED"), "eyebrow Part A · Not scored");
   check(t1.includes("Save and continue later"), "Save and continue later shown (setting on)");
   await shot("desktop-step1");
+
+  // Steps 1 and 2 answered (their forms are checked by steps_1_2_check.mjs).
+  sql(`update public.applications set ${VALID_A_AND_B_SQL} where id = '${draft}'`);
+  await goto(`${BASE}/apply/step/1`);
+  check(await waitFor(async () => (await evaluate("document.getElementById('a_business_name')?.value")) === "Test Business Ltd", "saved answers shown"), "a resumed draft shows its saved answers");
 
   // 2. Next: saves silently, updates last_step, moves on
   await clickButton("Next");
@@ -268,23 +158,9 @@ try {
   check(consoleErrors.length === 0, `no errors in the browser console${consoleErrors.length ? `: ${consoleErrors[0]}` : ""}`);
   check(dialogs.length === 0, `no unexpected browser dialogs${dialogs.length ? `: ${dialogs.join("; ")}` : ""}`);
 } catch (e) {
-  failures++;
-  console.log(`FAIL  script error: ${e.message}`);
+  check(false, `script error: ${e.message}`);
 } finally {
-  // Delete every draft (and its owner) this run created; nothing older.
-  const rows = sql(`select id || '|' || owner_id from public.applications where status = 'draft' and created_at > '${started}'`);
-  for (const row of rows.split("\n").filter(Boolean)) {
-    const [app, owner] = row.split("|");
-    if (UUID.test(app)) sql(`delete from public.applications where id = '${app}'`);
-    if (UUID.test(owner)) sql(`delete from auth.users where id = '${owner}' and not exists (select 1 from public.applications where owner_id = '${owner}')`);
-  }
-  ws.close();
-  browser.kill();
-  await sleep(500);
-  try {
-    rmSync(profile, { recursive: true, force: true });
-  } catch {}
+  deleteDraftsSince(started);
+  await page.close();
 }
-console.log(failures === 0 ? "== all passed" : `== ${failures} failed`);
-console.log(`(screenshots in ${OUT})`);
-process.exit(failures ? 1 : 0);
+finish();

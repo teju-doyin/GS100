@@ -27,3 +27,6 @@ export function OptionCard({ type, label, className = "", ...props }: OptionCard
     </label>
   );
 }
+
+/** Red border for cards in a group with an error (PRD 5.3), same as invalid inputs (screen 02). */
+export const INVALID_CARD = "border-error! ring-1 ring-error";

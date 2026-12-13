@@ -54,6 +54,11 @@ export function stepDef(n: number): StepDef {
 /** Where the applicant is: a step, and for an entered category its sub-step. */
 export type Location = { step: number; sub: SubKey | null };
 
+/** A stable key for a location's answers, e.g. "1/" or "4/star". */
+export function locationKey({ step, sub }: Location): string {
+  return `${step}/${sub ?? ""}`;
+}
+
 export function locationPath({ step, sub }: Location): string {
   if (step === REVIEW_STEP) return "/apply/review";
   return sub ? `/apply/step/${step}/${sub}` : `/apply/step/${step}`;

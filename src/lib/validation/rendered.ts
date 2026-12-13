@@ -30,7 +30,31 @@ const SECTION_FIELDS: Record<SectionKey, Field[]> = {
  *   categories: sub-steps built (the same for every category)
  */
 export const RENDERED: { sections: Record<SectionKey, readonly string[]>; categories: Record<SubKey, boolean> } = {
-  sections: { A: [], B: [], D: [], E: [], declarations: [] },
+  sections: {
+    // Step 1, Part A: every field (group fields by their child ids).
+    A: [
+      "a_business_name",
+      "a_company_number",
+      "a_website",
+      "a_year_founded",
+      "a_sector",
+      "a_employees_fte",
+      "a_turnover_last12",
+      "a_turnover_prev12",
+      "a_description",
+      "a_contact_name",
+      "a_contact_role",
+      "a_contact_email",
+      "a_contact_phone",
+      "a_nominated_by",
+      "a_eligible",
+    ],
+    // Step 2, Part B: every field (b3_change only while B3 = Yes).
+    B: ["b1_risks", "b2_mitigation", "b3_complaint", "b3_change"],
+    D: [],
+    E: [],
+    declarations: [],
+  },
   categories: { facts: false, applies: false, stand: false, star: false, evidence: false },
 };
 
@@ -48,6 +72,12 @@ type Values = Record<string, unknown>;
 
 function isSection(key: StepKey): key is SectionKey {
   return key in SECTION_FIELDS;
+}
+
+/** The field definitions of a section step (Part A, B, D, E, declarations); [] otherwise. */
+export function sectionFieldsOf(loc: Location): Field[] {
+  const def = stepDef(loc.step);
+  return isSection(def.key) ? SECTION_FIELDS[def.key] : [];
 }
 
 /** The input keys a location may send, given what it renders. */

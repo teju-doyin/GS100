@@ -63,7 +63,7 @@ export async function saveStep(input: SaveInput): Promise<SaveResult> {
     if (readError) return { ok: false, retry: true };
     if (!app) return { ok: false, retry: false, reason: "no_draft" };
 
-    const writes = draftWrites(loc, values);
+    const writes = draftWrites(loc, values, errors);
 
     if (writes.category) {
       const { error } = await db
@@ -71,13 +71,13 @@ export async function saveStep(input: SaveInput): Promise<SaveResult> {
         .upsert({ application_id: app.id, category: writes.category.code, ...writes.category.row }, {
           onConflict: "application_id,category",
         });
-      if (error) return { ok: false, retry: true };
+      if (error) return { ok: false, retry: retryable(error) };
     }
     if (writes.cpp) {
       const { error } = await db
         .from("application_cpp")
         .upsert({ application_id: app.id, ...writes.cpp }, { onConflict: "application_id" });
-      if (error) return { ok: false, retry: true };
+      if (error) return { ok: false, retry: retryable(error) };
     }
 
     const leaving = !(intent === "next" && hasErrors);
@@ -90,10 +90,19 @@ export async function saveStep(input: SaveInput): Promise<SaveResult> {
         attention_steps: intent === "next" ? attentionAfterNext(app.attention_steps, step, hasErrors) : app.attention_steps,
       })
       .eq("id", app.id);
-    if (error) return { ok: false, retry: true };
+    if (error) return { ok: false, retry: retryable(error) };
 
     return { ok: true, errors };
   } catch {
     return { ok: false, retry: true };
   }
+}
+
+/**
+ * A database refusal that sending the same answers again cannot fix: bad
+ * data (SQLSTATE class 22) or a broken constraint (class 23), e.g. text over
+ * a column's length limit. Anything else (network, timeout) is retried.
+ */
+function retryable(error: { code?: string }): boolean {
+  return !/^2[23]/.test(error.code ?? "");
 }

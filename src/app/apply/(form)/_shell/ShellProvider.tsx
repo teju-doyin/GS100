@@ -14,7 +14,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { locationPath, nextLocation, parseLocation, prevLocation, type Location } from "@/lib/steps";
+import { locationKey, locationPath, nextLocation, parseLocation, prevLocation, type Location } from "@/lib/steps";
 import { validateRendered, type Errors } from "@/lib/validation/rendered";
 import { saveStep, type SaveInput } from "../actions";
 import type { ShellData } from "./data";
@@ -47,15 +47,24 @@ export function useShell(): ShellContext {
 }
 
 const RETRY_MS = [2000, 5000, 10000, 20000, 30000];
-const keyOf = (loc: Location) => `${loc.step}/${loc.sub ?? ""}`;
+const keyOf = locationKey;
 
+const FOCUSABLE = "input:not([type=hidden]), select, textarea";
+
+/**
+ * PRD 5.1: scroll to and focus the first invalid field, in the order the
+ * fields appear on the page. A group (fieldset) focuses its first control.
+ */
 function focusFirstInvalid(errors: Errors) {
-  const first = Object.keys(errors)[0];
-  if (!first) return;
-  const el =
-    document.getElementById(first) ?? document.querySelector<HTMLElement>(`[data-field="${CSS.escape(first)}"]`);
-  el?.scrollIntoView({ block: "center" });
-  el?.focus();
+  const found = Object.keys(errors)
+    .map((k) => document.getElementById(k) ?? document.querySelector<HTMLElement>(`[data-field="${CSS.escape(k)}"]`))
+    .filter((el): el is HTMLElement => el !== null);
+  found.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  const el = found[0];
+  if (!el) return;
+  const target = el.matches(FOCUSABLE) ? el : el.querySelector<HTMLElement>(FOCUSABLE);
+  el.scrollIntoView({ block: "center" });
+  target?.focus({ preventScroll: true });
 }
 
 export function ShellProvider({ data, children }: { data: ShellData; children: ReactNode }) {
@@ -175,11 +184,27 @@ export function ShellProvider({ data, children }: { data: ShellData; children: R
   }, [pump]);
 
   // --- answers -------------------------------------------------------------
-  const values = useCallback((loc: Location) => store.current.get(keyOf(loc)) ?? {}, []);
-  const setValue = useCallback((loc: Location, key: string, value: unknown) => {
-    store.current.set(keyOf(loc), { ...(store.current.get(keyOf(loc)) ?? {}), [key]: value });
-    rerender((n) => n + 1);
-  }, []);
+  // What is typed on this visit wins; otherwise what the draft has saved.
+  const saved = data.saved;
+  const values = useCallback(
+    (loc: Location) => store.current.get(keyOf(loc)) ?? saved[keyOf(loc)] ?? {},
+    [saved],
+  );
+  const setValue = useCallback(
+    (loc: Location, key: string, value: unknown) => {
+      store.current.set(keyOf(loc), { ...values(loc), [key]: value });
+      // Changing a field clears its error at once. New errors only ever
+      // appear after Next (PRD 5.3), so this never adds one.
+      setErrorState((s) => {
+        if (s.path !== pathname || !(key in s.errors)) return s;
+        const rest = { ...s.errors };
+        delete rest[key];
+        return { path: s.path, errors: rest };
+      });
+      rerender((n) => n + 1);
+    },
+    [values, pathname],
+  );
 
   // New page: move focus to its heading for screen readers.
   useEffect(() => {

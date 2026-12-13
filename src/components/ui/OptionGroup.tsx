@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { toggleOption } from "@/lib/options";
 import { FieldError } from "./FieldError";
-import { OptionCard } from "./OptionCard";
+import { INVALID_CARD, OptionCard } from "./OptionCard";
 import { StatementCard } from "./StatementCard";
 
 export type GroupOption = { value: string | number; label: string; exclusive?: boolean };
@@ -34,6 +34,7 @@ export function OptionGroup(props: OptionGroupProps) {
   const helperId = `${id}-helper`;
   const errorId = `${id}-error`;
   const describedBy = [helper && helperId, error && errorId].filter(Boolean).join(" ") || undefined;
+  const cardClass = error ? INVALID_CARD : undefined;
 
   return (
     <fieldset id={id} aria-describedby={describedBy} aria-invalid={error ? true : undefined}>
@@ -57,6 +58,7 @@ export function OptionGroup(props: OptionGroupProps) {
                 value={key}
                 label={opt.label}
                 disabled={disabled}
+                className={cardClass}
                 checked={props.value.includes(key)}
                 onChange={(e) =>
                   props.onChange(
@@ -82,6 +84,7 @@ export function OptionGroup(props: OptionGroupProps) {
               value={key}
               label={opt.label}
               disabled={disabled}
+              className={cardClass}
               checked={checked}
               onChange={onChange}
             />
@@ -94,6 +97,7 @@ export function OptionGroup(props: OptionGroupProps) {
               value={key}
               label={opt.label}
               disabled={disabled}
+              className={cardClass}
               checked={checked}
               onChange={onChange}
             />

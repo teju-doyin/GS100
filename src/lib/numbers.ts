@@ -1,0 +1,20 @@
+/**
+ * Number fields (year, employees, turnover) are typed as text, so nothing
+ * the applicant types is lost or blocked. What they type becomes the value
+ * the shared schemas check:
+ *   ""                     → null    ("required" if the field is required)
+ *   "1,250,000" / "22.5"   → number  (thousands commas and spaces allowed)
+ *   anything else          → the text as typed ("invalid")
+ */
+export function parseNumberInput(text: string): number | string | null {
+  const trimmed = text.trim();
+  if (trimmed === "") return null;
+  const plain = trimmed.replace(/(?<=\d)[,\s](?=\d{3}(\D|$))/g, "");
+  return /^-?\d+(\.\d+)?$/.test(plain) ? Number(plain) : trimmed;
+}
+
+/** The text to show for a stored value. */
+export function numberInputText(value: unknown): string {
+  if (typeof value === "number") return String(value);
+  return typeof value === "string" ? value : "";
+}

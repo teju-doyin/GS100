@@ -1,8 +1,8 @@
 import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
 import { percentComplete, stepStatuses, type StepStatus } from "@/lib/progress";
-import { STEPS, SUB_KEYS, type Location } from "@/lib/steps";
-import { pickRendered, RENDERED, validateRendered } from "@/lib/validation/rendered";
+import { locationKey, STEPS, SUB_KEYS, type Location } from "@/lib/steps";
+import { pickRendered, RENDERED, renderedKeys, validateRendered } from "@/lib/validation/rendered";
 
 export type ShellData = {
   statuses: Record<number, StepStatus>;
@@ -10,6 +10,12 @@ export type ShellData = {
   visited: number[];
   notEntered: number[];
   saveLaterEnabled: boolean;
+  /**
+   * Saved answers of the built steps, by locationKey, so a resumed draft
+   * shows them. Only the fields each step renders; the applicant's own
+   * draft only (row-level security).
+   */
+  saved: Record<string, Row>;
 };
 
 type Row = Record<string, unknown>;
@@ -59,7 +65,18 @@ export async function loadShell(): Promise<ShellData | null> {
     valid,
   });
 
+  // Section steps (Part A, B, D, declarations from applications; Part E from
+  // application_cpp). Category sub-steps join this when they are built.
+  const saved: Record<string, Row> = {};
+  for (const def of STEPS) {
+    if (def.category || def.key === "review") continue;
+    const loc = { step: def.n, sub: null };
+    if (renderedKeys(loc).length === 0) continue;
+    saved[locationKey(loc)] = pickRendered(loc, (def.key === "E" ? (cpp ?? {}) : app) as Row);
+  }
+
   return {
+    saved,
     statuses,
     percent: percentComplete(statuses),
     visited: app.visited_steps,
