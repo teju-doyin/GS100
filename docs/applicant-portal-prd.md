@@ -1,12 +1,13 @@
 # Alitheia UK Gender Smart 100: Applicant Portal PRD
 
-**Version:** 0.3 (draft for build)
-**Date:** 11 December 2026
+**Version:** 0.4 (draft for build)
+**Date:** 13 December 2026
 **Author:** Teju (AI & Digital Innovation, Alitheia Capital)
 **Status:** Draft for build. Items marked **[OPEN]** need a decision before or during development.
 **Prototype:** https://claude.ai/artifact/BQKRpfofVFEMs4h5S8xdWm (page "Applicant portal")
 **Changes in 0.2:** added section 9.5 (search, sharing and discoverability); decisions 13 to 19; open questions 17 to 20; the dates in section 12 are no longer the working dates.
 **Changes in 0.3:** decisions of 8 to 11 December (11 confirmed, 20 to 31): stack; PDF-only evidence; STAR Result prompts say 36 months; save and resume with an anonymous session; buttons Back, Next, Save and continue later; answers locked after submission; no confirmation email or reference number; Part E in its own table; Gender Spectrum report generated on submission (new section 4.4, now in scope); 8 March 2027 confirmed for the list announcement. Sections 1, 3 to 9, 11, 12 and 14 updated to match. `form-content.json` is now version 0.3.
+**Changes in 0.4:** report template with conditional text by spectrum level (section 4.4 rewritten); new `docs/report-content.json`; decisions 32 to 35; open questions 25 to 27.
 
 ---
 
@@ -15,6 +16,7 @@
 This PRD is the build reference for the applicant portal. When sources disagree, use this order of precedence:
 
 1. **`docs/form-content.json`**: machine-readable version of the UK100 application questions (Word document), with field IDs, option codes and validation rules. It is the source of truth for the exact wording, options and order of every question, and section 6 of this PRD reproduces the same wording. Do not reword questions, options or instructions; if wording changes, update the JSON first.
+   **`docs/report-content.json`** has the same status for the Gender Spectrum report: it holds every piece of report text, shared and per level. Do not reword report text in code; change the JSON first.
 2. **This PRD**: behaviour, validation, rules, data and decisions.
 3. **The prototype**: visual and interaction reference. It runs on sample data and stores nothing. Where it differs from a decision in this PRD (for example button labels), the PRD wins.
 4. **The concept deck** (*Alitheia UK Gender Smart 100 Concept Deck*, 17 Nov 2026): programme context, eligibility, scoring and dates.
@@ -190,13 +192,50 @@ Rules:
 
 ### 4.4 Gender Spectrum report [DECIDED]
 
+**Generation and delivery**
+
 - **When:** generated as part of submission and shown on the confirmation page straight away.
 - **Delivery:** on screen, with a **Download PDF** button. No email.
 - **PDF generation:** in the browser, from the data already on the confirmation page (for example with `@react-pdf/renderer`). The server cannot fetch the application again for the applicant once it is detached.
-- **Basis:** the applicant's own "Where you stand" answers, calculated as in 11.1. **The report says it is based on the applicant's own answers**, not on reviewers' assessment. **[TBC: exact wording, part of the report design]**
 - **Same result everywhere:** the submit function calculates the spectrum once and stores it with the application. The report and the reviewer dashboard both read the stored result; neither recalculates it.
-- **Design and copy:** the project lead's report design **[TBC: to be added to `docs/design/report/`]**, including the text for each spectrum level and what the report shows (at least the overall position and the highest category position, 11.1).
+- **Basis:** the applicant's own "Where you stand" answers, calculated as in 11.1. The report says so ("About this report").
 - Spectrum labels stay hidden **while** the applicant answers (decision 9). They appear only in the report, after the answers are locked.
+
+**One template, conditional text** [DECIDED, decision 32]
+
+Every applicant gets the same two-page layout (the project lead's design, Gender Proactive sample, in `docs/design/report/`). What changes is the text, in three ways. All text lives in `docs/report-content.json`.
+
+1. **Filled in from the applicant's answers** (same rule for every level):
+   - business name and submission date
+   - the four-step spectrum bar, with "You are here" on the overall position
+   - one row per category: level label, a bar filled to that level, and "You chose: …" quoting the chosen statement word for word from `form-content.json`; a skipped category shows "Not entered"
+   - the **"Your strongest category"** badge on **every** entered category that has the highest position (decision 34)
+2. **Chosen by the overall position** (four versions, `levels.1` to `levels.4`):
+
+   | Part | Gender Negative | Gender Aware | Gender Proactive | Gender Strategic |
+   |---|---|---|---|---|
+   | Headline | "Your business can be said to be {level}." (shared pattern) | same | same | same |
+   | "This means…" text | [TBC] | [TBC] | from the design | [TBC] |
+   | Page 2 heading | From Gender Negative to Gender Aware | From Gender Aware to Gender Proactive | From Gender Proactive to Gender Strategic | **Staying Gender Strategic** (decision 33) |
+   | Three steps | [TBC] | [TBC] | from the design | [TBC] |
+   | Case study | a portfolio company that moved from Negative to Aware [TBC] | Aware to Proactive [TBC] | Proactive to Strategic [TBC] | **none**: the section is left out (decision 35) |
+
+3. **The same for everyone:** page headers and footers, section titles, the case study introduction and labels, and "About this report".
+
+**Case studies** [DECIDED, decision 35]
+
+- A different Alitheia portfolio company for each level (Negative, Aware, Proactive). Companies are chosen after research **[TBC]**. The design's sample company is not used.
+- Each shows the before and after levels, the situation, the task and what Alitheia achieved, with figures.
+- Gender Strategic has no case study, for now.
+- **[OPEN]** Each company's agreement to its story being shown to every applicant (open question 26).
+
+**Removed from the design**
+
+- The **reference number** line (decision 28). The page 1 line reads "Submitted {date}" only.
+
+**Placeholders**
+
+- Text not yet written stays in `report-content.json` as `[TBC: …]` and is shown as-is. It is never invented. The report can ship with placeholders for levels whose text is not ready only if the project lead agrees (open question 25).
 
 ---
 
@@ -816,7 +855,7 @@ Held in the database settings table, so they can change without a redeploy:
 
 - **Alitheia | UK Gender Smart 100 lockup:** taken from deck slide 14, transparent PNG.
 - **Alitheia logo** and **UK Gender Smart 100 logo:** separate PNGs, split from the same lockup for the stacked mobile layout.
-- **Gender Spectrum report design:** ready (project lead). **[TBC: add to `docs/design/report/`]**
+- **Gender Spectrum report design:** two pages, Gender Proactive sample (project lead, 13 Dec 2026). Kept in `docs/design/report/`. Text in `docs/report-content.json`.
 - **[TBC]:**
   - official vector logo files
   - a square mark for the landing title row (also used for the favicon)
@@ -917,6 +956,10 @@ The deck's original dates, kept for reference only: call opens 7 Dec 2026; call 
 | 29 | Part E is stored in its own table with its own access rules (6.10, 7) | DECIDED (8 Dec) |
 | 30 | The Gender Spectrum report is generated on submission and shown on the confirmation page with a Download PDF button. It is based on the applicant's own answers and says so. The submit function calculates the spectrum once and stores it, so the report and dashboard match. Report generation moves into scope (4.4) | DECIDED (11 Dec) |
 | 31 | The confirmation page keeps "What happens next": the report is not the end of the process. The list announcement on 8 March 2027 is a working date (4.3, 12) | DECIDED (11 Dec) |
+| 32 | The report is one template with conditional text: parts filled from the answers, parts chosen by the overall position (four versions), parts shared. All report text lives in `docs/report-content.json` (4.4) | DECIDED (13 Dec) |
+| 33 | Gender Strategic report: page 2 becomes "Staying Gender Strategic" (4.4) | DECIDED (13 Dec) |
+| 34 | "Your strongest category" badge goes on every entered category that shares the highest position (4.4) | DECIDED (13 Dec) |
+| 35 | Case studies: a different portfolio company for Negative, Aware and Proactive, chosen after research; none for Strategic, for now; the reference number is removed from the report (4.4) | DECIDED (13 Dec) |
 
 ## 14. Open questions
 
@@ -937,7 +980,9 @@ The deck's original dates, kept for reference only: call opens 7 Dec 2026; call 
 22. **Malware scanning** for uploaded PDFs: needed for launch?
 23. **Evidence helper text** (5.6) mentions photos and emails, which must now be saved as PDF. Adjust?
 24. **Wording [TBC]:** "Save and continue later" message, "Not saved yet" notice, "temporarily unavailable" message, the confirmation page's download notice.
-25. **Report design and copy:** add the design to `docs/design/report/`, with the text for each spectrum level and the "based on your own answers" line.
+25. **Report text for Gender Negative, Aware and Strategic:** the "This means…" text and three steps for each, and the "Staying Gender Strategic" heading. Can the portal launch with placeholders if this isn't ready by 31 December?
+26. **Case study companies:** which portfolio company for each of Negative, Aware and Proactive (research pending), and each company's agreement to its story being shown to applicants.
+27. **Report year:** the eyebrow reads "Your Gender Spectrum report · 2027". Fixed, or taken from config for future editions?
 
 **Closed in 0.3:** 1 (decision 22), 2 (decision 23, for now), 3 (decision 24), 4 and 5 (decision 28), 6 (decision 30), 10 (decision 21), 14 (decision 26), 15 (decision 27).
 

@@ -1,9 +1,9 @@
 {
   "meta": {
     "name": "Alitheia UK Gender Smart 100 application form",
-    "version": "0.2",
-    "updated": "2026-12-08",
-    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only.",
+    "version": "0.3",
+    "updated": "2026-12-11",
+    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only. Version 0.3 (11 Dec 2026, decisions of the project lead): no closing date until the new dates are set (the days-left counter stays hidden); the list announcement on 8 March 2027 is the only confirmed key date; tie-break is the lower position; the Gender Spectrum report is generated on submission.",
     "rules": [
       "Do not reword labels, options or prompts without updating this file and the PRD decisions log.",
       "Store option 'value' codes, not labels.",
@@ -16,24 +16,12 @@
     "programmeNameFallback": "Alitheia UK Gender Forward 100",
     "listSize": 100,
     "pilotListSize": 50,
-    "closingDate": "2027-02-01",
+    "closingDate": null,
     "contactEmail": "[TBC]",
     "keyDates": [
       {
-        "date": "2026-12-07",
-        "label": "Call opens"
-      },
-      {
-        "date": "2027-02-01",
-        "label": "Call closes and assessment begins"
-      },
-      {
         "date": "2027-03-08",
         "label": "List announced on International Women's Day"
-      },
-      {
-        "date": "2027-04-15",
-        "label": "Alitheia Gender Smart Business Summit, London"
       }
     ],
     "evidence": {
@@ -42,7 +30,9 @@
       "maxItems": 3,
       "maxTotalBytes": 10485760,
       "gaugeWarnAt": 0.8,
-      "acceptedTypes": ["application/pdf"]
+      "acceptedTypes": [
+        "application/pdf"
+      ]
     },
     "minCategoriesEntered": 1,
     "maxCategoriesEntered": 5
@@ -75,8 +65,16 @@
       }
     ],
     "method": "mode of where_you_stand across entered categories",
-    "tieBreak": "lower [OPEN: confirm]",
-    "alsoReport": "highest category position"
+    "tieBreak": "lower",
+    "alsoReport": "highest category position",
+    "report": {
+      "generatedOn": "submission",
+      "delivery": "Shown on the confirmation page, with a Download PDF button. No email.",
+      "basis": "The applicant's own 'Where you stand' answers. The report says so.",
+      "storedResult": "Calculated once by the submit function and stored with the application; the report and the reviewer dashboard read the stored result.",
+      "design": "[TBC: project lead's report design, to be added to docs/design/report/]",
+      "copy": "[TBC: comes with the report design]"
+    }
   },
   "steps": [
     {
@@ -208,7 +206,10 @@
         "required": true,
         "min": 0,
         "softWarning": {
-          "outside": [5, 250],
+          "outside": [
+            5,
+            250
+          ],
           "message": "The list is open to businesses with 5 to 250 employees."
         }
       },
@@ -376,7 +377,9 @@
         "required": true,
         "requiredUnless": {
           "field": "b1_risks",
-          "equalsOnly": ["none_identified"]
+          "equalsOnly": [
+            "none_identified"
+          ]
         },
         "note": "requiredUnless is an assumption; see PRD."
       },
@@ -448,7 +451,10 @@
               "label": "Share of the business owned by women (%)",
               "type": "percentage",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "max": 100
             },
@@ -458,7 +464,10 @@
               "label": "Number of founders or co-founders",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -467,7 +476,10 @@
               "label": "Of whom women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c1_fig_2"
             }
@@ -646,7 +658,10 @@
               "label": "Number of people in senior management",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -655,7 +670,10 @@
               "label": "Of whom women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c2_fig_1"
             },
@@ -665,7 +683,10 @@
               "label": "Number of people on your board or equivalent",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -674,7 +695,10 @@
               "label": "Of whom women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c2_fig_3"
             }
@@ -857,7 +881,10 @@
               "label": "Number of people working in the business, including part-time and contract staff",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -866,7 +893,10 @@
               "label": "Of whom women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c3_fig_1"
             },
@@ -876,7 +906,10 @@
               "label": "Gender pay gap (%), if you calculate it",
               "type": "percentage",
               "required": false,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": null,
               "max": 100
             }
@@ -1067,7 +1100,10 @@
               "label": "Number of customers or users",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -1076,7 +1112,10 @@
               "label": "Share who are women or girls (%)",
               "type": "percentage",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "max": 100
             }
@@ -1255,7 +1294,10 @@
               "label": "Number of suppliers, distributors and contractors",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -1264,7 +1306,10 @@
               "label": "Of whom owned or led by women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c5_fig_1"
             },
@@ -1274,7 +1319,10 @@
               "label": "Share of spend with women-owned or women-led businesses (%), if you track it",
               "type": "percentage",
               "required": false,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "max": 100
             }

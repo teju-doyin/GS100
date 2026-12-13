@@ -1,0 +1,106 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { toggleOption } from "@/lib/options";
+import { FieldError } from "./FieldError";
+import { OptionCard } from "./OptionCard";
+import { StatementCard } from "./StatementCard";
+
+export type GroupOption = { value: string | number; label: string; exclusive?: boolean };
+
+type Common = {
+  id: string;
+  /** Form field name, e.g. "c1_applies". */
+  name: string;
+  legend: ReactNode;
+  helper?: ReactNode;
+  error?: string | null;
+  options: readonly GroupOption[];
+  disabled?: boolean;
+};
+
+export type OptionGroupProps = Common &
+  (
+    | { type: "checkbox"; value: string[]; onChange: (value: string[]) => void }
+    | { type: "radio"; appearance?: "option" | "statement"; value: string | number | null; onChange: (value: string | number) => void }
+  );
+
+/**
+ * A fieldset of option cards or statement cards. In checkbox groups an
+ * option marked exclusive ("None of these") clears the others (PRD 5.5).
+ */
+export function OptionGroup(props: OptionGroupProps) {
+  const { id, name, legend, helper, error, options, disabled } = props;
+  const helperId = `${id}-helper`;
+  const errorId = `${id}-error`;
+  const describedBy = [helper && helperId, error && errorId].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <fieldset id={id} aria-describedby={describedBy} aria-invalid={error ? true : undefined}>
+      <legend className="text-lg font-medium text-ink">{legend}</legend>
+      {helper && (
+        <p id={helperId} className="mt-1 text-sm text-helper">
+          {helper}
+        </p>
+      )}
+      <div className="mt-3 flex flex-col gap-3">
+        {options.map((opt, i) => {
+          const key = String(opt.value);
+          const inputId = `${id}-${key}`;
+          if (props.type === "checkbox") {
+            return (
+              <OptionCard
+                key={key}
+                id={inputId}
+                type="checkbox"
+                name={name}
+                value={key}
+                label={opt.label}
+                disabled={disabled}
+                checked={props.value.includes(key)}
+                onChange={(e) =>
+                  props.onChange(
+                    toggleOption(
+                      props.value,
+                      key,
+                      e.target.checked,
+                      options.map((o) => ({ value: String(o.value), exclusive: o.exclusive })),
+                    ),
+                  )
+                }
+              />
+            );
+          }
+          const checked = props.value !== null && String(props.value) === key;
+          const onChange = () => props.onChange(opt.value);
+          return props.appearance === "statement" ? (
+            <StatementCard
+              key={key}
+              id={inputId}
+              number={i + 1}
+              name={name}
+              value={key}
+              label={opt.label}
+              disabled={disabled}
+              checked={checked}
+              onChange={onChange}
+            />
+          ) : (
+            <OptionCard
+              key={key}
+              id={inputId}
+              type="radio"
+              name={name}
+              value={key}
+              label={opt.label}
+              disabled={disabled}
+              checked={checked}
+              onChange={onChange}
+            />
+          );
+        })}
+      </div>
+      <FieldError id={errorId} message={error} />
+    </fieldset>
+  );
+}
