@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
+import { config } from "@/lib/config";
 import "./globals.css";
 
 // Self-hosted: downloaded at build time and served from our own domain, so
@@ -12,8 +13,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  // [TBC] Title and description come from config once it exists (PRD 9.5.4).
-  title: "[TBC]",
+  // Programme name from config. Page titles and descriptions: [TBC] copy (PRD 9.5.4).
+  title: config.programmeName,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

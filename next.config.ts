@@ -1,7 +1,20 @@
 import type { NextConfig } from "next";
 
+/**
+ * Search indexing (PRD 9.5.2): only the landing page, /apply, is indexed.
+ * Everything else, including the application steps under /apply/..., gets
+ * X-Robots-Tag: noindex. Not done in robots.txt, because crawlers must be
+ * able to fetch a page to see its noindex.
+ *
+ * Vercel preview and development deployments are noindex everywhere,
+ * /apply included. VERCEL_ENV is unset when running locally.
+ */
+const vercelEnv = process.env.VERCEL_ENV;
+const noindexEverything = vercelEnv !== undefined && vercelEnv !== "production";
+
+const NOINDEX = { key: "X-Robots-Tag", value: "noindex, nofollow" };
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -11,6 +24,24 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+
+  async redirects() {
+    return [
+      // PRD 9.5.1: temporary (302) until the phase 2 website takes over "/".
+      // statusCode, not permanent: false, which would send 307.
+      { source: "/", destination: "/apply", statusCode: 302 },
+    ];
+  },
+
+  async headers() {
+    return [
+      noindexEverything
+        ? { source: "/:path*", headers: [NOINDEX] }
+        : // Every path except exactly /apply. Add legal pages here if they are
+          // hosted on the portal and should be indexed (PRD 9.5.2, OPEN).
+          { source: "/:path((?!apply$).*)", headers: [NOINDEX] },
+    ];
   },
 };
 
