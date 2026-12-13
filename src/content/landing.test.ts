@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { config, formatDate } from "@/lib/config";
+import { landing } from "./landing";
+
+const allText = JSON.stringify(landing);
+
+describe("landing copy (PRD 4.1, 12)", () => {
+  it("never shows the design's old dates (no longer working dates)", () => {
+    for (const old of ["7 December 2026", "1 February 2027", "15 April 2027"]) {
+      expect(allText).not.toContain(old);
+    }
+  });
+
+  it("hides the closing date while none is set", () => {
+    if (config.closingDate === null) {
+      expect(landing.closingDate).toBeNull();
+      expect(landing.topBar.closes).toBeNull();
+      expect(landing.datesCard.closesLine).toBeNull();
+    } else {
+      expect(landing.topBar.closes).toContain(formatDate(config.closingDate));
+    }
+  });
+
+  it("takes the list announcement date from config", () => {
+    const iso = config.keyDates.find((d) => d.label.startsWith("List announced"))!.date;
+    expect(landing.datesCard.rows[0].value).toBe(formatDate(iso));
+  });
+
+  it("shows [TBC: date] for the Summit, never an invented date", () => {
+    expect(landing.datesCard.rows[1].value).toBe("[TBC: date]");
+  });
+
+  it("takes the programme name and list size from config", () => {
+    expect(landing.hero.eyebrow).toContain(config.programmeName);
+    expect(landing.hero.title).toContain(String(config.listSize));
+  });
+
+  it("lists all five categories from form-content.json", () => {
+    expect(landing.categories.items.map((c) => c.code)).toEqual(["C1", "C2", "C3", "C4", "C5"]);
+    expect(landing.categories.items.every((c) => c.body.length > 0)).toBe(true);
+  });
+});

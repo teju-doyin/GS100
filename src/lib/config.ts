@@ -66,6 +66,19 @@ export function parseConfig(formContent: { config: unknown }): ProgrammeConfig {
 
 export const config: ProgrammeConfig = parseConfig(form);
 
+/**
+ * Canonical site URL (PRD 9.5.1), e.g. "https://example.co.uk". [TBC] until the
+ * domain clears the IP check, so it comes from NEXT_PUBLIC_SITE_URL rather
+ * than form-content.json. null when unset: canonical and og:url are left out.
+ */
+export const siteUrl: URL | null = (() => {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!raw) return null;
+  const parsed = z.url({ protocol: /^https?$/ }).safeParse(raw);
+  if (!parsed.success) throw new Error(`NEXT_PUBLIC_SITE_URL is not a valid http(s) URL: ${raw}`);
+  return new URL(parsed.data);
+})();
+
 /** "2027-03-08" → "8 March 2027" (PRD 9.5.7). Date-only, so no time-zone shift. */
 export function formatDate(iso: string): string {
   const parsed = isoDate.safeParse(iso);
