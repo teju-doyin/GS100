@@ -1,0 +1,116 @@
+/**
+ * Application shell copy (PRD 4.2, 5.1, 5.7, 8).
+ *
+ * Sources, in order:
+ *   - step names, parts, titles, intros: docs/form-content.json (via steps.ts)
+ *   - group headings, footer labels, "All steps", "Need help?": the PRD
+ *   - sub-labels and eyebrows: design screens 02, 03, mobile review,
+ *     approved as copy by the project lead on 13 Dec 2026. To be added to
+ *     the PRD (section 4.2). Do not reword here without updating the PRD.
+ * Anything not yet written is [TBC] and shown as-is.
+ */
+import form from "../../docs/form-content.json";
+import { config } from "@/lib/config";
+import type { StepDef, StepGroup } from "@/lib/steps";
+
+export const shell = {
+  groups: {
+    about: "About your business",
+    categories: "Categories · enter one to five",
+    finish: "Finish",
+  } satisfies Record<StepGroup, string>,
+
+  /** "Step 4 of 11 · Leadership" */
+  stepCounter: (n: number, total: number, label: string) => `Step ${n} of ${total} · ${label}`,
+  /** "40% complete" */
+  percent: (p: number) => `${p}% complete`,
+  /** Category sub-steps: "Step 4 of 5" */
+  subStepCounter: (n: number, total: number) => `Step ${n} of ${total}`,
+
+  status: {
+    complete: "Complete",
+    needs_attention: "Needs attention",
+    not_entered: "Not entered",
+    current: "Current step",
+  },
+
+  help: { label: "Need help?", email: config.contactEmail },
+
+  footer: {
+    saveLater: "Save and continue later",
+    back: "Back",
+    next: "Next",
+    submit: "Submit application",
+  },
+
+  mobile: { allSteps: "All steps", close: "Close" },
+
+  saved: {
+    /** PRD 10.4 toast wording. */
+    title: "Progress saved",
+    /** [TBC: wording] PRD 5.7 and open question 24. */
+    comeBack: "[TBC: “Save and continue later” come-back message]",
+    close: "Close",
+  },
+
+  /** [TBC: wording] PRD 5.1 and open question 24. */
+  notSaved: "[TBC: “Not saved yet” notice]",
+
+  /** The draft no longer exists (48-hour clean-up). Message [TBC: wording]. */
+  expired: {
+    message: "[TBC: Your draft has expired]",
+    startNew: "Start a new application",
+  },
+
+  /** Below the card (PRD 4.2). [TBC: wording] */
+  tagline: "[TBC: tagline]",
+
+  placeholder: "[Placeholder: step content not built yet]",
+} as const;
+
+/** Second line under each step in the side panel (screens 02, 03). */
+export function stepSubLabel(step: StepDef): string {
+  if (step.key === "declarations") return "Required to submit";
+  if (step.key === "review") return "Final check";
+  return step.optional ? `${step.part} · optional` : step.part;
+}
+
+type Header = { eyebrow: string; title: string; intro: string | null };
+
+const partIntro = (p: object): string | null =>
+  "intro" in p && typeof p.intro === "string" ? p.intro : null;
+
+/** Eyebrow, H1 and intro for the main area (PRD 4.2). */
+export function stepHeader(step: StepDef): Header {
+  if (step.category) {
+    const i = form.categories.findIndex((c) => c.code === step.category);
+    const c = form.categories[i];
+    return { eyebrow: `Category ${i + 1} of ${form.categories.length} · ${c.code}`, title: c.title, intro: c.intro };
+  }
+  switch (step.key) {
+    case "A":
+      return { eyebrow: "Part A · Not scored", title: form.partA.title, intro: partIntro(form.partA) };
+    case "B":
+      return { eyebrow: step.part, title: form.partB.title, intro: partIntro(form.partB) };
+    case "D":
+      return { eyebrow: `${step.part} · optional`, title: form.partD.title, intro: partIntro(form.partD) };
+    case "E":
+      return { eyebrow: `${step.part} · optional`, title: form.partE.title, intro: partIntro(form.partE) };
+    case "declarations":
+      return { eyebrow: "Required to submit", title: form.declarations.title, intro: null };
+    case "review":
+      return {
+        eyebrow: "Final step",
+        title: step.label,
+        intro: "Check your answers. You cannot change them after you submit.",
+      };
+    default:
+      return { eyebrow: step.part, title: step.label, intro: null };
+  }
+}
+
+/** Sub-step titles for a category (form-content.json). */
+export function subStepTitles(code: string): Record<string, string> {
+  const c = form.categories.find((x) => x.code === code);
+  return Object.fromEntries((c?.subSteps ?? []).map((s) => [s.key, s.title]));
+}

@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "./types";
@@ -9,6 +10,11 @@ import type { Database } from "./types";
  */
 export async function createUserClient() {
   const cookieStore = await cookies();
+  // The Supabase client reads the current time (token expiry). With partial
+  // prefetching, cookies() can resolve during a prefetch prerender, so stop
+  // the prerender here: per-applicant data is never part of a prerender.
+  // In real requests and server actions io() resolves at once.
+  await io();
   return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

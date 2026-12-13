@@ -18,7 +18,8 @@ for f in supabase/migrations/*.sql; do $P -d $DB -f "$f"; done
 $P -d $DB -c "grant all on all tables in schema public to service_role" >/dev/null
 
 for t in test/evidence_limits_test.sql test/save_and_resume_test.sql test/application_answers_test.sql \
-         test/one_draft_per_applicant_test.sql test/last_step_test.sql; do
+         test/one_draft_per_applicant_test.sql test/last_step_test.sql \
+         test/step_progress_test.sql; do
   echo "== $t"
   $P -d $DB -f "$t" 2>&1 | grep -E "PASS|FAIL|INFO|ERROR" | sed -E 's/^psql:[^ ]* (NOTICE|ERROR):  //; s/^ +//' | tee -a "$LOG"
 done

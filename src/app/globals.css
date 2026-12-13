@@ -19,6 +19,10 @@
   --color-helper: #5c5c5c;
   /* ASSUMPTION: not in brand tokens (PRD 10.1); brand owner to confirm. */
   --color-input-border: #8a8a8a;
+
+  /* Application shell breakpoint (PRD 8): below 860 px the page is full-bleed
+     and the side panel becomes a top bar. Use as shell:… */
+  --breakpoint-shell: 53.75rem;
 }
 
 /* Poppins is self-hosted by next/font (layout.tsx), exposed as --font-poppins. */

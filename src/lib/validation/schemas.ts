@@ -37,7 +37,7 @@ function reporter(ctx: z.RefinementCtx, base: (string | number)[]): Report {
 }
 
 /** A flat step (Part A, B, D, E, declarations): keys are JSON field ids. */
-function sectionSchema(fields: Field[]) {
+export function sectionSchema(fields: Field[]) {
   const ids = new Set(fields.map((f) => f.id));
   return record.superRefine((values, ctx) => {
     for (const key of Object.keys(values)) {

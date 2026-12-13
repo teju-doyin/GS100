@@ -119,8 +119,8 @@ try {
   // 3. Refresh the step page: the session is kept.
   const refresh = await v.get("/apply/step/1");
   const refreshBody = await refresh.text();
-  // React separates text parts with <!-- --> in server HTML.
-  const showsStep1 = /Step (?:<!-- -->)?1(?:<!-- -->)? of (?:<!-- -->)?10/.test(refreshBody);
+  // The shell's step heading for step 1 (Part A title from form-content.json).
+  const showsStep1 = refreshBody.includes("About your business") && refreshBody.includes("Part A · Not scored");
   check(refresh.status === 200 && showsStep1, `refreshing the step page keeps the draft open (got ${refresh.status})`);
   check(v.userId() === user1, "refresh keeps the session");
 

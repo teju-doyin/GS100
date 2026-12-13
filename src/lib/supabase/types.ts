@@ -139,6 +139,7 @@ export type Database = {
           a_turnover_prev12: number | null
           a_website: string | null
           a_year_founded: number | null
+          attention_steps: number[]
           b1_risks: string[]
           b2_mitigation: string | null
           b3_change: string | null
@@ -159,6 +160,7 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
           submitted_at: string | null
           updated_at: string
+          visited_steps: number[]
         }
         Insert: {
           a_business_name?: string | null
@@ -176,6 +178,7 @@ export type Database = {
           a_turnover_prev12?: number | null
           a_website?: string | null
           a_year_founded?: number | null
+          attention_steps?: number[]
           b1_risks?: string[]
           b2_mitigation?: string | null
           b3_change?: string | null
@@ -196,6 +199,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["application_status"]
           submitted_at?: string | null
           updated_at?: string
+          visited_steps?: number[]
         }
         Update: {
           a_business_name?: string | null
@@ -213,6 +217,7 @@ export type Database = {
           a_turnover_prev12?: number | null
           a_website?: string | null
           a_year_founded?: number | null
+          attention_steps?: number[]
           b1_risks?: string[]
           b2_mitigation?: string | null
           b3_change?: string | null
@@ -233,6 +238,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["application_status"]
           submitted_at?: string | null
           updated_at?: string
+          visited_steps?: number[]
         }
         Relationships: []
       }
