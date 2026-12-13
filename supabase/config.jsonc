@@ -244,6 +244,9 @@
     },
 
     // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
+    // TURNSTILE (PRD 5.7): keys come later. Use provider "turnstile" and read
+    // the secret from env, e.g. "secret": "env(SUPABASE_AUTH_CAPTCHA_SECRET)".
+    // See src/lib/turnstile.ts for the order to switch it on.
     // "captcha": {
     //   "enabled": true,
     //   "provider": "hcaptcha",

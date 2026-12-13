@@ -154,6 +154,7 @@ export type Database = {
           decl_updates: boolean
           declared_at: string | null
           id: string
+          last_step: number
           owner_id: string | null
           status: Database["public"]["Enums"]["application_status"]
           submitted_at: string | null
@@ -190,6 +191,7 @@ export type Database = {
           decl_updates?: boolean
           declared_at?: string | null
           id?: string
+          last_step?: number
           owner_id?: string | null
           status?: Database["public"]["Enums"]["application_status"]
           submitted_at?: string | null
@@ -226,6 +228,7 @@ export type Database = {
           decl_updates?: boolean
           declared_at?: string | null
           id?: string
+          last_step?: number
           owner_id?: string | null
           status?: Database["public"]["Enums"]["application_status"]
           submitted_at?: string | null

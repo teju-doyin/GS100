@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import type { Database } from "./types";
 
 /**
  * Supabase client acting as the signed-in user. Row-level security applies.
@@ -8,7 +9,7 @@ import { createServerClient } from "@supabase/ssr";
  */
 export async function createUserClient() {
   const cookieStore = await cookies();
-  return createServerClient(
+  return createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
@@ -18,7 +19,7 @@ export async function createUserClient() {
           try {
             toSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
           } catch {
-            // Called from a Server Component; middleware refreshes the session instead.
+            // Called from a Server Component; src/proxy.ts refreshes the session instead.
           }
         },
       },

@@ -9,8 +9,8 @@ export function Container({ children, className = "" }: { children: ReactNode; c
 type Tone = "blue" | "white";
 
 /**
- * Start application: a plain link so it works without JavaScript. It goes to
- * START_HREF and does nothing else yet (session creation comes later, PRD 5.7).
+ * Start application: a plain link so it works without JavaScript and so the
+ * landing page creates nothing. /apply/start creates the session (PRD 5.7).
  */
 export function StartLink({ children, tone, className = "" }: { children: ReactNode; tone: Tone; className?: string }) {
   const colours = tone === "blue" ? "bg-blue text-white hover:bg-blue/90" : "bg-page text-blue hover:bg-white-soft";

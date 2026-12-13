@@ -19,7 +19,7 @@ import form from "../../docs/form-content.json";
  */
 export const SHOW_ASSESSMENT = false;
 
-/** Start application destination. It will create the anonymous session (PRD 5.7); for now only a link. */
+/** Start application destination: /apply/start creates the session and opens the draft (PRD 5.7). */
 export const START_HREF = "/apply/start";
 
 const TBC_DATE = "[TBC: date]";
