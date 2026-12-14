@@ -9,7 +9,7 @@
  *     the PRD (section 4.2). Do not reword here without updating the PRD.
  * Anything not yet written is [TBC] and shown as-is.
  */
-import form from "../../docs/form-content.json";
+import form from "@/content/form-public.json";
 import { config } from "@/lib/config";
 import type { StepDef, StepGroup } from "@/lib/steps";
 
@@ -66,6 +66,43 @@ export const shell = {
   tagline: "[TBC: tagline]",
 
   placeholder: "[Placeholder: step content not built yet]",
+
+  /** Categories (PRD 5.2, 6.3). The question and its helper come from each category's "entry" in the JSON. */
+  category: {
+    entry: { yes: "Yes, enter it", no: "No, skip it" }, // PRD 5.2
+    notEntering: "You are not entering this category", // PRD 5.2
+    starExample: "See an example STAR story", // PRD 6.3
+  },
+
+  /**
+   * Evidence (PRD 5.6, screen 04). Approved by the project lead on
+   * 13 Dec 2026, to be added to the PRD: the screen 04 labels (upload area
+   * with the hint changed to PDF only, link field, item list), the existing
+   * messages of evidence-actions.ts plus "Uploading…", and the helper text
+   * (closes open question 23).
+   */
+  evidence: {
+    helper:
+      "Evidence can be an email, policy, minutes, newsletter, news article, programme record, photo or link. Save files as PDF before you upload, and remove personal data.",
+    chooseFiles: "Choose files to upload",
+    uploadHint: (maxItems: number, maxMb: number) => `Up to ${maxItems} items, ${maxMb} MB in total. PDF only.`,
+    linkLabel: "Or add a link",
+    linkPlaceholder: "https://",
+    addLink: "Add link",
+    attached: (n: number) => `${n} ${n === 1 ? "item" : "items"} attached`,
+    remove: "Remove",
+    fileDetails: (size: string) => `PDF · ${size}`,
+    uploading: "Uploading…",
+    // Gauge, PRD 5.6: "{x.x} MB of 10 MB used", "{n} of 3 items", "{remaining} MB left. …"
+    used: (usedMb: string, maxMb: number) => ({ amount: `${usedMb} MB`, rest: ` of ${maxMb} MB used` }),
+    items: (n: number, max: number) => `${n} of ${max} items`,
+    left: (leftMb: string, maxMb: number) => `${leftMb} MB left. Links count as items but not towards the ${maxMb} MB.`,
+    maxReached: (max: number) => `You have attached the maximum of ${max} items. Remove one to add another.`, // PRD 5.6
+    notPdf: "Only PDF files are accepted.",
+    tooBig: (name: string, maxMb: number) => `${name} would take this category over the ${maxMb} MB limit.`,
+    linkRule: "Links must start with http:// or https://.", // PRD 5.6
+    failed: "Something went wrong. Please try again.",
+  },
 } as const;
 
 /** Second line under each step in the side panel (screens 02, 03). */

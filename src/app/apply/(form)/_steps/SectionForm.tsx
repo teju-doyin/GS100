@@ -11,7 +11,6 @@
  * schemas check (numbers as numbers, option codes, arrays for tick-all).
  */
 import { useState } from "react";
-import { errorMessage } from "@/content/errors";
 import { INVALID_CARD, OptionCard } from "@/components/ui/OptionCard";
 import { OptionGroup } from "@/components/ui/OptionGroup";
 import { SelectField } from "@/components/ui/SelectField";
@@ -22,6 +21,7 @@ import { numberInputText, parseNumberInput } from "@/lib/numbers";
 import { isShown, softWarning } from "@/lib/validation/rules";
 import type { Field } from "@/lib/validation/form";
 import { useShell } from "../_shell/ShellProvider";
+import { useAnswer } from "./useAnswer";
 
 /** A field as form-content.json writes it, with its display text. */
 export type UiField = Field & {
@@ -75,19 +75,8 @@ export function SectionForm({ fields, layout }: { fields: UiField[]; layout: Lay
   );
 }
 
-/** The value, setter and error message of one field on the current page. */
-function useAnswer(id: string) {
-  const { location, values, setValue, errors } = useShell();
-  const loc = location!;
-  return {
-    value: values(loc)[id],
-    set: (v: unknown) => setValue(loc, id, v),
-    error: errorMessage(errors[id]),
-  };
-}
-
 /** "B1 Where could your business…": the question code before the label (screen 08). */
-const labelOf = (f: UiField) => (f.code ? `${f.code} ${f.label ?? ""}` : (f.label ?? ""));
+export const labelOf = (f: UiField) => (f.code ? `${f.code} ${f.label ?? ""}` : (f.label ?? ""));
 
 function AnswerField({ field, sub = false }: { field: UiField; sub?: boolean }) {
   switch (field.type) {

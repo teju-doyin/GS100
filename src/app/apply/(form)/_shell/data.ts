@@ -1,14 +1,28 @@
 import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
 import { percentComplete, stepStatuses, type StepStatus } from "@/lib/progress";
-import { locationKey, STEPS, SUB_KEYS, type Location } from "@/lib/steps";
-import { pickRendered, RENDERED, renderedKeys, validateRendered } from "@/lib/validation/rendered";
+import { locationKey, STEPS, SUB_KEYS, type Location, type SubKey } from "@/lib/steps";
+import { builtSubSteps, passingSubSteps, pickRendered, renderedKeys, validateRendered } from "@/lib/validation/rendered";
+import type { CategoryCode } from "@/lib/validation";
+
+/** One evidence item as the applicant sees it (PRD 5.6). */
+export type EvidenceItem = {
+  id: string;
+  kind: "file" | "link";
+  fileName: string | null;
+  sizeBytes: number;
+  url: string | null;
+};
 
 export type ShellData = {
+  /** The applicant's own draft; the evidence actions need it. */
+  applicationId: string;
   statuses: Record<number, StepStatus>;
   percent: number;
   visited: number[];
   notEntered: number[];
+  /** Per category step, the built sub-steps whose saved answers pass their rules (gold segments). */
+  subDone: Record<number, SubKey[]>;
   saveLaterEnabled: boolean;
   /**
    * Saved answers of the built steps, by locationKey, so a resumed draft
@@ -16,6 +30,10 @@ export type ShellData = {
    * draft only (row-level security).
    */
   saved: Record<string, Row>;
+  /** Evidence items by category, oldest first. */
+  evidence: Partial<Record<CategoryCode, EvidenceItem[]>>;
+  /** Evidence limits from programme_settings (the database enforces them). */
+  evidenceLimits: { maxItems: number; maxTotalBytes: number };
 };
 
 type Row = Record<string, unknown>;
@@ -30,31 +48,54 @@ export async function loadShell(): Promise<ShellData | null> {
 
   const [{ data: app }, { data: settings }] = await Promise.all([
     db.from("applications").select("*").eq("status", "draft").maybeSingle(),
-    db.from("programme_settings").select("save_later_enabled").single(),
+    db
+      .from("programme_settings")
+      .select("save_later_enabled, evidence_max_items, evidence_max_total_bytes")
+      .single(),
   ]);
   if (!app) return null;
 
-  const [{ data: categories }, { data: cpp }, { data: usage }] = await Promise.all([
+  const [{ data: categories }, { data: cpp }, { data: items }] = await Promise.all([
     db.from("application_categories").select("*").eq("application_id", app.id),
     db.from("application_cpp").select("*").eq("application_id", app.id).maybeSingle(),
-    db.from("evidence_usage").select("category, item_count").eq("application_id", app.id),
+    db
+      .from("evidence_items")
+      .select("id, category, kind, file_name, size_bytes, url, created_at")
+      .eq("application_id", app.id)
+      .order("created_at"),
   ]);
 
   const categoryRow = (code: string): Row | undefined => categories?.find((c) => c.category === code);
-  const evidenceCount = (code: string) => usage?.find((u) => u.category === code)?.item_count ?? 0;
+  const evidence: ShellData["evidence"] = {};
+  for (const i of items ?? []) {
+    (evidence[i.category as CategoryCode] ??= []).push({
+      id: i.id,
+      kind: i.kind as EvidenceItem["kind"],
+      fileName: i.file_name,
+      sizeBytes: Number(i.size_bytes),
+      url: i.url,
+    });
+  }
+  /** A category's saved answers in the input shape (schemas.ts), with its evidence count. */
+  const categoryValues = (code: CategoryCode): Row => ({
+    ...(categoryRow(code) ?? {}),
+    evidence_count: evidence[code]?.length ?? 0,
+  });
 
   const notEntered = STEPS.filter((s) => s.category && categoryRow(s.category)?.entered === false).map((s) => s.n);
 
   const passes = (loc: Location, saved: Row) => Object.keys(validateRendered(loc, pickRendered(loc, saved))).length === 0;
 
+  const subDone: Record<number, SubKey[]> = {};
+  for (const def of STEPS) {
+    if (def.category) subDone[def.n] = passingSubSteps(def.n, categoryValues(def.category));
+  }
+
   const valid = (n: number): boolean => {
     const def = STEPS[n - 1];
     if (def.key === "review") return true;
     if (def.key === "E") return passes({ step: n, sub: null }, (cpp ?? {}) as Row);
-    if (def.category) {
-      const row = { ...(categoryRow(def.category) ?? {}), evidence_count: evidenceCount(def.category) };
-      return SUB_KEYS.filter((k) => RENDERED.categories[k]).every((sub) => passes({ step: n, sub }, row));
-    }
+    if (def.category) return subDone[n].length === builtSubSteps(def.category).length;
     return passes({ step: n, sub: null }, app as Row);
   };
 
@@ -65,24 +106,37 @@ export async function loadShell(): Promise<ShellData | null> {
     valid,
   });
 
-  // Section steps (Part A, B, D, declarations from applications; Part E from
-  // application_cpp). Category sub-steps join this when they are built.
+  // Saved answers of every built location: section steps from applications
+  // (Part E from application_cpp); category sub-steps and the entry switch
+  // from application_categories.
   const saved: Record<string, Row> = {};
   for (const def of STEPS) {
-    if (def.category || def.key === "review") continue;
-    const loc = { step: def.n, sub: null };
-    if (renderedKeys(loc).length === 0) continue;
-    saved[locationKey(loc)] = pickRendered(loc, (def.key === "E" ? (cpp ?? {}) : app) as Row);
+    if (def.key === "review") continue;
+    const locs: Location[] = def.category
+      ? [{ step: def.n, sub: null }, ...SUB_KEYS.map((sub) => ({ step: def.n, sub }))]
+      : [{ step: def.n, sub: null }];
+    for (const loc of locs) {
+      if (renderedKeys(loc).length === 0) continue;
+      const source = def.category ? categoryValues(def.category) : def.key === "E" ? (cpp ?? {}) : app;
+      saved[locationKey(loc)] = pickRendered(loc, source as Row);
+    }
   }
 
   return {
+    applicationId: app.id,
     saved,
     statuses,
     percent: percentComplete(statuses),
     visited: app.visited_steps,
     notEntered,
+    subDone,
     // Always read, never hard-coded (CLAUDE.md). If it cannot be read, the
     // button is hidden rather than promising a save that may not exist.
     saveLaterEnabled: settings?.save_later_enabled === true,
+    evidence,
+    evidenceLimits: {
+      maxItems: settings?.evidence_max_items ?? 0,
+      maxTotalBytes: Number(settings?.evidence_max_total_bytes ?? 0),
+    },
   };
 }

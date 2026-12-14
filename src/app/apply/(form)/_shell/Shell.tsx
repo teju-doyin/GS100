@@ -2,9 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
-import { landing } from "@/content/landing";
+import { config, isTbc } from "@/lib/config";
 import { shell } from "@/content/shell";
-import { isTbc } from "@/lib/config";
 import { Footer } from "./Footer";
 import { ProgressSummary, StepList } from "./StepList";
 
@@ -71,7 +70,7 @@ function Logo() {
   return (
     <Image
       src="/brand/logo_white_bg.png"
-      alt={landing.programmeName}
+      alt={config.programmeName}
       width={535}
       height={103}
       priority

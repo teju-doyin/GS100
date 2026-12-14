@@ -7,7 +7,7 @@
  * Contains no secrets; safe to use on the server and in the browser.
  */
 import { z } from "zod";
-import form from "../../docs/form-content.json";
+import form from "@/content/form-public.json";
 
 /** Text not decided yet, e.g. "[TBC]" or "[TBC: wording]". Show as-is, never invent. */
 export function isTbc(value: string | null | undefined): boolean {

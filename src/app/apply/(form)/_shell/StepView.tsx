@@ -1,7 +1,8 @@
-import form from "../../../../../docs/form-content.json";
-import { stepHeader, subStepTitles } from "@/content/shell";
+import form from "@/content/form-public.json";
+import { stepHeader } from "@/content/shell";
 import { stepDef, SUB_KEYS, type SubKey } from "@/lib/steps";
 import { SectionForm, type UiField } from "../_steps/SectionForm";
+import type { CategoryUi, StarExample } from "../_steps/category/types";
 import { CategoryBody } from "./CategoryBody";
 import { Placeholder } from "./Placeholder";
 
@@ -24,7 +25,12 @@ export function StepView({ step, sub }: { step: number; sub: SubKey | null }) {
       {intro && <p className="mt-4 max-w-[70ch] text-ink">{intro}</p>}
 
       {def.category ? (
-        <CategoryBody step={step} sub={sub ?? SUB_KEYS[0]} titles={subStepTitles(def.category)} />
+        <CategoryBody
+          step={step}
+          sub={sub ?? SUB_KEYS[0]}
+          category={forPage(def.category)}
+          example={form.starExample as StarExample}
+        />
       ) : def.key === "A" ? (
         <SectionForm fields={form.partA.fields as UiField[]} layout="pairs" />
       ) : def.key === "B" ? (
@@ -34,4 +40,15 @@ export function StepView({ step, sub }: { step: number; sub: SubKey | null }) {
       )}
     </>
   );
+}
+
+/**
+ * A category's definition for the page. form-public.json already leaves out
+ * what the applicant must not see: each "Where you stand" statement's
+ * spectrum code (decision 9) and the reviewers' criteria.
+ */
+function forPage(code: string): CategoryUi {
+  const c = form.categories.find((x) => x.code === code);
+  if (!c) throw new Error(`Category ${code} not in form-content.json`);
+  return { code: c.code, title: c.title, intro: c.intro, entry: c.entry, subSteps: c.subSteps } as unknown as CategoryUi;
 }

@@ -5,7 +5,7 @@
  */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import form from "../../../../docs/form-content.json";
+import form from "@/content/form-public.json";
 import { ComponentsDemo, type DemoContent } from "./ComponentsDemo";
 
 export const metadata: Metadata = {

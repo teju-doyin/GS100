@@ -157,6 +157,14 @@ export async function openBrowser({ port = 9333 } = {}) {
         return true;
       })()`),
     activeId: () => evaluate("document.activeElement?.id ?? ''"),
+    /** Choose files in an <input type=file> (as the file picker would). */
+    setFiles: async (selector, paths) => {
+      const { root } = await send("DOM.getDocument", { depth: 0 });
+      const { nodeId } = await send("DOM.querySelector", { nodeId: root.nodeId, selector });
+      if (!nodeId) return false;
+      await send("DOM.setFileInputFiles", { nodeId, files: paths });
+      return true;
+    },
     shot: async (name) => {
       const r = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true });
       writeFileSync(join(OUT, `${name}.png`), Buffer.from(r.data, "base64"));

@@ -3,36 +3,63 @@
 import Link from "next/link";
 import { shell } from "@/content/shell";
 import { locationPath, SUB_KEYS, type SubKey } from "@/lib/steps";
+import type { CategoryCode } from "@/lib/validation";
+import { isCategoryBuilt, RENDERED } from "@/lib/validation/rendered";
+import { AppliesStep, StandStep } from "../_steps/category/ChoiceSteps";
+import { EntrySwitch } from "../_steps/category/EntrySwitch";
+import { EvidenceStep } from "../_steps/category/EvidenceStep";
+import { FactsTable } from "../_steps/category/FactsTable";
+import { StarStep } from "../_steps/category/StarStep";
+import type { CategoryUi, StarExample } from "../_steps/category/types";
 import { useShell } from "./ShellProvider";
 import { Placeholder } from "./Placeholder";
 
 /**
- * A category step: the five-segment sub-step progress (PRD 5.1), then the
- * current sub-step. A skipped category shows the "not entering" panel instead
- * (PRD 5.2; the Are you entering this category? choice is not built yet).
+ * A category step (PRD 5.2, 6.3): "Are you entering this category?" on its
+ * first sub-step, the five-segment sub-step progress (PRD 5.1), then the
+ * current sub-step. A skipped category shows the switch and the "not
+ * entering" panel instead.
  *
- * Segments: blue = current; gold = complete. Until sub-steps have fields, a
- * sub-step counts as complete once the category has been visited and left.
+ * Segments: blue = current; gold = complete, meaning the saved answers of
+ * that sub-step pass its rules (worked out on the server, see data.ts).
+ * Sub-steps not built yet (RENDERED) still show a placeholder.
  */
-export function CategoryBody({ step, sub, titles }: { step: number; sub: SubKey; titles: Record<string, string> }) {
-  const { notEntered, visited, leaveTo } = useShell();
+export function CategoryBody({
+  step,
+  sub,
+  category,
+  example,
+}: {
+  step: number;
+  sub: SubKey;
+  category: CategoryUi;
+  example: StarExample;
+}) {
+  const { notEntered, subDone, leaveTo } = useShell();
+  const code = category.code as CategoryCode;
+  const built = isCategoryBuilt(code);
+  const titles = Object.fromEntries(category.subSteps.map((s) => [s.key, s.title])) as Record<SubKey, string>;
 
   if (notEntered.includes(step)) {
     return (
-      <div className="mt-10 rounded-lg bg-cream p-6 text-ink">
-        {/* PRD 5.2 wording. */}
-        You are not entering this category
-      </div>
+      <>
+        {built && <EntrySwitch step={step} entry={category.entry} />}
+        <div className="mt-6 rounded-lg bg-cream p-6 text-ink">{shell.category.notEntering}</div>
+      </>
     );
   }
 
   const index = SUB_KEYS.indexOf(sub);
+  const done = subDone[step] ?? [];
+  const def = category.subSteps.find((s) => s.key === sub);
+
   return (
     <>
+      {built && sub === "facts" && <EntrySwitch step={step} entry={category.entry} />}
       <ol className="mt-8 grid grid-cols-5 gap-2" aria-label="Sub-steps">
         {SUB_KEYS.map((k, i) => {
           const current = k === sub;
-          const done = !current && visited.includes(step);
+          const complete = done.includes(k);
           return (
             <li key={k}>
               <Link
@@ -43,7 +70,8 @@ export function CategoryBody({ step, sub, titles }: { step: number; sub: SubKey;
               >
                 <span
                   aria-hidden="true"
-                  className={`block h-1 rounded-full ${current ? "bg-blue" : done ? "bg-gold" : "bg-off-white"}`}
+                  data-segment={k}
+                  className={`block h-1 rounded-full ${current ? "bg-blue" : complete ? "bg-gold" : "bg-off-white"}`}
                 />
                 <span className={`mt-2 hidden text-xs shell:block ${current ? "font-semibold text-blue" : "text-ink"}`}>
                   {i + 1} · {titles[k]}
@@ -51,7 +79,7 @@ export function CategoryBody({ step, sub, titles }: { step: number; sub: SubKey;
                 <span className="sr-only shell:hidden">
                   {i + 1} · {titles[k]}
                 </span>
-                {done && <span className="sr-only"> ({shell.status.complete})</span>}
+                {complete && <span className="sr-only"> ({shell.status.complete})</span>}
               </Link>
             </li>
           );
@@ -59,7 +87,22 @@ export function CategoryBody({ step, sub, titles }: { step: number; sub: SubKey;
       </ol>
       <p className="mt-8 text-sm text-ink">{shell.subStepCounter(index + 1, SUB_KEYS.length)}</p>
       <h2 className="mt-1 text-xl font-semibold text-ink">{titles[sub]}</h2>
-      <Placeholder />
+      {def && RENDERED.categories[code][sub] ? <SubStep sub={def} code={code} example={example} /> : <Placeholder />}
     </>
   );
+}
+
+function SubStep({ sub, code, example }: { sub: CategoryUi["subSteps"][number]; code: CategoryCode; example: StarExample }) {
+  switch (sub.key) {
+    case "facts":
+      return <FactsTable sub={sub} />;
+    case "applies":
+      return <AppliesStep sub={sub} />;
+    case "stand":
+      return <StandStep sub={sub} />;
+    case "star":
+      return <StarStep sub={sub} example={example} />;
+    case "evidence":
+      return <EvidenceStep sub={sub} code={code} />;
+  }
 }

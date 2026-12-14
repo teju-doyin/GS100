@@ -9,7 +9,7 @@
  * /apply/step/3 (no sub-step) shows a category's first sub-step, or its
  * "not entering" panel when the applicant skipped it.
  */
-import form from "../../docs/form-content.json";
+import form from "@/content/form-public.json";
 import type { CategoryCode } from "@/lib/validation";
 
 export const FIRST_STEP = 1;

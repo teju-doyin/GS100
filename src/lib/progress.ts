@@ -43,10 +43,21 @@ export function percentComplete(statuses: Record<number, StepStatus>): number {
   return Math.round((done / LAST_FORM_STEP) * 100);
 }
 
-/** New attention list after Next on a step: added if it had errors, removed if it passed. */
-export function attentionAfterNext(attention: readonly number[], step: number, hadErrors: boolean): number[] {
+/**
+ * New attention list after Next on a step: added if it had errors, removed
+ * if it passed. stillFailing: the page passed but another part of the same
+ * step still has errors (a category's other sub-steps), so a step already
+ * marked stays marked. It never adds a step: only Next with errors does.
+ */
+export function attentionAfterNext(
+  attention: readonly number[],
+  step: number,
+  hadErrors: boolean,
+  stillFailing = false,
+): number[] {
   const rest = attention.filter((s) => s !== step);
-  return hadErrors ? [...rest, step].sort((a, b) => a - b) : rest;
+  if (hadErrors) return [...rest, step].sort((a, b) => a - b);
+  return stillFailing ? [...attention] : rest;
 }
 
 export function withVisited(visited: readonly number[], step: number): number[] {

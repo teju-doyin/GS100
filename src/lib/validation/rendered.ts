@@ -10,7 +10,15 @@
  * is never "Complete" on rules it does not show yet.
  */
 import { stepDef, type Location, type StepKey, type SubKey } from "@/lib/steps";
-import { declarationFields, type Field, partAFields, partBFields, partDFields, partEFields } from "./form";
+import {
+  type CategoryCode,
+  declarationFields,
+  type Field,
+  partAFields,
+  partBFields,
+  partDFields,
+  partEFields,
+} from "./form";
 import { categorySubStepSchemas, fieldErrors, sectionSchema } from "./schemas";
 import type { ErrorCode } from "./rules";
 
@@ -24,12 +32,22 @@ const SECTION_FIELDS: Record<SectionKey, Field[]> = {
   declarations: declarationFields,
 };
 
+type SubStepsBuilt = Record<SubKey, boolean>;
+const NONE_BUILT: SubStepsBuilt = { facts: false, applies: false, stand: false, star: false, evidence: false };
+const ALL_BUILT: SubStepsBuilt = { facts: true, applies: true, stand: true, star: true, evidence: true };
+
 /**
  * What each step renders. Update this as each step's real content is built.
  *   sections:   field ids shown on Part A, B, D, E and Declarations
- *   categories: sub-steps built (the same for every category)
+ *   categories: per category, the sub-steps built. A category with any
+ *               sub-step built also shows "Are you entering this category?"
+ *               (PRD 5.2), sent as "entered" from the category's own
+ *               location (sub-step null).
  */
-export const RENDERED: { sections: Record<SectionKey, readonly string[]>; categories: Record<SubKey, boolean> } = {
+export const RENDERED: {
+  sections: Record<SectionKey, readonly string[]>;
+  categories: Record<CategoryCode, SubStepsBuilt>;
+} = {
   sections: {
     // Step 1, Part A: every field (group fields by their child ids).
     A: [
@@ -55,7 +73,14 @@ export const RENDERED: { sections: Record<SectionKey, readonly string[]>; catego
     E: [],
     declarations: [],
   },
-  categories: { facts: false, applies: false, stand: false, star: false, evidence: false },
+  categories: {
+    C1: NONE_BUILT,
+    // Step 4, C2 Leadership: every sub-step.
+    C2: ALL_BUILT,
+    C3: NONE_BUILT,
+    C4: NONE_BUILT,
+    C5: NONE_BUILT,
+  },
 };
 
 /** Input keys each built category sub-step may send (schemas.ts input shape). */
@@ -67,11 +92,25 @@ export const SUB_STEP_KEYS: Record<SubKey, readonly string[]> = {
   evidence: ["evidence_count"],
 };
 
+/** The key the entry switch sends, from the category's own location (sub null). */
+export const ENTRY_KEY = "entered";
+
 export type Errors = Record<string, ErrorCode>;
 type Values = Record<string, unknown>;
+type Rendered = typeof RENDERED;
 
 function isSection(key: StepKey): key is SectionKey {
   return key in SECTION_FIELDS;
+}
+
+/** Has any sub-step of this category been built? Then its entry switch shows. */
+export function isCategoryBuilt(code: CategoryCode, rendered: Rendered = RENDERED): boolean {
+  return Object.values(rendered.categories[code]).some(Boolean);
+}
+
+/** The built sub-steps of a category, in order. */
+export function builtSubSteps(code: CategoryCode, rendered: Rendered = RENDERED): SubKey[] {
+  return (Object.keys(rendered.categories[code]) as SubKey[]).filter((k) => rendered.categories[code][k]);
 }
 
 /** The field definitions of a section step (Part A, B, D, E, declarations); [] otherwise. */
@@ -81,11 +120,12 @@ export function sectionFieldsOf(loc: Location): Field[] {
 }
 
 /** The input keys a location may send, given what it renders. */
-export function renderedKeys(loc: Location, rendered = RENDERED): readonly string[] {
+export function renderedKeys(loc: Location, rendered: Rendered = RENDERED): readonly string[] {
   const def = stepDef(loc.step);
   if (isSection(def.key)) return rendered.sections[def.key];
-  if (def.category && loc.sub && rendered.categories[loc.sub]) return SUB_STEP_KEYS[loc.sub];
-  return [];
+  if (!def.category) return [];
+  if (loc.sub === null) return isCategoryBuilt(def.category, rendered) ? [ENTRY_KEY] : [];
+  return rendered.categories[def.category][loc.sub] ? SUB_STEP_KEYS[loc.sub] : [];
 }
 
 /**
@@ -93,7 +133,7 @@ export function renderedKeys(loc: Location, rendered = RENDERED): readonly strin
  * Any key it does not render is refused ("unknown_field"), so the server
  * never accepts answers for fields the page does not show.
  */
-export function validateRendered(loc: Location, values: Values, rendered = RENDERED): Errors {
+export function validateRendered(loc: Location, values: Values, rendered: Rendered = RENDERED): Errors {
   const def = stepDef(loc.step);
   const keys = renderedKeys(loc, rendered);
   const errors: Errors = {};
@@ -105,6 +145,12 @@ export function validateRendered(loc: Location, values: Values, rendered = RENDE
     const result = sectionSchema(fields).safeParse(values);
     return result.success ? errors : { ...fieldErrors(result.error), ...errors };
   }
+  if (def.category && loc.sub === null) {
+    // The entry switch: Yes or No, nothing else (PRD 5.2).
+    const v = values[ENTRY_KEY];
+    if (v !== undefined && v !== null && typeof v !== "boolean") errors[ENTRY_KEY] = "invalid";
+    return errors;
+  }
   if (def.category && loc.sub) {
     const result = categorySubStepSchemas[def.category][loc.sub].safeParse(values);
     return result.success ? errors : { ...fieldErrors(result.error), ...errors };
@@ -113,6 +159,21 @@ export function validateRendered(loc: Location, values: Values, rendered = RENDE
 }
 
 /** Picks the rendered keys of a location out of saved data. */
-export function pickRendered(loc: Location, saved: Values, rendered = RENDERED): Values {
+export function pickRendered(loc: Location, saved: Values, rendered: Rendered = RENDERED): Values {
   return Object.fromEntries(renderedKeys(loc, rendered).map((k) => [k, saved[k] ?? null]));
 }
+
+/**
+ * The built sub-steps of a category step whose saved answers pass their
+ * rules (the gold segments). `row` is the saved category row in the input
+ * shape, with evidence_count set to the real number of items.
+ */
+export function passingSubSteps(step: number, row: Values, rendered: Rendered = RENDERED): SubKey[] {
+  const code = stepDef(step).category;
+  if (!code) return [];
+  return builtSubSteps(code, rendered).filter((sub) => {
+    const loc = { step, sub };
+    return Object.keys(validateRendered(loc, pickRendered(loc, row, rendered), rendered)).length === 0;
+  });
+}
+

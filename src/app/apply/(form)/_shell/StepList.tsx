@@ -36,7 +36,7 @@ export function ProgressSummary() {
 
 /** Grouped step list with statuses; the current category's sub-steps nested under it. */
 export function StepList({ onNavigate }: { onNavigate?: () => void }) {
-  const { location, statuses, leaveTo } = useShell();
+  const { location, statuses, subDone, leaveTo } = useShell();
 
   return (
     <nav aria-label="Application steps">
@@ -80,6 +80,7 @@ export function StepList({ onNavigate }: { onNavigate?: () => void }) {
                     <ul className="mt-1 mb-2 space-y-0.5 pl-12">
                       {SUB_KEYS.map((sub) => {
                         const here = location?.sub === sub;
+                        const done = (subDone[s.n] ?? []).includes(sub);
                         return (
                           <li key={sub}>
                             <Link
@@ -91,8 +92,12 @@ export function StepList({ onNavigate }: { onNavigate?: () => void }) {
                               aria-current={here ? "step" : undefined}
                               className="flex min-h-9 items-center gap-3 text-sm"
                             >
-                              <span aria-hidden="true" className={`size-1.5 rounded-full ${here ? "bg-blue" : "bg-gold"}`} />
+                              <span
+                                aria-hidden="true"
+                                className={`size-1.5 rounded-full ${here ? "bg-blue" : done ? "bg-gold" : "border border-ink"}`}
+                              />
                               <span className={here ? "font-semibold text-blue" : "text-ink"}>{titles[sub]}</span>
+                              {done && !here && <span className="sr-only"> ({shell.status.complete})</span>}
                             </Link>
                           </li>
                         );

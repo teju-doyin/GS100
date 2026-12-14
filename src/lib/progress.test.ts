@@ -51,6 +51,13 @@ describe("attentionAfterNext / withVisited", () => {
     expect(attentionAfterNext([1, 3, 5], 3, false)).toEqual([1, 5]);
     expect(attentionAfterNext([3], 3, true)).toEqual([3]);
   });
+
+  it("keeps a marked step while another part of it still fails, and never adds one that passed", () => {
+    expect(attentionAfterNext([1, 3, 5], 3, false, true)).toEqual([1, 3, 5]);
+    expect(attentionAfterNext([1, 5], 3, false, true)).toEqual([1, 5]);
+    expect(attentionAfterNext([1, 3], 3, false, false)).toEqual([1]);
+    expect(attentionAfterNext([1], 3, true, true)).toEqual([1, 3]);
+  });
   it("adds a visited step once, sorted", () => {
     expect(withVisited([4, 1], 2)).toEqual([1, 2, 4]);
     expect(withVisited([1, 2], 2)).toEqual([1, 2]);

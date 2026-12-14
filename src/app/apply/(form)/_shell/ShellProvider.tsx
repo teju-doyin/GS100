@@ -37,6 +37,8 @@ type ShellContext = ShellData & {
   /** Call from a side-panel link's onClick: saves the current step, then the link navigates. */
   leaveTo: (step: number) => void;
   saveLater: () => void;
+  /** "Are you entering this category?" (PRD 5.2): applies at once, saved on its own. */
+  setEntered: (step: number, entered: boolean) => void;
 };
 
 const Ctx = createContext<ShellContext | null>(null);
@@ -72,13 +74,24 @@ export function ShellProvider({ data, children }: { data: ShellData; children: R
   const router = useRouter();
   const pathname = usePathname();
 
+  // The entry switch applies at once; the server's answer follows on refresh.
+  const [entryChoice, setEntryChoice] = useState<Record<number, boolean>>({});
+  const notEntered = useMemo(() => {
+    const out = new Set(data.notEntered);
+    for (const [step, entered] of Object.entries(entryChoice)) {
+      if (entered) out.delete(Number(step));
+      else out.add(Number(step));
+    }
+    return [...out].sort((a, b) => a - b);
+  }, [data.notEntered, entryChoice]);
+
   const location = useMemo<Location | null>(() => {
     const loc = parseLocation(pathname);
     // A skipped category has no sub-steps: it shows its "not entering" panel.
-    return loc && data.notEntered.includes(loc.step) ? { step: loc.step, sub: null } : loc;
-  }, [pathname, data.notEntered]);
+    return loc && notEntered.includes(loc.step) ? { step: loc.step, sub: null } : loc;
+  }, [pathname, notEntered]);
 
-  const isEntered = useCallback((step: number) => !data.notEntered.includes(step), [data.notEntered]);
+  const isEntered = useCallback((step: number) => !notEntered.includes(step), [notEntered]);
 
   // Answers on the page, by location. Kept until saved (and after).
   const store = useRef(new Map<string, Values>());
@@ -261,8 +274,20 @@ export function ShellProvider({ data, children }: { data: ShellData; children: R
     void whenSaved().then((allSaved) => allSaved && setSavedOpen(true));
   }, [location, save, whenSaved]);
 
+  const setEntered = useCallback(
+    (step: number, entered: boolean) => {
+      const loc = { step, sub: null };
+      setEntryChoice((c) => ({ ...c, [step]: entered }));
+      setValue(loc, "entered", entered);
+      enqueue({ step, sub: null, values: { entered }, intent: "entry", to: step });
+    },
+    [setValue, enqueue],
+  );
+
   const ctx: ShellContext = {
     ...data,
+    notEntered,
+    setEntered,
     location,
     errors,
     notSaved,
