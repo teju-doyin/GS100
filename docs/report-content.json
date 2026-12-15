@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "name": "Alitheia UK Gender Smart 100 Gender Spectrum report content",
+    "version": "0.1",
+    "updated": "2026-12-13",
+    "source": "Text taken from the project lead's report design (Gender_Spectrum_report_page_1.png and _page_2.png, Gender Proactive sample). Other levels are placeholders until the text is written. See PRD section 4.4.",
+    "rules": [
+      "One template for every applicant. Text in 'common' is the same for everyone; text in 'levels' is chosen by the applicant's overall position (1 to 4).",
+      "Do not reword any text in code. Change it here first and note it in the PRD decisions log.",
+      "Placeholders in {curly braces} are filled from the application or from config in form-content.json. Text in [square brackets] is not written yet and must be shown as-is, never invented.",
+      "Category statements in 'You chose' are quoted word for word from form-content.json."
+    ],
+    "placeholders": {
+      "{businessName}": "Part A business name",
+      "{submittedDate}": "date of submission, written as '14 January 2027'",
+      "{levelLabel}": "spectrum level label from form-content.json, e.g. 'Gender Proactive'",
+      "{statement}": "the 'Where you stand' statement the applicant chose in that category",
+      "{programmeName}": "config.programmeName in form-content.json",
+      "{listAnnouncementDate}": "the 'List announced' date in config.keyDates, written as '8 March 2027'",
+      "{contactEmail}": "config.contactEmail in form-content.json",
+      "{company}": "the case study company for the level",
+      "{fromLevel}": "case study 'before' level label",
+      "{toLevel}": "case study 'after' level label",
+      "{page}": "page number",
+      "{pages}": "total pages"
+    }
+  },
+  "common": {
+    "pageHeaderRight": {
+      "page1": "PDF · Confidential to the applicant",
+      "otherPages": "{businessName}"
+    },
+    "eyebrow": "Your Gender Spectrum report · 2027",
+    "title": "{businessName}",
+    "submittedLine": "Submitted {submittedDate}",
+    "position": {
+      "eyebrow": "Your position",
+      "headline": "Your business can be said to be {levelLabel}.",
+      "youAreHere": "You are here"
+    },
+    "categories": {
+      "title": "Your position in each category",
+      "intro": "Based on the statement you chose under \"Where you stand\". Your overall position is the one you chose most often.",
+      "youChose": "You chose: \"{statement}\"",
+      "notEntered": "Not entered",
+      "strongestBadge": "Your strongest category"
+    },
+    "nextStepsTitle": "Steps to move to the next level",
+    "caseStudy": {
+      "eyebrow": "Case study · Alitheia portfolio company",
+      "intro": "At Alitheia, as part of our value creation strategy, we work with our portfolio companies to improve their position on the gender spectrum. {company} started as a {fromLevel} company and moved to {toLevel}.",
+      "beforeLabel": "Before",
+      "afterLabel": "After",
+      "situationLabel": "The situation",
+      "taskLabel": "The task",
+      "achievedLabel": "What Alitheia achieved"
+    },
+    "about": {
+      "title": "About this report",
+      "bullets": [
+        "Your position comes from the statements you chose under \"Where you stand\" in each category you entered. It is the position you chose most often.",
+        "Reviewers are now scoring your stories. This report does not include those scores, and it does not decide whether you are listed.",
+        "The list is announced on {listAnnouncementDate}. Being listed is not a commitment by Alitheia to invest.",
+        "Questions: {contactEmail}"
+      ]
+    },
+    "footer": {
+      "left": "{programmeName} · Gender Spectrum report",
+      "right": "{page} / {pages}"
+    }
+  },
+  "levels": {
+    "1": {
+      "code": "negative",
+      "meaning": "[TBC: what Gender Negative means for this business]",
+      "nextSteps": {
+        "eyebrow": "From Gender Negative to Gender Aware",
+        "title": null,
+        "steps": [
+          "[TBC: step 1]",
+          "[TBC: step 2]",
+          "[TBC: step 3]"
+        ]
+      },
+      "caseStudy": {
+        "company": "[TBC: portfolio company, chosen after research]",
+        "fromLevel": 1,
+        "toLevel": 2,
+        "situation": "[TBC: where the company stood as a Gender Negative company]",
+        "task": "[TBC: what the move to Gender Aware required]",
+        "achieved": "[TBC: the results, with figures]"
+      }
+    },
+    "2": {
+      "code": "aware",
+      "meaning": "[TBC: what Gender Aware means for this business]",
+      "nextSteps": {
+        "eyebrow": "From Gender Aware to Gender Proactive",
+        "title": null,
+        "steps": [
+          "[TBC: step 1]",
+          "[TBC: step 2]",
+          "[TBC: step 3]"
+        ]
+      },
+      "caseStudy": {
+        "company": "[TBC: portfolio company, chosen after research]",
+        "fromLevel": 2,
+        "toLevel": 3,
+        "situation": "[TBC: where the company stood as a Gender Aware company]",
+        "task": "[TBC: what the move to Gender Proactive required]",
+        "achieved": "[TBC: the results, with figures]"
+      }
+    },
+    "3": {
+      "code": "proactive",
+      "meaning": "This means your business has implemented gender initiatives in parts of business operations on an ad hoc basis. Your business is open to sharing data.",
+      "nextSteps": {
+        "eyebrow": "From Gender Proactive to Gender Strategic",
+        "title": null,
+        "steps": [
+          "Bring your initiatives into one gender strategy with targets and an owner.",
+          "Build gender into daily operations and decisions, such as hiring, pricing and sourcing.",
+          "Track your data every year and share it openly."
+        ]
+      },
+      "caseStudy": {
+        "company": "[TBC: portfolio company, chosen after research]",
+        "fromLevel": 3,
+        "toLevel": 4,
+        "situation": "[TBC: where the company stood as a Gender Proactive company]",
+        "task": "[TBC: what the move to Gender Strategic required]",
+        "achieved": "[TBC: the results, with figures]"
+      }
+    },
+    "4": {
+      "code": "strategic",
+      "meaning": "[TBC: what Gender Strategic means for this business]",
+      "nextSteps": {
+        "eyebrow": "Staying Gender Strategic",
+        "title": "[TBC: heading]",
+        "steps": [
+          "[TBC: step 1]",
+          "[TBC: step 2]",
+          "[TBC: step 3]"
+        ]
+      },
+      "caseStudy": null,
+      "caseStudyNote": "No case study for Gender Strategic, for now. The section is left out of the report."
+    }
+  },
+  "rules": {
+    "overallPosition": "Mode of 'Where you stand' across entered categories; ties go to the lower position (form-content.json spectrum).",
+    "strongestCategory": "Badge every entered category that has the highest position. If several share it, all get the badge.",
+    "nextStepsTitle": "Use levels[n].nextSteps.title when set; otherwise common.nextStepsTitle.",
+    "caseStudy": "Show the case study for the applicant's overall position. If it is null (Gender Strategic), leave the section out."
+  }
+}
