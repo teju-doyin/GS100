@@ -1,6 +1,7 @@
 import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
-import { percentComplete, stepStatuses, type StepStatus } from "@/lib/progress";
+import { percentComplete, reviewStatuses, stepStatuses, type ReviewStatus, type StepStatus } from "@/lib/progress";
+import { isEmpty } from "@/lib/validation/rules";
 import { locationKey, STEPS, SUB_KEYS, type Location, type SubKey } from "@/lib/steps";
 import { builtSubSteps, passingSubSteps, pickRendered, renderedKeys, validateRendered } from "@/lib/validation/rendered";
 import type { CategoryCode } from "@/lib/validation";
@@ -18,6 +19,8 @@ export type ShellData = {
   /** The applicant's own draft; the evidence actions need it. */
   applicationId: string;
   statuses: Record<number, StepStatus>;
+  /** Review and submit cards, steps 1 to 10 (PRD 5.8). */
+  review: Record<number, ReviewStatus>;
   percent: number;
   visited: number[];
   notEntered: number[];
@@ -106,6 +109,14 @@ export async function loadShell(): Promise<ShellData | null> {
     valid,
   });
 
+  /** An optional section step (Part D, E) with no answer at all. */
+  const blank = (n: number): boolean => {
+    const loc = { step: n, sub: null };
+    const source = (STEPS[n - 1].key === "E" ? (cpp ?? {}) : app) as Row;
+    return Object.values(pickRendered(loc, source)).every(isEmpty);
+  };
+  const review = reviewStatuses({ notEntered, valid, blank });
+
   // Saved answers of every built location: section steps from applications
   // (Part E from application_cpp); category sub-steps and the entry switch
   // from application_categories.
@@ -126,6 +137,7 @@ export async function loadShell(): Promise<ShellData | null> {
     applicationId: app.id,
     saved,
     statuses,
+    review,
     percent: percentComplete(statuses),
     visited: app.visited_steps,
     notEntered,

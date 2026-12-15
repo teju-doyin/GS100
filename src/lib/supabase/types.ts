@@ -157,6 +157,8 @@ export type Database = {
           id: string
           last_step: number
           owner_id: string | null
+          spectrum_highest: number | null
+          spectrum_overall: number | null
           status: Database["public"]["Enums"]["application_status"]
           submitted_at: string | null
           updated_at: string
@@ -196,6 +198,8 @@ export type Database = {
           id?: string
           last_step?: number
           owner_id?: string | null
+          spectrum_highest?: number | null
+          spectrum_overall?: number | null
           status?: Database["public"]["Enums"]["application_status"]
           submitted_at?: string | null
           updated_at?: string
@@ -235,6 +239,8 @@ export type Database = {
           id?: string
           last_step?: number
           owner_id?: string | null
+          spectrum_highest?: number | null
+          spectrum_overall?: number | null
           status?: Database["public"]["Enums"]["application_status"]
           submitted_at?: string | null
           updated_at?: string
@@ -288,6 +294,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      form_rules: {
+        Row: {
+          id: boolean
+          rules: Json
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          rules: Json
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          rules?: Json
+          updated_at?: string
+        }
+        Relationships: []
       }
       programme_settings: {
         Row: {
@@ -359,6 +383,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      form_category_errors: {
+        Args: { p_evidence: number; p_row: Json; p_rules: Json }
+        Returns: Json
+      }
+      form_check_field: {
+        Args: { p_field: Json; p_value: Json; p_values: Json }
+        Returns: string
+      }
+      form_is_empty: { Args: { p_value: Json }; Returns: boolean }
+      form_word_count: { Args: { p_text: string }; Returns: number }
+      form_ws: { Args: never; Returns: string }
       run_draft_cleanup: {
         Args: never
         Returns: {
@@ -367,7 +402,9 @@ export type Database = {
           users_deleted: number
         }[]
       }
+      spectrum_mode: { Args: { p_positions: number[] }; Returns: number }
       start_application: { Args: never; Returns: string }
+      submit_application: { Args: never; Returns: Json }
     }
     Enums: {
       application_status: "draft" | "submitted"

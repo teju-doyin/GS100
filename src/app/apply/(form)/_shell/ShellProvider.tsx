@@ -17,7 +17,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { locationKey, locationPath, nextLocation, parseLocation, prevLocation, type Location } from "@/lib/steps";
 import { validateRendered, type Errors } from "@/lib/validation/rendered";
 import { errorKeysToClear } from "@/lib/validation/dependents";
-import { saveStep, type SaveInput } from "../actions";
+import { holdConfirmation } from "../../submitted/confirmation-store";
+import { saveStep, submitApplication, type SaveInput } from "../actions";
 import type { ShellData } from "./data";
 
 type Values = Record<string, unknown>;
@@ -39,6 +40,10 @@ type ShellContext = ShellData & {
   saveLater: () => void;
   /** "Are you entering this category?" (PRD 5.2): applies at once, saved on its own. */
   setEntered: (step: number, entered: boolean) => void;
+  /** Review: Submit application (PRD 5.8). */
+  submit: () => void;
+  /** failed: some rules failed (the alert); error: the request itself failed. */
+  submitState: "idle" | "submitting" | "failed" | "error";
 };
 
 const Ctx = createContext<ShellContext | null>(null);
@@ -284,8 +289,52 @@ export function ShellProvider({ data, children }: { data: ShellData; children: R
     [setValue, enqueue],
   );
 
+  // --- submit (PRD 5.8) ------------------------------------------------------
+  // Like errors, the outcome belongs to the visit it happened on: after
+  // Edit and back, Review starts without the alert.
+  // A new token on every page change, so returning to Review is a new visit.
+  const visit = useMemo(() => ({ pathname }), [pathname]);
+  const [submitOutcome, setSubmitOutcome] = useState<{ visit: object | null; state: ShellContext["submitState"] }>({ visit: null, state: "idle" });
+  const submitState = submitOutcome.visit === visit ? submitOutcome.state : "idle";
+  const setSubmitState = useCallback((state: ShellContext["submitState"]) => setSubmitOutcome({ visit, state }), [visit]);
+  const submitting = useRef(false);
+  const submit = useCallback(async () => {
+    if (submitting.current) return;
+    submitting.current = true;
+    setSubmitState("submitting");
+    try {
+      // Every answer must be saved first: the server submits what it has.
+      if (!(await whenSaved())) {
+        setSubmitState("error");
+        return;
+      }
+      const result = await submitApplication().catch(() => ({ ok: false as const, reason: "error" as const }));
+      if (result.ok) {
+        // Submitted and detached: nothing more is saved, and the shell must
+        // not refresh (it would find no draft). The confirmation page gets
+        // the response in memory only (PRD 4.3).
+        expiredRef.current = true;
+        holdConfirmation(result.confirmation);
+        router.replace("/apply/submitted");
+        return;
+      }
+      if (result.reason === "no_draft") {
+        expiredRef.current = true;
+        setExpired(true);
+        return;
+      }
+      setSubmitState(result.reason === "invalid" ? "failed" : "error");
+      router.refresh(); // the failing sections now show Needs attention
+      requestAnimationFrame(() => document.querySelector<HTMLElement>("#submit-alert p")?.focus());
+    } finally {
+      submitting.current = false;
+    }
+  }, [whenSaved, router, setSubmitState]);
+
   const ctx: ShellContext = {
     ...data,
+    submit: () => void submit(),
+    submitState,
     notEntered,
     setEntered,
     location,

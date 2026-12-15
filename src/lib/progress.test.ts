@@ -1,5 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { attentionAfterNext, percentComplete, stepStatuses, withVisited } from "./progress";
+import { attentionAfterNext, percentComplete, reviewCounts, reviewStatuses, stepStatuses, withVisited } from "./progress";
+
+describe("reviewStatuses / reviewCounts (PRD 5.8)", () => {
+  it("one card per step 1 to 10, in the four review states", () => {
+    const s = reviewStatuses({ notEntered: [6, 7], valid: (n) => n !== 2 && n !== 4, blank: (n) => n === 9 });
+    expect(Object.keys(s).map(Number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(s).toMatchObject({ 1: "complete", 2: "needs_attention", 4: "needs_attention", 6: "not_entered", 8: "complete", 9: "optional_blank" });
+  });
+
+  it("only Part D and E can be optional, left blank; a blank required step needs attention", () => {
+    const s = reviewStatuses({ notEntered: [], valid: () => false, blank: () => true });
+    expect(s[8]).toBe("optional_blank");
+    expect(s[9]).toBe("optional_blank");
+    expect(s[1]).toBe("needs_attention");
+    expect(s[10]).toBe("needs_attention");
+  });
+
+  it("an answered optional step is checked like any other", () => {
+    expect(reviewStatuses({ notEntered: [], valid: (n) => n !== 8, blank: () => false })[8]).toBe("needs_attention");
+  });
+
+  it("counts: categories entered of 5, sections ready (anything but Needs attention) of 10", () => {
+    const s = reviewStatuses({ notEntered: [6, 7], valid: (n) => n !== 2, blank: (n) => n === 9 });
+    expect(reviewCounts(s)).toEqual({ categoriesEntered: 3, categoriesTotal: 5, sectionsReady: 9, sectionsTotal: 10 });
+  });
+});
 
 const allValid = () => true;
 

@@ -14,8 +14,9 @@ import { useShell } from "./ShellProvider";
  * gets its own row.
  */
 export function Footer() {
-  const { location, saveLaterEnabled, notSaved, expired, next, back, saveLater } = useShell();
+  const { location, saveLaterEnabled, notSaved, expired, next, back, saveLater, submit, submitState } = useShell();
   const onReview = location?.step === REVIEW_STEP;
+  const submitting = onReview && submitState === "submitting";
 
   if (expired) {
     // Nothing can be saved any more, so the save and move buttons go.
@@ -52,8 +53,8 @@ export function Footer() {
             <ArrowLeftIcon className="size-5 shell:hidden" />
             <span className="hidden shell:inline">{shell.footer.back}</span>
           </Button>
-          <Button onClick={next} className="flex-1 shell:flex-none">
-            {onReview ? shell.footer.submit : shell.footer.next}
+          <Button onClick={onReview ? submit : next} aria-disabled={submitting || undefined} className="flex-1 shell:flex-none">
+            {submitting ? shell.review.submitting : onReview ? shell.footer.submit : shell.footer.next}
           </Button>
         </div>
       </div>

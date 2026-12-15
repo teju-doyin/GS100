@@ -35,6 +35,49 @@ export function stepStatuses({ visited, attention, notEntered, valid }: Progress
   return out;
 }
 
+/**
+ * Review and submit cards (PRD 5.8), one per step 1 to 10:
+ *   not_entered      a category the applicant chose to skip
+ *   optional_blank   Part D or E with nothing answered
+ *   complete         its answers pass every rule
+ *   needs_attention  anything else: submitting would fail on it
+ * Unlike the side panel, Review shows where every section stands, visited
+ * or not: these four are the only states a card has.
+ */
+export type ReviewStatus = "complete" | "needs_attention" | "not_entered" | "optional_blank";
+
+export function reviewStatuses({
+  notEntered,
+  valid,
+  blank,
+}: {
+  notEntered: readonly number[];
+  valid: (step: number) => boolean;
+  /** Whether an optional step has no answer at all. */
+  blank: (step: number) => boolean;
+}): Record<number, ReviewStatus> {
+  const out: Record<number, ReviewStatus> = {};
+  for (const { n, category, optional } of STEPS) {
+    if (n > LAST_FORM_STEP) continue;
+    if (category && notEntered.includes(n)) out[n] = "not_entered";
+    else if (optional && blank(n)) out[n] = "optional_blank";
+    else out[n] = valid(n) ? "complete" : "needs_attention";
+  }
+  return out;
+}
+
+/** Header counts on Review: categories entered, and sections that would not stop a submit. */
+export function reviewCounts(statuses: Record<number, ReviewStatus>) {
+  const categories = STEPS.filter((s) => s.category);
+  const steps = Object.keys(statuses).map(Number);
+  return {
+    categoriesEntered: categories.filter((s) => statuses[s.n] !== "not_entered").length,
+    categoriesTotal: categories.length,
+    sectionsReady: steps.filter((n) => statuses[n] !== "needs_attention").length,
+    sectionsTotal: steps.length,
+  };
+}
+
 export function percentComplete(statuses: Record<number, StepStatus>): number {
   let done = 0;
   for (let n = 1; n <= LAST_FORM_STEP; n++) {

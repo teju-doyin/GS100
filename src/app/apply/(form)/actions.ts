@@ -142,6 +142,58 @@ export async function saveStep(input: SaveInput): Promise<SaveResult> {
   }
 }
 
+/** What submit_application returns on success: everything the confirmation page needs (PRD 4.3). */
+export type Confirmation = {
+  submittedAt: string;
+  declaredAt: string;
+  answers: Record<"A" | "B" | "D" | "E" | "declarations", Record<string, unknown>>;
+  categories: {
+    code: string;
+    entered: boolean;
+    figures: Record<string, Record<string, number | null>> | null;
+    applies: string[] | null;
+    whereYouStand: number | null;
+    star: Record<"S" | "T" | "A" | "R", string | null>;
+    evidence: { kind: "file" | "link"; fileName: string | null; sizeBytes: number; url: string | null }[];
+  }[];
+  spectrum: { overall: number; highest: number; positions: Record<string, number> };
+};
+
+export type SubmitResult =
+  | { ok: true; confirmation: Confirmation }
+  /** Some rule failed; `steps` now show Needs attention. */
+  | { ok: false; reason: "invalid"; steps: number[] }
+  | { ok: false; reason: "no_draft" }
+  | { ok: false; reason: "error" };
+
+/**
+ * Submit (PRD 5.8). The database function re-checks every rule, records the
+ * declaration time, stores the spectrum, locks the application, detaches it
+ * and deletes the anonymous user, then returns everything the confirmation
+ * page needs: the application cannot be fetched again. Then this browser's
+ * (now dead) session cookies are cleared. Nothing is logged.
+ */
+export async function submitApplication(): Promise<SubmitResult> {
+  try {
+    const db = await createUserClient();
+    const { data, error } = await db.rpc("submit_application");
+    if (error || !data || typeof data !== "object" || Array.isArray(data)) return { ok: false, reason: "error" };
+    const result = data as { ok: boolean; reason?: string; steps?: number[] } & Partial<Confirmation>;
+    if (!result.ok) {
+      return result.reason === "no_draft"
+        ? { ok: false, reason: "no_draft" }
+        : { ok: false, reason: "invalid", steps: result.steps ?? [] };
+    }
+    const { ok: _ok, ...confirmation } = result;
+    void _ok;
+    // The anonymous user no longer exists; drop its cookies.
+    await db.auth.signOut({ scope: "local" }).catch(() => undefined);
+    return { ok: true, confirmation: confirmation as Confirmation };
+  } catch {
+    return { ok: false, reason: "error" };
+  }
+}
+
 /**
  * A database refusal that sending the same answers again cannot fix: bad
  * data (SQLSTATE class 22), a broken constraint (class 23), or a missing

@@ -75,6 +75,41 @@ export const shell = {
     optionalRow: "(optional)", // PRD 6.3: optional facts rows are marked "(optional)"
   },
 
+  /**
+   * Review and submit (PRD 5.3, 5.8). Header counts and the alert: the PRD.
+   * Summary labels and formats for Part A, B and the categories: design
+   * screen 05, approved as copy by the project lead on 15 Dec 2026, to be
+   * added to the PRD. Part D, E and the declarations show JSON text only.
+   */
+  review: {
+    categoriesEntered: (total: number) => ` of ${total} categories entered`,
+    sectionsReady: (total: number) => ` of ${total} sections ready`,
+    edit: "Edit",
+    failed: "Some sections need attention. Edit the sections marked in red, then submit again.", // PRD 5.3
+    submitError: "[TBC: Your application could not be submitted. Please try again.]",
+    submitting: "[TBC: Submitting…]",
+    summary: {
+      businessName: "Business name",
+      sector: "Sector",
+      employees: "Employees now (FTE)",
+      mainContact: "Main contact",
+      risks: "B1. Risk areas",
+      complaint: "B3. Complaint or claim in last three years",
+      whereYouStand: "Where you stand",
+      statement: (n: number, text: string) => `Statement ${n}: ${text}`,
+      whatApplies: "What applies",
+      story: "Your story (words)",
+      evidence: "Evidence",
+      items: (n: number) => `${n} ${n === 1 ? "item" : "items"}`,
+    },
+  },
+
+  /** After submit (PRD 4.3). PLACEHOLDER until step 11 builds the confirmation page. */
+  submitted: {
+    title: "[TBC: confirmation]",
+    gone: "[TBC: This page cannot be reopened.]",
+  },
+
   /** Under an answered optional single choice (Part E): un-answers it. [TBC: wording] */
   clearAnswer: "[TBC: Clear answer]",
 
