@@ -72,6 +72,15 @@ export const shell = {
     entry: { yes: "Yes, enter it", no: "No, skip it" }, // PRD 5.2
     notEntering: "You are not entering this category", // PRD 5.2
     starExample: "See an example STAR story", // PRD 6.3
+    optionalRow: "(optional)", // PRD 6.3: optional facts rows are marked "(optional)"
+  },
+
+  /** Under an answered optional single choice (Part E): un-answers it. [TBC: wording] */
+  clearAnswer: "[TBC: Clear answer]",
+
+  /** Declarations (PRD 6.11). Statements and group labels come from the JSON. */
+  declarations: {
+    decl5Links: "[TBC: links to these three documents]", // PRD 6.11, open question 8
   },
 
   /**

@@ -6,8 +6,11 @@
 // Env: BASE_URL (http://localhost:3000), DB_CONTAINER (supabase_db_gs100),
 // EDGE_PATH (browser executable), SCREENSHOT_DIR (test/e2e/screenshots,
 // git-ignored). Never point these checks at a shared or production database.
+//
+// Run one check at a time: each deletes every draft created since it
+// started (deleteDraftsSince), which includes a parallel run's draft.
 import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -225,6 +228,46 @@ export const VALID_A_AND_B_SQL = `
   a_contact_name = 'Test Person', a_contact_role = 'Director', a_contact_email = 'test@example.org',
   a_contact_phone = '01234 567890', a_eligible = true,
   b1_risks = '{none_identified}', b3_complaint = 'no'`;
+
+/** docs/form-content.json, the full source (spectrum and review anchors included). */
+export const FORM = JSON.parse(readFileSync(new URL("../../../docs/form-content.json", import.meta.url), "utf8"));
+
+/**
+ * Valid facts and figures for a category, as the figures column stores
+ * them: totals 10, "of whom" 5, percentages 50, both columns.
+ */
+export function validFigures(code) {
+  const rows = FORM.categories.find((c) => c.code === code).subSteps.find((s) => s.key === "facts").fields;
+  return Object.fromEntries(rows.map((r) => [r.code, Object.fromEntries(r.columns.map((col) => [col, r.type === "percentage" ? 50 : r.lte ? 5 : 10]))]));
+}
+
+/**
+ * Text that must never reach the browser while the applicant answers:
+ * spectrum level labels and the reviewers' anchors (decision 9, PRD 4.4).
+ */
+export const FORBIDDEN = (() => {
+  const anchors = [];
+  (function collect(v) {
+    if (typeof v === "string") anchors.push(v);
+    else if (v && typeof v === "object") Object.values(v).forEach(collect);
+  })(FORM.reviewAnchors.criteria);
+  return ["Gender Negative", "Gender Strategic", ...FORM.spectrum.levels.map((l) => l.label), ...anchors.filter((s) => s.length > 3)];
+})();
+
+/** Checks every script file the page loaded, and its inline scripts, for FORBIDDEN text. */
+export async function checkNoLeaks(page, where) {
+  const { scripts, found } = await page.evaluate(`(async () => {
+    const forbidden = ${JSON.stringify(FORBIDDEN)};
+    const srcs = [...new Set([...document.scripts].map(s => s.src).filter(Boolean).concat(performance.getEntriesByType('resource').map(r => r.name).filter(n => /\\.js(\\?|$)/.test(n))))];
+    const texts = await Promise.all(srcs.map(s => fetch(s).then(r => r.text()).catch(() => '')));
+    texts.push(...[...document.scripts].filter(s => !s.src).map(s => s.textContent));
+    return { scripts: srcs.length, found: [...new Set(forbidden.filter(f => texts.some(t => t.includes(f))))] };
+  })()`);
+  check(
+    scripts > 0 && found.length === 0,
+    `${where}: no spectrum labels or review anchors in the browser scripts (${scripts} files)${found.length ? `; found: ${found.join(" | ")}` : ""}`,
+  );
+}
 
 /** Print the summary and exit 1 on any failure. */
 export function finish() {

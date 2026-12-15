@@ -1,6 +1,8 @@
 import form from "@/content/form-public.json";
 import { stepHeader } from "@/content/shell";
 import { stepDef, SUB_KEYS, type SubKey } from "@/lib/steps";
+import { InfoBox } from "@/components/ui/InfoBox";
+import { Declarations, type DeclarationGroups } from "../_steps/Declarations";
 import { SectionForm, type UiField } from "../_steps/SectionForm";
 import type { CategoryUi, StarExample } from "../_steps/category/types";
 import { CategoryBody } from "./CategoryBody";
@@ -8,9 +10,8 @@ import { Placeholder } from "./Placeholder";
 
 /**
  * Main area of one step (PRD 4.2): eyebrow, H1, intro, then the step's
- * content. Steps 1 (Part A) and 2 (Part B) are built from
- * docs/form-content.json; the others are still PLACEHOLDERS and render no
- * fields, so Next passes there (see src/lib/validation/rendered.ts).
+ * content. Steps 1 to 10 are built from docs/form-content.json; the review
+ * step (11) is still a PLACEHOLDER (see src/lib/validation/rendered.ts).
  */
 export function StepView({ step, sub }: { step: number; sub: SubKey | null }) {
   const def = stepDef(step);
@@ -35,6 +36,15 @@ export function StepView({ step, sub }: { step: number; sub: SubKey | null }) {
         <SectionForm fields={form.partA.fields as UiField[]} layout="pairs" />
       ) : def.key === "B" ? (
         <SectionForm fields={form.partB.fields as UiField[]} layout="single" />
+      ) : def.key === "D" ? (
+        <SectionForm fields={form.partD.fields as UiField[]} layout="single" />
+      ) : def.key === "E" ? (
+        <>
+          <InfoBox id="cpp-info">{form.partE.info}</InfoBox>
+          <SectionForm fields={form.partE.fields as UiField[]} layout="single" />
+        </>
+      ) : def.key === "declarations" ? (
+        <Declarations groups={form.declarations as DeclarationGroups} />
       ) : (
         <Placeholder />
       )}

@@ -15,14 +15,52 @@ type Rendered = typeof RENDERED;
 const withA = (ids: string[]): Rendered => ({ ...RENDERED, sections: { ...RENDERED.sections, A: ids } });
 
 describe("validateRendered: placeholder steps (nothing rendered yet)", () => {
-  it("every step not built yet passes with no values", () => {
-    for (const step of [3, 5, 6, 7, 8, 9, 10, 11]) expect(validateRendered({ step, sub: step <= 7 ? "facts" : null }, {})).toEqual({});
+  it("the review step (11), still a placeholder, passes with no values", () => {
+    expect(validateRendered({ step: 11, sub: null }, {})).toEqual({});
   });
   it("refuses any value for a field the page does not render", () => {
-    expect(validateRendered({ step: 8, sub: null }, { d_anything_else: "X" })).toEqual({ d_anything_else: "unknown_field" });
+    expect(validateRendered({ step: 11, sub: null }, { d_anything_else: "X" })).toEqual({ d_anything_else: "unknown_field" });
     expect(validateRendered({ step: 1, sub: null }, { b1_risks: [] }).b1_risks).toBe("unknown_field");
-    expect(validateRendered({ step: 5, sub: "star" }, { star_task: "x" })).toEqual({ star_task: "unknown_field" });
-    expect(validateRendered({ step: 3, sub: null }, { entered: false })).toEqual({ entered: "unknown_field" });
+    expect(validateRendered({ step: 8, sub: null }, { e1_join_cpp: "yes" })).toEqual({ e1_join_cpp: "unknown_field" });
+    expect(validateRendered({ step: 5, sub: "star" }, { applies: [] }).applies).toBe("unknown_field");
+  });
+});
+
+describe("RENDERED: steps 8, 9 and 10 are built", () => {
+  it("lists every Part D, Part E and declaration field id from form-content.json, in order", () => {
+    expect(RENDERED.sections.D).toEqual(form.partD.fields.map((f) => f.id));
+    expect(RENDERED.sections.E).toEqual(form.partE.fields.map((f) => f.id));
+    expect(RENDERED.sections.declarations).toEqual(
+      [...form.declarations.required.items, ...form.declarations.optional.items].map((i) => i.id),
+    );
+  });
+
+  it("Part D and Part E are optional: empty passes; Part D over 100 words does not", () => {
+    expect(validateRendered({ step: 8, sub: null }, {})).toEqual({});
+    expect(validateRendered({ step: 9, sub: null }, {})).toEqual({});
+    const long = Array.from({ length: 101 }, () => "w").join(" ");
+    expect(validateRendered({ step: 8, sub: null }, { d_anything_else: long })).toEqual({ d_anything_else: "word_limit" });
+  });
+
+  it("Part E: option codes only; E3 checked only while E2 = Yes", () => {
+    const loc = { step: 9, sub: null };
+    expect(validateRendered(loc, { e1_join_cpp: "maybe" })).toEqual({ e1_join_cpp: "invalid_option" });
+    expect(validateRendered(loc, { e2_seek_capital: "yes", e3_amount: "over_2m" })).toEqual({});
+    expect(validateRendered(loc, { e2_seek_capital: "yes", e3_amount: "lots" })).toEqual({ e3_amount: "invalid_option" });
+  });
+
+  it("declarations: the five required must be ticked; the two optional need not be", () => {
+    const loc = { step: 10, sub: null };
+    expect(validateRendered(loc, {})).toEqual({
+      decl_1: "must_be_true",
+      decl_2: "must_be_true",
+      decl_3: "must_be_true",
+      decl_4: "must_be_true",
+      decl_5: "must_be_true",
+    });
+    const five = { decl_1: true, decl_2: true, decl_3: true, decl_4: true, decl_5: true };
+    expect(validateRendered(loc, five)).toEqual({});
+    expect(validateRendered(loc, { ...five, decl_case_study: false, decl_updates: true })).toEqual({});
   });
 });
 
@@ -80,9 +118,26 @@ describe("validateRendered: once fields are rendered, the shared rules apply", (
 });
 
 describe("RENDERED: category C2 (step 4) is built, sub-step by sub-step", () => {
-  it("only C2 has built sub-steps; the others are still placeholders", () => {
-    expect(builtSubSteps("C2")).toEqual(["facts", "applies", "stand", "star", "evidence"]);
-    for (const c of ["C1", "C3", "C4", "C5"] as const) expect(isCategoryBuilt(c)).toBe(false);
+  it("every category C1 to C5 has all five sub-steps built", () => {
+    for (const c of ["C1", "C2", "C3", "C4", "C5"] as const) {
+      expect(isCategoryBuilt(c)).toBe(true);
+      expect(builtSubSteps(c)).toEqual(["facts", "applies", "stand", "star", "evidence"]);
+    }
+  });
+
+  it("C3.3 gender pay gap may be negative and blank; C5.3 may be blank (PRD 6.3)", () => {
+    const c3 = validFigures("C3");
+    (c3["C3.3"] as Record<string, unknown>).now = -12.5;
+    (c3["C3.3"] as Record<string, unknown>).ago_36m = null;
+    expect(validateRendered({ step: 5, sub: "facts" }, { figures: c3 })).toEqual({});
+    (c3["C3.3"] as Record<string, unknown>).now = 101;
+    expect(validateRendered({ step: 5, sub: "facts" }, { figures: c3 })).toEqual({ "figures.C3.3.now": "max" });
+    const c5 = validFigures("C5");
+    delete c5["C5.3"];
+    expect(validateRendered({ step: 7, sub: "facts" }, { figures: c5 })).toEqual({});
+    const c1 = validFigures("C1");
+    (c1["C1.1"] as Record<string, unknown>).now = -1;
+    expect(validateRendered({ step: 3, sub: "facts" }, { figures: c1 })).toEqual({ "figures.C1.1.now": "min" });
   });
 
   it("each C2 sub-step sends only its own keys", () => {
@@ -118,7 +173,7 @@ describe("RENDERED: category C2 (step 4) is built, sub-step by sub-step", () => 
     expect(passingSubSteps(4, validCategory("C2"))).toEqual(["facts", "applies", "stand", "star", "evidence"]);
     expect(passingSubSteps(4, { ...validCategory("C2"), figures: {}, evidence_count: 0 })).toEqual(["applies", "stand", "star"]);
     expect(passingSubSteps(4, {})).toEqual([]);
-    expect(passingSubSteps(3, validCategory("C1"))).toEqual([]); // C1 not built yet
+    expect(passingSubSteps(3, validCategory("C1"))).toEqual(["facts", "applies", "stand", "star", "evidence"]);
     expect(passingSubSteps(1, {})).toEqual([]); // not a category
   });
 });

@@ -13,7 +13,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BASE, UUID, check, dbNow, deleteDraftsSince, finish, newestDraft, openBrowser, sleep, sql } from "./lib/browser.mjs";
+import { BASE, UUID, check, checkNoLeaks, dbNow, deleteDraftsSince, finish, newestDraft, openBrowser, sleep, sql } from "./lib/browser.mjs";
 
 const form = JSON.parse(readFileSync(new URL("../../docs/form-content.json", import.meta.url), "utf8"));
 const C2 = form.categories.find((c) => c.code === "C2");
@@ -60,28 +60,6 @@ const panelStatus = (status) =>
     status,
   );
 
-// Text that must never reach the browser while the applicant answers:
-// spectrum level labels and the reviewers' anchors (decision 9, PRD 4.4).
-const anchors = [];
-(function collect(v) {
-  if (typeof v === "string") anchors.push(v);
-  else if (v && typeof v === "object") Object.values(v).forEach(collect);
-})(form.reviewAnchors.criteria);
-const FORBIDDEN = ["Gender Negative", "Gender Strategic", ...form.spectrum.levels.map((l) => l.label), ...anchors.filter((s) => s.length > 3)];
-/** Forbidden strings found in the page's scripts: every script file it loaded, and its inline scripts. */
-const leaks = () =>
-  evaluate(`(async () => {
-    const forbidden = ${JSON.stringify(FORBIDDEN)};
-    const srcs = [...new Set([...document.scripts].map(s => s.src).filter(Boolean).concat(performance.getEntriesByType('resource').map(r => r.name).filter(n => /\\.js(\\?|$)/.test(n))))];
-    const texts = await Promise.all(srcs.map(s => fetch(s).then(r => r.text()).catch(() => '')));
-    texts.push(...[...document.scripts].filter(s => !s.src).map(s => s.textContent));
-    return { scripts: srcs.length, found: [...new Set(forbidden.filter(f => texts.some(t => t.includes(f))))] };
-  })()`);
-const checkNoLeaks = async (where) => {
-  const { scripts, found } = await leaks();
-  check(scripts > 0 && found.length === 0, `${where}: no spectrum labels or review anchors in the browser scripts (${scripts} files)${found.length ? `; found: ${found.join(" | ")}` : ""}`);
-};
-
 try {
   await viewport(1280, 1100);
   await goto(`${BASE}/apply/start`);
@@ -118,7 +96,7 @@ try {
   check((await activeId()) === cell("C2.1", "ago_36m"), "focus on the first invalid cell");
   check(await waitFor(attention, "attention"), "Next with errors marks C2 Needs attention");
   check(await panelStatus("Needs attention"), "side panel: C2 Needs attention");
-  await checkNoLeaks("facts");
+  await checkNoLeaks(page, "facts");
 
   const values = { "C2.1": [6, 8], "C2.2": [0, 9], "C2.3": [5, 5], "C2.4": [1, 2] };
   for (const [code, [ago, now]] of Object.entries(values)) {
@@ -166,7 +144,7 @@ try {
   );
   const html = await evaluate("document.documentElement.outerHTML");
   check(!html.includes('"spectrum"') && !/\b(negative|aware|proactive|strategic)\b/i.test(ts), "no spectrum labels on the page or in its data (decision 9)");
-  await checkNoLeaks("where you stand");
+  await checkNoLeaks(page, "where you stand");
   await evaluate("document.getElementById('where_you_stand-2').closest('label').click()");
   check(await checked("where_you_stand-2"), "statement 2 chosen");
   await next();

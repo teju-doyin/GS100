@@ -23,6 +23,7 @@ import {
   openBrowser,
   sql,
   VALID_A_AND_B_SQL,
+  validFigures,
 } from "./lib/browser.mjs";
 
 const page = await openBrowser();
@@ -51,6 +52,8 @@ try {
 
   // Steps 1 and 2 answered (their forms are checked by steps_1_2_check.mjs).
   sql(`update public.applications set ${VALID_A_AND_B_SQL} where id = '${draft}'`);
+  // C1's facts answered too, so Next moves through its sub-steps (categories_check.mjs checks the forms).
+  sql(`insert into public.application_categories (application_id, category, figures) values ('${draft}', 'C1', '${JSON.stringify(validFigures("C1"))}')`);
   await goto(`${BASE}/apply/step/1`);
   check(await waitFor(async () => (await evaluate("document.getElementById('a_business_name')?.value")) === "Test Business Ltd", "saved answers shown"), "a resumed draft shows its saved answers");
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { controlClass } from "@/components/ui/Field";
 import { FieldError } from "@/components/ui/FieldError";
+import { shell } from "@/content/shell";
 import { numberInputText, parseNumberInput } from "@/lib/numbers";
 import { useAnswer } from "../useAnswer";
 import type { SubStepUi } from "./types";
@@ -55,6 +56,7 @@ export function FactsTable({ sub }: { sub: SubStepUi }) {
                 className="py-5 pr-4 text-left align-middle font-normal text-ink max-shell:col-span-2 max-shell:pt-0 max-shell:pb-3"
               >
                 <span className="font-semibold text-blue">{row.code}</span> {row.label}
+                {row.required === false && <span className="text-helper"> {shell.category.optionalRow}</span>}
               </th>
               {(row.columns ?? []).map((col) => (
                 <td key={col} className="py-5 pl-4 align-top max-shell:p-0">
@@ -63,6 +65,7 @@ export function FactsTable({ sub }: { sub: SubStepUi }) {
                     column={col}
                     columnLabel={columns.find((c) => c.key === col)?.label ?? col}
                     percent={row.type === "percentage"}
+                    negative={typeof row.min !== "number" || row.min < 0}
                     describedBy={sub.helper ? helperId : undefined}
                   />
                 </td>
@@ -75,8 +78,19 @@ export function FactsTable({ sub }: { sub: SubStepUi }) {
   );
 }
 
-function FigureCell(props: { rowCode: string; column: string; columnLabel: string; percent: boolean; describedBy?: string }) {
-  const { rowCode, column, columnLabel, percent, describedBy } = props;
+/**
+ * negative: the row may be below zero (C3.3, gender pay gap). Phone number
+ * pads have no minus key, so such cells get the full keyboard.
+ */
+function FigureCell(props: {
+  rowCode: string;
+  column: string;
+  columnLabel: string;
+  percent: boolean;
+  negative: boolean;
+  describedBy?: string;
+}) {
+  const { rowCode, column, columnLabel, percent, negative, describedBy } = props;
   const { value, set, errorAt } = useAnswer("figures");
   const figures = (value && typeof value === "object" ? value : {}) as Figures;
   const key = `figures.${rowCode}.${column}`;
@@ -100,7 +114,7 @@ function FigureCell(props: { rowCode: string; column: string; columnLabel: strin
         <input
           id={key}
           type="text"
-          inputMode="decimal"
+          inputMode={negative ? "text" : "decimal"}
           autoComplete="off"
           aria-labelledby={`row-${rowCode} ${labelId}`}
           aria-invalid={error ? true : undefined}

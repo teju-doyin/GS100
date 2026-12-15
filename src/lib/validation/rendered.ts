@@ -33,7 +33,6 @@ const SECTION_FIELDS: Record<SectionKey, Field[]> = {
 };
 
 type SubStepsBuilt = Record<SubKey, boolean>;
-const NONE_BUILT: SubStepsBuilt = { facts: false, applies: false, stand: false, star: false, evidence: false };
 const ALL_BUILT: SubStepsBuilt = { facts: true, applies: true, stand: true, star: true, evidence: true };
 
 /**
@@ -69,17 +68,20 @@ export const RENDERED: {
     ],
     // Step 2, Part B: every field (b3_change only while B3 = Yes).
     B: ["b1_risks", "b2_mitigation", "b3_complaint", "b3_change"],
-    D: [],
-    E: [],
-    declarations: [],
+    // Step 8, Part D (optional).
+    D: ["d_anything_else"],
+    // Step 9, Part E (optional; stored in application_cpp; e3 only while E2 = Yes).
+    E: ["e1_join_cpp", "e2_seek_capital", "e3_amount"],
+    // Step 10: the five required and two optional declarations.
+    declarations: ["decl_1", "decl_2", "decl_3", "decl_4", "decl_5", "decl_case_study", "decl_updates"],
   },
+  // Steps 3 to 7, C1 to C5: every sub-step.
   categories: {
-    C1: NONE_BUILT,
-    // Step 4, C2 Leadership: every sub-step.
+    C1: ALL_BUILT,
     C2: ALL_BUILT,
-    C3: NONE_BUILT,
-    C4: NONE_BUILT,
-    C5: NONE_BUILT,
+    C3: ALL_BUILT,
+    C4: ALL_BUILT,
+    C5: ALL_BUILT,
   },
 };
 

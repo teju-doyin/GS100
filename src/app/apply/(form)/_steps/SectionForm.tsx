@@ -17,6 +17,7 @@ import { SelectField } from "@/components/ui/SelectField";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { FieldError } from "@/components/ui/FieldError";
+import { shell } from "@/content/shell";
 import { numberInputText, parseNumberInput } from "@/lib/numbers";
 import { isShown, softWarning } from "@/lib/validation/rules";
 import type { Field } from "@/lib/validation/form";
@@ -184,20 +185,43 @@ function SelectAnswer({ field }: { field: UiField }) {
   );
 }
 
+/**
+ * One choice from option cards. An optional question (Part E) can be
+ * unanswered again with "Clear answer": a chosen radio cannot otherwise be
+ * unticked. Focus then moves to the first option, as the link disappears.
+ */
 function RadioAnswer({ field }: { field: UiField }) {
   const { value, set, error } = useAnswer(field.id);
+  const chosen = typeof value === "string" || typeof value === "number" ? value : null;
   return (
-    <OptionGroup
-      type="radio"
-      id={field.id}
-      name={field.id}
-      legend={labelOf(field)}
-      helper={field.helper}
-      error={error}
-      options={field.options ?? []}
-      value={typeof value === "string" || typeof value === "number" ? value : null}
-      onChange={set}
-    />
+    <div>
+      <OptionGroup
+        type="radio"
+        id={field.id}
+        name={field.id}
+        legend={labelOf(field)}
+        helper={field.helper}
+        error={error}
+        options={field.options ?? []}
+        value={chosen}
+        onChange={set}
+      />
+      {!field.required && chosen !== null && (
+        <button
+          type="button"
+          id={`${field.id}-clear`}
+          className="mt-3 min-h-11 text-blue underline underline-offset-4 hover:no-underline"
+          aria-describedby={`${field.id}-legend`}
+          onClick={() => {
+            set(null);
+            const first = field.options?.[0];
+            if (first) document.getElementById(`${field.id}-${String(first.value)}`)?.focus();
+          }}
+        >
+          {shell.clearAnswer}
+        </button>
+      )}
+    </div>
   );
 }
 
