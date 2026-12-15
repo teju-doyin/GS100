@@ -25,6 +25,8 @@ import { attentionAfterNext, withVisited } from "@/lib/progress";
 import { draftWrites } from "@/lib/draft-writes";
 import { stepDef, SUB_KEYS, TOTAL_STEPS } from "@/lib/steps";
 import { builtSubSteps, passingSubSteps, validateRendered, type Errors } from "@/lib/validation/rendered";
+import type { Report } from "@/lib/report/report";
+import { reportFor } from "@/lib/report/server";
 
 const Input = z.object({
   step: z.number().int().min(1).max(TOTAL_STEPS),
@@ -157,6 +159,12 @@ export type Confirmation = {
     evidence: { kind: "file" | "link"; fileName: string | null; sizeBytes: number; url: string | null }[];
   }[];
   spectrum: { overall: number; highest: number; positions: Record<string, number> };
+  /**
+   * The applicant's Gender Spectrum report, filled in here on the server
+   * (PRD 4.4). null only if it could not be built: the application is
+   * submitted either way.
+   */
+  report: Report | null;
 };
 
 export type SubmitResult =
@@ -184,11 +192,22 @@ export async function submitApplication(): Promise<SubmitResult> {
         ? { ok: false, reason: "no_draft" }
         : { ok: false, reason: "invalid", steps: result.steps ?? [] };
     }
-    const { ok: _ok, ...confirmation } = result;
+    const { ok: _ok, ...rest } = result;
     void _ok;
+    const confirmation = rest as Omit<Confirmation, "report">;
     // The anonymous user no longer exists; drop its cookies.
     await db.auth.signOut({ scope: "local" }).catch(() => undefined);
-    return { ok: true, confirmation: confirmation as Confirmation };
+    let report: Report | null = null;
+    try {
+      report = reportFor({
+        businessName: String(confirmation.answers.A.a_business_name ?? ""),
+        submittedAt: confirmation.submittedAt,
+        spectrum: confirmation.spectrum,
+      });
+    } catch {
+      // Already submitted: never fail here. The page says the report is missing.
+    }
+    return { ok: true, confirmation: { ...confirmation, report } };
   } catch {
     return { ok: false, reason: "error" };
   }

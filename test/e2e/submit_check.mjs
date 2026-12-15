@@ -1,6 +1,7 @@
 // Browser check of Review and submit (PRD 4.3, 5.3, 5.8, 11.1): a full
 // draft, a failed submit (one required declaration unticked), the fix, a
-// successful submit and the [TBC] confirmation placeholder. Against a
+// successful submit and the confirmation page (the report itself:
+// report_check.mjs). Against a
 // running app and the LOCAL Supabase database. Prints PASS/FAIL lines and
 // exits 1 on any failure. Harness and env vars: test/e2e/lib/browser.mjs.
 //
@@ -129,16 +130,19 @@ try {
   // --- Submit ---------------------------------------------------------------------
   await clickButton("Submit application");
   check(await waitFor(async () => (await path()) === "/apply/submitted", "submitted"), "a valid submit opens the confirmation page");
-  check(await waitFor(async () => (await bodyText()).includes("[TBC: confirmation]"), "tbc"), "placeholder heading [TBC: confirmation]");
-  const data = JSON.parse(await evaluate("document.getElementById('confirmation-data')?.textContent ?? 'null'"));
-  check(data?.answers?.A?.a_business_name === "Test Business Ltd", "shows the returned answers");
-  check(data?.spectrum?.overall === 2 && data?.spectrum?.highest === 4, "returned spectrum: 2, 2, 4, 4 gives overall 2 (ties to the lower), highest 4");
   check(
-    JSON.stringify(data?.spectrum?.positions) === JSON.stringify({ C1: 2, C2: 2, C3: 4, C4: 4 }) &&
-      data.categories.find((c) => c.code === "C5")?.entered === false,
-    "positions of the entered categories only; C5 not entered",
+    await waitFor(async () => (await evaluate("document.querySelector('#confirmation h1')?.innerText")) === "Application submitted", "heading"),
+    "heading: Application submitted",
   );
-  check(data?.answers?.declarations?.decl_3 === true && data?.declaredAt && data?.submittedAt, "declarations and times returned");
+  const conf = (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)})?.innerText ?? ''`);
+  check((await conf("#thank-you")).includes("Test Business Ltd"), "shows the returned answers: the business name");
+  check((await conf("#report-headline")).endsWith("Gender Aware."), "returned spectrum: 2, 2, 4, 4 gives overall Gender Aware (ties to the lower)");
+  check(
+    JSON.stringify(await evaluate("[...document.querySelectorAll('#report [data-badge]')].map(b => b.closest('[data-category]').dataset.category)")) === JSON.stringify(["C3", "C4"]) &&
+      (await conf("#report [data-category=\"C5\"] [data-level-label]")) === "Not entered",
+    "highest 4: C3 and C4 badged; C5 not entered",
+  );
+  check(await evaluate("document.getElementById('answers-decl_3')?.checked === true"), "declarations returned: decl_3 ticked");
   check(app("status || '|' || coalesce(owner_id::text, 'null') || '|' || spectrum_overall || '|' || spectrum_highest || '|' || (declared_at is not null)") === "submitted|null|2|4|true",
     "database: submitted, detached, spectrum 2 and 4 stored, declared_at set");
   check(sql(`select count(*) from auth.users where id = '${owner}'`) === "0", "the anonymous user is deleted");
@@ -153,7 +157,7 @@ try {
   await page.send("Page.reload");
   await sleep(1500);
   check(
-    await waitFor(async () => (await bodyText()).includes("[TBC: This page cannot be reopened.]"), "gone"),
+    await waitFor(async () => (await evaluate("document.getElementById('confirmation-gone')?.innerText")) === "[TBC: This page cannot be reopened.]", "gone"),
     "reloading the confirmation page shows nothing from the application",
   );
   check(!(await bodyText()).includes("Test Business Ltd"), "no answers after a reload");

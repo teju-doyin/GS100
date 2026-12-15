@@ -88,6 +88,8 @@ export const shell = {
     failed: "Some sections need attention. Edit the sections marked in red, then submit again.", // PRD 5.3
     submitError: "[TBC: Your application could not be submitted. Please try again.]",
     submitting: "[TBC: Submitting…]",
+    /** On a category card the applicant never opened (it counts as entered). */
+    untouched: "[TBC: Choose whether to enter this category]",
     summary: {
       businessName: "Business name",
       sector: "Sector",
@@ -104,9 +106,37 @@ export const shell = {
     },
   },
 
-  /** After submit (PRD 4.3). PLACEHOLDER until step 11 builds the confirmation page. */
+  /**
+   * Application submitted (PRD 4.3; design screen 06). The title, the
+   * section order, "What happens next" and the closing line: the PRD. The
+   * thank-you line, "Categories entered" and the step wording: screen 06,
+   * without its email sentence and reference line (no email, no reference:
+   * PRD 4.3, decision 28). Dates come from config; unset dates are [TBC].
+   * The report's own text comes from the server (docs/report-content.json).
+   */
   submitted: {
-    title: "[TBC: confirmation]",
+    title: "Application submitted",
+    thankYou: (business: string, programme: string) =>
+      ["Thank you. We have received the application from ", business, ` for the ${programme}.`] as const,
+    categoriesEntered: "Categories entered",
+    answersTitle: "[TBC: Your answers]",
+    downloadPdf: "Download PDF",
+    preparingPdf: "[TBC: Preparing PDF…]",
+    pdfFailed: "[TBC: The PDF could not be created. Please try again.]",
+    pdfFileName: "gender-spectrum-report.pdf",
+    downloadNow: "[TBC: This page cannot be reopened. Download your report now.]",
+    reportMissing: "[TBC: Your report could not be shown.]",
+    nextTitle: "What happens next",
+    next: (dates: { closing: string; listed: string; summit: string }) => [
+      { title: `Calls close on ${dates.closing}`, body: "Assessment begins once the call closes." },
+      {
+        title: "Two reviewers score each category you entered",
+        body: "A second level of reviewers then vets the scores and checks your evidence.",
+      },
+      { title: `The list is announced on ${dates.listed}`, body: "International Women’s Day." },
+      { title: `Champions are named at the Alitheia Gender Smart Business Summit on ${dates.summit}`, body: null },
+    ],
+    notCommitment: "Being listed is not a commitment by Alitheia to invest.",
     gone: "[TBC: This page cannot be reopened.]",
   },
 

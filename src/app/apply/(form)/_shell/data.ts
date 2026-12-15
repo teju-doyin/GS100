@@ -24,6 +24,12 @@ export type ShellData = {
   percent: number;
   visited: number[];
   notEntered: number[];
+  /**
+   * Category steps the applicant has never opened or answered (no saved
+   * row). They count as entered (PRD 5.2: default Yes), so Review asks the
+   * applicant to choose.
+   */
+  untouched: number[];
   /** Per category step, the built sub-steps whose saved answers pass their rules (gold segments). */
   subDone: Record<number, SubKey[]>;
   saveLaterEnabled: boolean;
@@ -141,6 +147,7 @@ export async function loadShell(): Promise<ShellData | null> {
     percent: percentComplete(statuses),
     visited: app.visited_steps,
     notEntered,
+    untouched: STEPS.filter((s) => s.category && !categoryRow(s.category)).map((s) => s.n),
     subDone,
     // Always read, never hard-coded (CLAUDE.md). If it cannot be read, the
     // button is hidden rather than promising a save that may not exist.

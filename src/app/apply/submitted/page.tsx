@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shell } from "@/content/shell";
 import { Submitted } from "./Submitted";
 
 /**
@@ -6,7 +7,7 @@ import { Submitted } from "./Submitted";
  * held in the browser's memory: the application is detached and cannot be
  * fetched again. noindex; Cache-Control: no-store is set by the proxy.
  */
-export const metadata: Metadata = { title: "[TBC: confirmation]", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: shell.submitted.title, robots: { index: false, follow: false } };
 
 export default function SubmittedPage() {
   return <Submitted />;

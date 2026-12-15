@@ -79,6 +79,14 @@ export const siteUrl: URL | null = (() => {
   return new URL(parsed.data);
 })();
 
+/**
+ * The date of the key date whose label starts with `labelStart`, e.g.
+ * keyDate("List announced") → "2027-03-08". null when it is not set.
+ */
+export function keyDate(labelStart: string, cfg: Pick<ProgrammeConfig, "keyDates"> = config): string | null {
+  return cfg.keyDates.find((d) => d.label.startsWith(labelStart))?.date ?? null;
+}
+
 /** "2027-03-08" → "8 March 2027" (PRD 9.5.7). Date-only, so no time-zone shift. */
 export function formatDate(iso: string): string {
   const parsed = isoDate.safeParse(iso);

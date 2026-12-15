@@ -1,6 +1,8 @@
 // Checks the production build's browser scripts (.next/static) for text the
-// browser must never receive: spectrum level labels and descriptions, and
-// the reviewers' anchors (decision 9, PRD 4.4). Browser code reads
+// browser must never receive: spectrum level labels and descriptions, the
+// reviewers' anchors (decision 9, PRD 4.4), and the Gender Spectrum report's
+// level text (docs/report-content.json). The report is filled in on the
+// server and arrives in the submit response, one applicant's level only. Browser code reads
 // src/content/form-public.json (scripts/form-public.mjs), never the full
 // docs/form-content.json.
 //
@@ -16,6 +18,7 @@ import { check, finish } from "./lib/browser.mjs";
 
 const root = new URL("../../", import.meta.url);
 const form = JSON.parse(readFileSync(new URL("docs/form-content.json", root), "utf8"));
+const report = JSON.parse(readFileSync(new URL("docs/report-content.json", root), "utf8"));
 const staticDir = fileURLToPath(new URL(".next/static/", root));
 
 const anchors = [];
@@ -23,11 +26,19 @@ const anchors = [];
   if (typeof v === "string") anchors.push(v);
   else if (v && typeof v === "object") Object.values(v).forEach(collect);
 })(form.reviewAnchors.criteria);
+const levelText = [];
+(function collect(v) {
+  if (typeof v === "string") levelText.push(v);
+  else if (v && typeof v === "object") Object.values(v).forEach(collect);
+})(report.levels);
+// Short placeholders such as "[TBC: step 1]" are too generic to search for.
+const levelTextLong = [...new Set(levelText.filter((s) => s.length >= 20))];
 const FORBIDDEN = [
   "Gender Negative",
   "Gender Strategic",
   ...form.spectrum.levels.flatMap((l) => [l.label, l.description]),
   ...anchors.filter((s) => s.length > 3),
+  ...levelTextLong,
 ];
 
 function files(dir) {
@@ -55,6 +66,10 @@ check(!found.has("Gender Strategic"), "no \"Gender Strategic\" in the browser sc
 check(
   anchors.every((a) => !found.has(a)),
   `no review anchor text in the browser scripts (${anchors.length} anchors)`,
+);
+check(
+  levelTextLong.every((s) => !found.has(s)),
+  `no report level text in the browser scripts (${levelTextLong.length} strings)`,
 );
 check(found.size === 0, `no spectrum or review text at all${found.size ? `: ${[...found].map(([f, p]) => `"${f}" in ${p}`).join("; ")}` : ""}`);
 // The check itself would pass on an empty search: prove it can see form text.
