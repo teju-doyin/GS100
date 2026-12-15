@@ -107,3 +107,4 @@ the PRD decisions log.
 - Plan before editing for anything touching more than one file.
 - Small, reviewable changes. One feature or rule per change.
 - Explain setup steps and their trade-offs before running them.
+- When all checks pass, commit with a clear message and push application-portal. Never commit .env files or secrets.
