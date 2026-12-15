@@ -77,11 +77,18 @@ try {
 
   // Key facts in the server HTML (9.5.3)
   const text = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
-  // Location: the page says "UK" (screen 01 layout; the PRD 4.1 Overview card with
-  // "Location: United Kingdom" is not built).
-  const missing = [FORM.config.programmeName, "Alitheia Capital", "UK businesses", ...FORM.categories.map((c) => c.title)].filter(
+  // The Overview card (PRD 4.1) carries organiser, location, size, categories and entry.
+  const missing = [
+    FORM.config.programmeName,
+    "Alitheia Capital",
+    "United Kingdom",
+    "5 to 250 employees",
+    "Five. Enter one to five",
+    ...FORM.categories.map((c) => c.title),
+  ].filter(
     (f) => !decode(text).includes(f),
   );
+  check(/<a[^>]*href="#main-content"[^>]*>Skip to main content<\/a>/.test(html) && /<main[^>]*id="main-content"/.test(html), "/apply: \"Skip to main content\" link and its target in the HTML");
   check(missing.length === 0, `/apply: key facts in the HTML without JavaScript${missing.length ? `; missing: ${missing.join(", ")}` : ""}`);
 
   // --- Everything else: noindex ------------------------------------------------------------

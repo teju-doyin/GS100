@@ -18,10 +18,23 @@ export const metadata: Metadata = {
   title: { default: config.programmeName, template: `%s · ${config.programmeName}` },
 };
 
+/** WCAG 2.4.1. Wording: the project lead, 15 Dec 2026. */
+const SKIP_LINK = "Skip to main content";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB" className={`${poppins.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {/* The first stop on every page; shown when focused. Each page's <main> has id="main-content". */}
+        <a
+          href="#main-content"
+          id="skip-link"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-lg focus:bg-page focus:px-5 focus:font-medium focus:text-blue focus:shadow-lg"
+        >
+          {SKIP_LINK}
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

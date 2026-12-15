@@ -56,7 +56,7 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
         </header>
 
-        <main className={`min-w-0 flex-1 px-5 py-8 shell:px-12 shell:py-12 ${stepsOpen ? "hidden shell:block" : ""}`}>
+        <main id="main-content" tabIndex={-1} className={`min-w-0 outline-none flex-1 px-5 py-8 shell:px-12 shell:py-12 ${stepsOpen ? "hidden shell:block" : ""}`}>
           {children}
           <Footer />
         </main>

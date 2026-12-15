@@ -69,7 +69,7 @@ export default function LandingPage() {
       <StructuredData />
       <div id="top">
         <Header />
-        <main>
+        <main id="main-content" tabIndex={-1} className="outline-none">
           <Hero />
           <Stats />
           <WhyApply />

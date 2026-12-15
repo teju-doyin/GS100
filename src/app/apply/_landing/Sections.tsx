@@ -1,11 +1,13 @@
 import { landing } from "@/content/landing";
+import { DaysLeft } from "./DaysLeft";
 import { Container, Eyebrow, SectionTitle, StartLink } from "./ui";
 
+/** The stats, with the Overview card (PRD 4.1) beside them on desktop and below them on mobile. */
 export function Stats() {
   return (
     <section aria-label="At a glance" className="bg-cream">
-      <Container className="py-12">
-        <dl className="grid grid-cols-2 gap-8 lg:grid-cols-4">
+      <Container className="grid items-start gap-10 py-12 lg:grid-cols-[1fr_360px]">
+        <dl className="grid grid-cols-2 gap-8 self-center">
           {landing.stats.map((s) => (
             <div key={s.label} className="flex flex-col-reverse justify-end">
               <dt className="mt-2 max-w-[230px] text-sm text-ink">{s.label}</dt>
@@ -13,8 +15,38 @@ export function Stats() {
             </div>
           ))}
         </dl>
+        <Overview />
       </Container>
     </section>
+  );
+}
+
+/** PRD 4.1 Overview card. Days left and Closes only when a closing date is set. */
+function Overview() {
+  const o = landing.overview;
+  return (
+    <aside id="overview" aria-labelledby="overview-title" className="bg-page p-8 text-ink">
+      <h2 id="overview-title" className="text-xs font-semibold tracking-[0.2em] text-blue uppercase">
+        {o.title}
+      </h2>
+      {o.closingDateIso && (
+        <div className="mt-4">
+          <DaysLeft closingDateIso={o.closingDateIso} words={o.daysLeft} />
+          {o.closes && <p className="mt-1">{o.closes}</p>}
+        </div>
+      )}
+      <dl className="mt-2">
+        {o.rows.map((r) => (
+          <div key={r.label} className="flex justify-between gap-4 border-t border-off-white py-3 first:border-t-0">
+            <dt>{r.label}</dt>
+            <dd className="text-right font-semibold text-blue">{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <StartLink tone="blue" className="mt-4 w-full">
+        {landing.startButton}
+      </StartLink>
+    </aside>
   );
 }
 

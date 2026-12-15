@@ -31,7 +31,7 @@ export default function StartPage() {
           </a>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-[1120px] px-5 py-16 sm:px-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto outline-none w-full max-w-[1120px] px-5 py-16 sm:px-8">
         <h1 className="mb-6 text-2xl font-semibold text-ink">{landing.startButton}</h1>
         <StartForm buttonLabel={landing.startButton} />
       </main>

@@ -43,8 +43,8 @@ export function Submitted() {
 
   return (
     <div className="min-h-screen bg-page shell:bg-blue shell:px-6 shell:py-10">
-      <main id="confirmation" className="mx-auto max-w-[1200px] bg-page px-5 py-10 shell:rounded-2xl shell:px-12 shell:py-16">
-        <div className="mx-auto max-w-3xl text-ink">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1200px] outline-none bg-page px-5 py-10 shell:rounded-2xl shell:px-12 shell:py-16">
+        <div id="confirmation" className="mx-auto max-w-3xl text-ink">
           {confirmation ? (
             <Confirmed c={confirmation} heading={heading} />
           ) : (

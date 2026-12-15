@@ -4,6 +4,9 @@
 //     not-entering panel, the saved toast, the mobile step list, Review with
 //     its alert, the confirmation page with the report, the expired notice.
 //     axe best-practice findings are printed as NOTE lines, not failures.
+//   - the Start page with JavaScript off (its form is the way in then)
+//   - "Skip to main content": the first Tab stop, visible when focused,
+//     and it moves focus to the main content
 //   - what axe cannot judge: one h1 per page; landmarks; every control
 //     reachable by Tab with a visible focus indicator; option cards and
 //     statements work with Space and arrow keys; Next moves focus to the
@@ -129,6 +132,21 @@ async function tabThrough(where) {
   check(noRing.length === 0, `${where}: a visible focus indicator on every stop${noRing.length ? `; none on: ${noRing.slice(0, 6).join(", ")}` : ""}`);
 }
 
+/** The skip link: first Tab stop, shown when focused, Enter moves focus to the main content (WCAG 2.4.1). */
+async function skipLink(where) {
+  // Start from the top of the page, as after a fresh load: focus a temporary
+  // element placed first in <body>, then remove it (focus start point stays there).
+  await evaluate(`(() => { window.scrollTo(0, 0); const t = document.createElement('span'); t.tabIndex = -1;
+    document.body.prepend(t); t.focus(); t.remove(); })()`);
+  await press("Tab");
+  const s = await evaluate(`(() => { const e = document.activeElement; const r = e.getBoundingClientRect();
+    return { id: e.id, text: e.innerText.trim(), shown: r.width > 40 && r.height >= 44 && r.top >= 0 && r.top < innerHeight }; })()`);
+  check(s.id === "skip-link" && s.text === "Skip to main content" && s.shown, `${where}: "Skip to main content" is the first Tab stop and shows when focused`);
+  await press("Enter");
+  await sleep(150);
+  check((await evaluate("document.activeElement?.id")) === "main-content", `${where}: the skip link moves focus to the main content`);
+}
+
 async function newDraft() {
   await viewport(1280, 1000);
   await goto(`${BASE}/apply/start`);
@@ -169,11 +187,49 @@ try {
   await goto(`${BASE}/apply`);
   await audit("landing (desktop)");
   await targets("landing (desktop)");
+  await skipLink("landing");
+  check(
+    (await evaluate("document.getElementById('overview')?.innerText.replace(/\\s+/g, ' ')")).includes("Location United Kingdom"),
+    "landing: the Overview card (PRD 4.1) is there",
+  );
   await tabThrough("landing (desktop)");
   await viewport(390, 844, true);
   await goto(`${BASE}/apply`);
   await audit("landing (mobile)");
   await targets("landing (mobile)");
+
+  // --- The Start page with JavaScript off ---------------------------------------------------
+  // With JavaScript the page submits itself at once; without it, its form is the way in.
+  await viewport(1280, 1000);
+  await send("Emulation.setScriptExecutionDisabled", { value: true });
+  await send("Page.navigate", { url: `${BASE}/apply/start` });
+  await waitFor(() => evaluate("document.readyState === 'complete'"), "start page");
+  await sleep(500);
+  check((await path()) === "/apply/start", "start page (JavaScript off): stays on the page");
+  check(
+    await evaluate("[...document.querySelectorAll('main form button[type=submit]')].some(b => b.innerText.trim() === 'Start application')"),
+    "start page (JavaScript off): the Start application button submits the form",
+  );
+  // axe needs timers, which stop while scripts are off. So: take the page as
+  // the server sent it, then audit that copy in a blank tab with the page's
+  // own scripts removed and scripting back on for axe only. The copy is
+  // written into a same-origin plain-text page, so its own links resolve.
+  const { root: docRoot } = await send("DOM.getDocument", { depth: -1 });
+  const { outerHTML } = await send("DOM.getOuterHTML", { nodeId: docRoot.nodeId });
+  await send("Emulation.setScriptExecutionDisabled", { value: false });
+  await goto(`${BASE}/robots.txt`);
+  await waitFor(() => evaluate("document.readyState === 'complete'"), "robots.txt");
+  const noJs = "<!DOCTYPE html>" + outerHTML.replace(/<script\b[\s\S]*?<\/script>/gi, "");
+  await evaluate(`document.open(); document.write(${JSON.stringify(noJs)}); document.close(); true`);
+  await waitFor(
+    () => evaluate("[...document.querySelectorAll('link[rel=stylesheet]')].every(l => l.sheet) && getComputedStyle(document.body).fontFamily.includes('oppins')"),
+    "styles",
+  );
+  await sleep(500);
+  await audit("start page (JavaScript off)");
+  await targets("start page (JavaScript off)");
+  await tabThrough("start page (JavaScript off)");
+  await skipLink("start page (JavaScript off)");
 
   // --- Step 1: empty, then errors after Next ----------------------------------------------
   await newDraft();
@@ -182,6 +238,7 @@ try {
   await audit("step 1, empty");
   await targets("step 1");
   await tabThrough("step 1");
+  await skipLink("step 1");
   // Next by keyboard: focus moves to the first invalid field.
   await evaluate("[...document.querySelectorAll('button')].find(b => b.innerText.trim() === 'Next').focus()");
   await press("Enter");
@@ -279,6 +336,7 @@ try {
   await waitFor(() => evaluate("!!document.getElementById('report-headline')"), "report");
   await sleep(300);
   check(await evaluate("document.activeElement?.tagName === 'H1'"), "confirmation: focus on the heading");
+  await skipLink("confirmation");
   await audit("confirmation and report");
   await targets("confirmation and report");
   await viewport(390, 844, true);

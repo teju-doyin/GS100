@@ -35,6 +35,19 @@ describe("landing copy (PRD 4.1, 12)", () => {
     expect(landing.hero.title).toContain(String(config.listSize));
   });
 
+  it("Overview card: the PRD 4.1 facts; Closes hidden while no closing date is set", () => {
+    expect(landing.overview.rows.map((r) => `${r.label}: ${r.value}`)).toEqual([
+      "Organiser: Alitheia Capital",
+      "Location: United Kingdom",
+      "Business size: 5 to 250 employees",
+      "Categories: Five. Enter one to five",
+      "Entry: Free",
+    ]);
+    if (config.closingDate === null) expect(landing.overview.closes).toBeNull();
+    else expect(landing.overview.closes).toBe(`Closes ${formatDate(config.closingDate)}`);
+    expect(landing.overview.daysLeft).toEqual({ one: "day left", other: "days left" });
+  });
+
   it("lists all five categories from form-content.json", () => {
     expect(landing.categories.items.map((c) => c.code)).toEqual(["C1", "C2", "C3", "C4", "C5"]);
     expect(landing.categories.items.every((c) => c.body.length > 0)).toBe(true);

@@ -189,7 +189,27 @@ export const landing = {
     button: "Start your application",
   },
 
-  /** PRD 4.1 Overview card and 9.5.8 organiser reference. Exact footer wording [TBC] with comms. */
+  /**
+   * Overview card (PRD 4.1, wording from the PRD), beside the stats under the
+   * hero (placement agreed with the project lead, 15 Dec 2026). The days-left
+   * counter and the Closes line are hidden while no closing date is set.
+   */
+  overview: {
+    title: "Overview",
+    closingDateIso: config.closingDate,
+    closes: closingDate ? `Closes ${closingDate}` : null,
+    /** "1 day left", "50 days left" (design screen 01 top bar). */
+    daysLeft: { one: "day left", other: "days left" },
+    rows: [
+      { label: "Organiser", value: "Alitheia Capital" },
+      { label: "Location", value: "United Kingdom" },
+      { label: "Business size", value: "5 to 250 employees" },
+      { label: "Categories", value: "Five. Enter one to five" },
+      { label: "Entry", value: "Free" },
+    ],
+  },
+
+  /** PRD 9.5.8 organiser reference. Exact footer wording [TBC] with comms. */
   footer: { organiser: "Organiser: Alitheia Capital" },
 
   meta: {
