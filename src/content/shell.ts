@@ -11,7 +11,7 @@
  */
 import form from "@/content/form-public.json";
 import { config } from "@/lib/config";
-import type { StepDef, StepGroup } from "@/lib/steps";
+import { stepDef, TOTAL_STEPS, type StepDef, type StepGroup, type SubKey } from "@/lib/steps";
 
 export const shell = {
   groups: {
@@ -218,6 +218,16 @@ export function stepHeader(step: StepDef): Header {
     default:
       return { eyebrow: step.part, title: step.label, intro: null };
   }
+}
+
+/**
+ * The page <title> of a step (WCAG 2.4.2): the side panel's "Step 4 of 11 ·
+ * Leadership", plus the sub-step title. The root layout adds the programme name.
+ */
+export function stepPageTitle(n: number, sub: SubKey | null): string {
+  const def = stepDef(n);
+  const base = shell.stepCounter(n, TOTAL_STEPS, def.label);
+  return sub && def.category ? `${base} · ${subStepTitles(def.category)[sub]}` : base;
 }
 
 /** Sub-step titles for a category (form-content.json). */

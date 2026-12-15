@@ -38,9 +38,10 @@ const nextConfig: NextConfig = {
     return [
       noindexEverything
         ? { source: "/:path*", headers: [NOINDEX] }
-        : // Every path except exactly /apply. Add legal pages here if they are
-          // hosted on the portal and should be indexed (PRD 9.5.2, OPEN).
-          { source: "/:path((?!apply$).*)", headers: [NOINDEX] },
+        : // Every path except exactly /apply, robots.txt and sitemap.xml. Add
+          // legal pages here if they are hosted on the portal and should be
+          // indexed (PRD 9.5.2, OPEN).
+          { source: "/:path((?!apply$|robots\\.txt$|sitemap\\.xml$).*)", headers: [NOINDEX] },
     ];
   },
 };

@@ -28,7 +28,7 @@ const PATH = "/apply";
 // og:image / share image: [TBC] (PRD 9.5.4, depends on the hero image).
 export const metadata: Metadata = {
   ...(siteUrl && { metadataBase: siteUrl, alternates: { canonical: PATH } }),
-  title: landing.meta.title,
+  title: { absolute: landing.meta.title },
   description: landing.meta.description,
   openGraph: {
     type: "website",

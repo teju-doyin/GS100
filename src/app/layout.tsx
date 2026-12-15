@@ -13,8 +13,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  // Programme name from config. Page titles and descriptions: [TBC] copy (PRD 9.5.4).
-  title: config.programmeName,
+  // Programme name from config (PRD 9.5.4). Each page sets its own title:
+  // "Step 4 of 11 · Leadership · {programme name}" (WCAG 2.4.2).
+  title: { default: config.programmeName, template: `%s · ${config.programmeName}` },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

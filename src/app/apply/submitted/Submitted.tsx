@@ -59,7 +59,7 @@ export function Submitted() {
           )}
         </div>
       </main>
-      <p className="mt-6 hidden text-center text-sm text-white shell:block">{shell.tagline}</p>
+      <footer className="mt-6 hidden text-center text-sm text-white shell:block">{shell.tagline}</footer>
     </div>
   );
 }

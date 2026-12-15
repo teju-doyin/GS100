@@ -231,9 +231,19 @@ export function ShellProvider({ data, children }: { data: ShellData; children: R
     [values, pathname],
   );
 
-  // New page: move focus to its heading for screen readers.
+  // New page: move focus to its heading for screen readers. Next keeps the
+  // previous page mounted but hidden, and the new one can show a frame
+  // later, so wait (briefly) for a visible heading.
   useEffect(() => {
-    document.querySelector<HTMLElement>("main h1")?.focus();
+    let frame = 0;
+    const until = performance.now() + 2000;
+    const tryFocus = () => {
+      const h1 = [...document.querySelectorAll<HTMLElement>("main h1")].find((h) => h.offsetParent !== null);
+      if (h1) h1.focus();
+      else if (performance.now() < until) frame = requestAnimationFrame(tryFocus);
+    };
+    tryFocus();
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
   // --- actions -------------------------------------------------------------

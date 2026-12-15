@@ -31,8 +31,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <Help />
         </aside>
 
-        {/* Mobile top bar */}
-        <div className="bg-cream px-5 pt-5 pb-4 shell:hidden">
+        {/* Mobile top bar: a header landmark, so its content is in a region (WCAG 1.3.1). */}
+        <header className="bg-cream px-5 pt-5 pb-4 shell:hidden">
           <div className="flex items-start justify-between gap-4">
             {/* [TBC] PRD 8: stacked logo (Alitheia above UK Gender Smart 100); no stacked asset yet. */}
             <Logo />
@@ -54,14 +54,14 @@ export function Shell({ children }: { children: ReactNode }) {
               <Help />
             </div>
           )}
-        </div>
+        </header>
 
         <main className={`min-w-0 flex-1 px-5 py-8 shell:px-12 shell:py-12 ${stepsOpen ? "hidden shell:block" : ""}`}>
           {children}
           <Footer />
         </main>
       </div>
-      <p className="mt-6 hidden text-center text-sm text-white shell:block">{shell.tagline}</p>
+      <footer className="mt-6 hidden text-center text-sm text-white shell:block">{shell.tagline}</footer>
     </div>
   );
 }
