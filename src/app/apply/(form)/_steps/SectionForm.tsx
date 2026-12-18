@@ -6,8 +6,10 @@
  * (labels, helpers, options, placeholders, the eligibility table) comes from
  * the field definitions passed in; nothing is written here.
  *
- * Errors appear only after Next (PRD 5.3), inline under each field; the
- * shell focuses the first invalid one. Values are the shapes the shared
+ * Errors appear only after Next (PRD 5.3), inline under each field, with
+ * the messages of form-content.json errorMessages; the shell focuses the
+ * first invalid one. Required questions show the marker (decision 52),
+ * following requiredWhen and requiredUnless as the answers change. Values are the shapes the shared
  * schemas check (numbers as numbers, option codes, arrays for tick-all).
  */
 import { useState } from "react";
@@ -17,9 +19,9 @@ import { SelectField } from "@/components/ui/SelectField";
 import { TextArea } from "@/components/ui/TextArea";
 import { TextField } from "@/components/ui/TextField";
 import { FieldError } from "@/components/ui/FieldError";
-import { shell } from "@/content/shell";
-import { numberInputText, parseNumberInput } from "@/lib/numbers";
-import { isShown, softWarning } from "@/lib/validation/rules";
+import { fieldContext } from "@/content/errors";
+import { filterInput, numberInputText, parseNumberInput, phoneOnly } from "@/lib/numbers";
+import { isRequired, isShown, softWarning } from "@/lib/validation/rules";
 import type { Field } from "@/lib/validation/form";
 import { useShell } from "../_shell/ShellProvider";
 import { useAnswer } from "./useAnswer";
@@ -79,6 +81,12 @@ export function SectionForm({ fields, layout }: { fields: UiField[]; layout: Lay
 /** "B1 Where could your business…": the question code before the label (screen 08). */
 export const labelOf = (f: UiField) => (f.code ? `${f.code} ${f.label ?? ""}` : (f.label ?? ""));
 
+/** Is the field required with the answers on the page now (required, requiredWhen, requiredUnless)? */
+function useRequired(field: UiField): boolean {
+  const { location, values } = useShell();
+  return location ? isRequired(field, values(location)) : false;
+}
+
 function AnswerField({ field, sub = false }: { field: UiField; sub?: boolean }) {
   switch (field.type) {
     case "group":
@@ -104,8 +112,11 @@ function AnswerField({ field, sub = false }: { field: UiField; sub?: boolean }) 
   }
 }
 
+/** Text, email and phone number. The phone number accepts digits, spaces and a leading + only (decision 51). */
 function TextAnswer({ field, sub }: { field: UiField; sub: boolean }) {
-  const { value, set, error } = useAnswer(field.id);
+  const { value, set, error } = useAnswer(field.id, fieldContext(field));
+  const required = useRequired(field);
+  const tel = field.type === "tel";
   return (
     <TextField
       id={field.id}
@@ -115,10 +126,11 @@ function TextAnswer({ field, sub }: { field: UiField; sub: boolean }) {
       helper={field.helper}
       placeholder={field.placeholder}
       autoComplete={AUTOCOMPLETE[field.id] ?? "off"}
-      inputMode={field.id === "a_website" ? "url" : undefined}
+      inputMode={field.id === "a_website" ? "url" : tel ? "tel" : undefined}
+      required={required}
       error={error}
       value={typeof value === "string" ? value : ""}
-      onChange={(e) => set(e.target.value)}
+      onChange={(e) => set(tel ? filterInput(e.currentTarget, phoneOnly) : e.target.value)}
     />
   );
 }
@@ -129,7 +141,8 @@ function TextAnswer({ field, sub }: { field: UiField; sub: boolean }) {
  * field, never while typing, and never blocks Next.
  */
 function NumberAnswer({ field, sub }: { field: UiField; sub: boolean }) {
-  const { value, set, error } = useAnswer(field.id);
+  const { value, set, error } = useAnswer(field.id, fieldContext(field));
+  const required = useRequired(field);
   const [text, setText] = useState(() => numberInputText(value));
   const [left, setLeft] = useState(() => value !== null && value !== undefined);
   const warning = left ? softWarning(field, value) : null;
@@ -143,6 +156,7 @@ function NumberAnswer({ field, sub }: { field: UiField; sub: boolean }) {
       prefix={field.type === "currency_gbp" ? "£" : undefined}
       inputMode={field.type === "year" ? "numeric" : "decimal"}
       autoComplete="off"
+      required={required}
       error={error}
       notice={warning}
       value={text}
@@ -156,13 +170,15 @@ function NumberAnswer({ field, sub }: { field: UiField; sub: boolean }) {
 }
 
 function TextAreaAnswer({ field }: { field: UiField }) {
-  const { value, set, error } = useAnswer(field.id);
+  const { value, set, error } = useAnswer(field.id, fieldContext(field));
+  const required = useRequired(field);
   return (
     <TextArea
       id={field.id}
       label={labelOf(field)}
       helper={field.helper}
       wordLimit={field.wordLimit}
+      required={required}
       error={error}
       value={typeof value === "string" ? value : ""}
       onChange={(e) => set(e.target.value)}
@@ -171,12 +187,14 @@ function TextAreaAnswer({ field }: { field: UiField }) {
 }
 
 function SelectAnswer({ field }: { field: UiField }) {
-  const { value, set, error } = useAnswer(field.id);
+  const { value, set, error } = useAnswer(field.id, fieldContext(field));
+  const required = useRequired(field);
   return (
     <SelectField
       id={field.id}
       label={labelOf(field)}
       helper={field.helper}
+      required={required}
       error={error}
       options={(field.options ?? []).map((o) => ({ value: String(o.value), label: o.label }))}
       value={typeof value === "string" ? value : ""}
@@ -186,48 +204,34 @@ function SelectAnswer({ field }: { field: UiField }) {
 }
 
 /**
- * One choice from option cards. An optional question (Part E) can be
- * unanswered again with "Clear answer": a chosen radio cannot otherwise be
- * unticked. Focus then moves to the first option, as the link disappears.
+ * One choice from option cards. Part E has no Clear answer (decision 55): an
+ * answer can be changed to another option, and E3 is cleared on save when
+ * E2 is not Yes (draft-writes.ts).
  */
 function RadioAnswer({ field }: { field: UiField }) {
-  const { value, set, error } = useAnswer(field.id);
+  const { value, set, error } = useAnswer(field.id, fieldContext(field));
+  const required = useRequired(field);
   const chosen = typeof value === "string" || typeof value === "number" ? value : null;
   return (
-    <div>
-      <OptionGroup
-        type="radio"
-        id={field.id}
-        name={field.id}
-        legend={labelOf(field)}
-        helper={field.helper}
-        error={error}
-        options={field.options ?? []}
-        value={chosen}
-        onChange={set}
-      />
-      {!field.required && chosen !== null && (
-        <button
-          type="button"
-          id={`${field.id}-clear`}
-          className="mt-3 min-h-11 text-blue underline underline-offset-4 hover:no-underline"
-          aria-describedby={`${field.id}-legend`}
-          onClick={() => {
-            set(null);
-            const first = field.options?.[0];
-            if (first) document.getElementById(`${field.id}-${String(first.value)}`)?.focus();
-          }}
-        >
-          {shell.clearAnswer}
-        </button>
-      )}
-    </div>
+    <OptionGroup
+      type="radio"
+      id={field.id}
+      name={field.id}
+      legend={labelOf(field)}
+      helper={field.helper}
+      required={required}
+      error={error}
+      options={field.options ?? []}
+      value={chosen}
+      onChange={set}
+    />
   );
 }
 
 /** Tick all that apply; an exclusive option ("None identified") clears the rest (PRD 5.5). */
 function CheckboxesAnswer({ field }: { field: UiField }) {
-  const { value, set, error } = useAnswer(field.id);
+  const { value, set, error } = useAnswer(field.id, fieldContext(field));
+  const required = useRequired(field);
   return (
     <OptionGroup
       type="checkbox"
@@ -235,6 +239,7 @@ function CheckboxesAnswer({ field }: { field: UiField }) {
       name={field.id}
       legend={labelOf(field)}
       helper={field.helper}
+      required={required}
       error={error}
       options={field.options ?? []}
       value={Array.isArray(value) ? (value as string[]) : []}
@@ -265,7 +270,8 @@ function GroupField({ field }: { field: UiField }) {
 
 /** Confirm you are eligible (PRD 6.1): heading, the eligibility table, then the tick box. */
 function ConfirmAnswer({ field }: { field: UiField }) {
-  const { value, set, error } = useAnswer(field.id);
+  const { value, set, error } = useAnswer(field.id, { kind: "eligibility" });
+  const required = useRequired(field);
   const headingId = `${field.id}-heading`;
   const errorId = `${field.id}-error`;
   return (
@@ -307,6 +313,7 @@ function ConfirmAnswer({ field }: { field: UiField }) {
           id={field.id}
           name={field.id}
           label={field.label}
+          required={required}
           checked={value === true}
           onChange={(e) => set(e.target.checked)}
           aria-invalid={error ? true : undefined}

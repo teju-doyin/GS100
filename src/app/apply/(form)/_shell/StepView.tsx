@@ -1,6 +1,6 @@
 import form from "@/content/form-public.json";
-import { stepHeader } from "@/content/shell";
-import { stepDef, SUB_KEYS, type SubKey } from "@/lib/steps";
+import { shell, stepHeader } from "@/content/shell";
+import { stepDef, SUB_KEYS, type StepDef, type SubKey } from "@/lib/steps";
 import { InfoBox } from "@/components/ui/InfoBox";
 import { Declarations, type DeclarationGroups } from "../_steps/Declarations";
 import { ReviewStep } from "../_steps/ReviewStep";
@@ -10,8 +10,9 @@ import { CategoryBody } from "./CategoryBody";
 import { Placeholder } from "./Placeholder";
 
 /**
- * Main area of one step (PRD 4.2): eyebrow, H1, intro, then the step's
- * content. Steps 1 to 10 are built from docs/form-content.json; step 11 is
+ * Main area of one step (PRD 4.2): eyebrow, H1, intro, "Questions marked *
+ * are required." where the step has a required question (decision 52), then
+ * the step's content. Steps 1 to 10 are built from docs/form-content.json; step 11 is
  * Review and submit.
  */
 export function StepView({ step, sub }: { step: number; sub: SubKey | null }) {
@@ -25,6 +26,11 @@ export function StepView({ step, sub }: { step: number; sub: SubKey | null }) {
         {title}
       </h1>
       {intro && <p className="mt-4 max-w-[70ch] text-ink">{intro}</p>}
+      {hasRequired(def) && (
+        <p id="required-note" className="mt-3 text-sm text-helper">
+          {shell.requiredNote}
+        </p>
+      )}
 
       {def.category ? (
         <CategoryBody
@@ -53,6 +59,29 @@ export function StepView({ step, sub }: { step: number; sub: SubKey | null }) {
       )}
     </>
   );
+}
+
+type AnyField = { required?: boolean; requiredWhen?: object; requiredUnless?: object; fields?: AnyField[] };
+const anyRequired = (fields: AnyField[]): boolean =>
+  fields.some((f) => f.required === true || !!f.requiredWhen || !!f.requiredUnless || anyRequired(f.fields ?? []));
+
+/** Does the step ask a required question? Not Part D, Part E or Review. */
+function hasRequired(def: StepDef): boolean {
+  if (def.category) return true; // at least "Where you stand", entered or not
+  switch (def.key) {
+    case "A":
+      return anyRequired(form.partA.fields as AnyField[]);
+    case "B":
+      return anyRequired(form.partB.fields as AnyField[]);
+    case "D":
+      return anyRequired(form.partD.fields as AnyField[]);
+    case "E":
+      return anyRequired(form.partE.fields as AnyField[]);
+    case "declarations":
+      return form.declarations.required.items.some((i) => i.required);
+    default:
+      return false;
+  }
 }
 
 /**

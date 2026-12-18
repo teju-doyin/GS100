@@ -7,8 +7,9 @@ import { CATEGORY_CODES, type CategoryCode, type Field, declarationFields, partA
 function validValue(f: Field): unknown {
   switch (f.type) {
     case "text":
-    case "tel":
       return "Sample";
+    case "tel":
+      return "01234 567890";
     case "email":
       return "person@example.org";
     case "textarea":

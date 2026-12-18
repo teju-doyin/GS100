@@ -11,7 +11,8 @@
 // production database.
 import { BASE, FORM, UUID, check, checkNoLeaks, dbNow, deleteDraftsSince, finish, newestDraft, openBrowser, sleep, sql } from "./lib/browser.mjs";
 
-const msg = (code) => `[TBC: error message for “${code}”]`;
+/** errorMessages from the JSON (decision 50). */
+const M = FORM.errorMessages;
 const RED = "rgb(180, 35, 24)";
 const D = FORM.partD;
 const E = FORM.partE;
@@ -58,7 +59,7 @@ try {
   check((await bodyText()).includes(`${d.wordLimit + 1} / ${d.wordLimit} words`), "typing over the limit is not blocked");
   await next();
   check((await path()) === "/apply/step/8", "over the word limit: Next stays");
-  check((await errorOf("d_anything_else")) === msg("word_limit"), "word_limit error inline");
+  check((await errorOf("d_anything_else")) === M.word_limit.replace("{limit}", String(d.wordLimit)), `word limit error inline: Use ${d.wordLimit} words or fewer.`);
   check((await activeId()) === "d_anything_else", "focus on the answer");
   await fill("d_anything_else", "");
   await next();
@@ -88,7 +89,7 @@ try {
   }
   const e3 = field(E, "e3_amount");
   check(!t9.includes(e3.label), "E3 hidden until E2 = Yes");
-  check(!t9.includes("[TBC: Clear answer]"), "no Clear answer link while a question is unanswered");
+  check(!(await evaluate("!!document.getElementById('required-note')")) && !(await evaluate("!!document.querySelector('main [data-required-mark]')")), "Part E is optional: no required note, no markers");
   await choose("e2_seek_capital-yes");
   check(await waitFor(async () => (await bodyText()).includes(`${e3.code} ${e3.label}`), "E3 shown"), "E2 = Yes shows E3");
   const t9b = await bodyText();
@@ -108,31 +109,20 @@ try {
   await goto(`${BASE}/apply/step/9`);
   check((await checked("e1_join_cpp-yes")) && (await checked("e3_amount-200k_to_2m")), "a resumed draft shows the Part E answers");
 
-  // Clear answer [TBC wording]: an optional choice can be un-answered.
+  // No Clear answer (decision 55): an answer is changed by choosing another option.
   check(
-    (await visible("#e1_join_cpp-clear")) && (await visible("#e2_seek_capital-clear")) && (await visible("#e3_amount-clear")),
-    "each answered optional question has a Clear answer link",
+    !(await evaluate("!!document.querySelector('[id$=\"-clear\"]')")) && !(await bodyText()).includes("Clear answer"),
+    "Part E has no Clear answer link (decision 55)",
   );
-  check(
-    (await evaluate("document.getElementById('e1_join_cpp-clear').innerText.trim()")) === "[TBC: Clear answer]" &&
-      (await evaluate("document.getElementById('e1_join_cpp-clear').tagName")) === "BUTTON" &&
-      (await evaluate("document.getElementById('e1_join_cpp-clear').getAttribute('aria-describedby')")) === "e1_join_cpp-legend",
-    "Clear answer: [TBC] wording, a button, described by its question",
-  );
-  await evaluate("document.getElementById('e1_join_cpp-clear').click()");
-  check(
-    await waitFor(async () => !(await checked("e1_join_cpp-yes")) && !(await checked("e1_join_cpp-no")) && !(await visible("#e1_join_cpp-clear")), "e1 cleared"),
-    "Clear answer un-ticks E1 and the link goes",
-  );
-  check((await activeId()) === "e1_join_cpp-yes", "focus moves to the question's first option");
-  await clickButton("Back");
-  check(await waitFor(() => cpp("coalesce(e1_join_cpp, 'null')") === "null", "db e1 cleared"), "a cleared answer is saved empty");
-  await goto(`${BASE}/apply/step/9`);
-  check(!(await checked("e1_join_cpp-yes")) && (await checked("e2_seek_capital-yes")), "after a reload E1 stays unanswered, E2 kept");
+  await choose("e1_join_cpp-no");
+  check(await waitFor(async () => (await checked("e1_join_cpp-no")) && !(await checked("e1_join_cpp-yes")), "e1 no"), "E1 can be switched to the other option");
   await choose("e2_seek_capital-not_sure");
   check(await waitFor(async () => !(await visible("#e3_amount")), "E3 hidden"), "E2 = Not sure hides E3 again");
   await next();
-  check(await waitFor(() => cpp("e2_seek_capital || '|' || coalesce(e3_amount, 'null')") === "not_sure|null", "db e3 null"), "a hidden E3 is stored empty");
+  check(
+    await waitFor(() => cpp("e1_join_cpp || '|' || e2_seek_capital || '|' || coalesce(e3_amount, 'null')") === "no|not_sure|null", "db e3 null"),
+    "saved: E1 switched to No; E3 cleared because E2 is not Yes",
+  );
 
   // --- Step 10, Declarations and consent --------------------------------------
   await goto(`${BASE}/apply/step/10`);
@@ -151,18 +141,26 @@ try {
       (await evaluate("document.querySelectorAll('#declarations-optional input[type=checkbox]').length")) === 2,
     "five required and two optional tick boxes",
   );
+  const decl5 = DECL.required.items.find((i) => i.id === "decl_5");
   check(
-    (await evaluate("document.getElementById('decl_5-links')?.innerText.trim()")) === "[TBC: links to these three documents]" &&
-      (await evaluate("document.getElementById('decl_5').getAttribute('aria-describedby')")).includes("decl_5-links"),
-    "decl_5: the document links stay [TBC], tied to the tick box",
+    (await evaluate("document.getElementById('decl_5').closest('label').innerText.replace(/\\u00a0\\*$/, '').trim()")) === decl5.label &&
+      !(await evaluate("!!document.getElementById('decl_5-links')")) &&
+      !(await evaluate("document.getElementById('decl_5').hasAttribute('aria-describedby')")),
+    "decl_5: the statement only, with no placeholder (decision 59)",
   );
+  check(
+    (await evaluate("[...document.querySelectorAll('#declarations-required input')].every(i => i.getAttribute('aria-required') === 'true' && i.closest('label').querySelector('[data-required-mark]'))")) &&
+      (await evaluate("[...document.querySelectorAll('#declarations-optional input')].every(i => !i.hasAttribute('aria-required') && !i.closest('label').querySelector('[data-required-mark]'))")),
+    "required statements: marker and aria-required; the optional two: neither",
+  );
+  check((await evaluate("document.getElementById('required-note')?.innerText")) === FORM.config.requiredMarker.note, "step 10: the required note at the top");
   check((await evaluate("document.querySelectorAll('main fieldset a').length")) === 0, "no invented links or URLs");
 
   await next();
   check((await path()) === "/apply/step/10", "Next with nothing ticked stays");
   const errs = await Promise.all(all.map((i) => errorOf(i.id)));
   check(
-    errs.slice(0, 5).every((e) => e === msg("must_be_true")) && errs.slice(5).every((e) => e === null),
+    errs.slice(0, 5).every((e) => e === M.declaration) && errs.slice(5).every((e) => e === null),
     "each unticked required statement shows must_be_true; the optional two show nothing",
   );
   check((await activeId()) === "decl_1", "focus on the first unticked statement");
@@ -174,7 +172,7 @@ try {
   await shot("step10-errors");
 
   await choose("decl_1");
-  check((await errorOf("decl_1")) === null && (await errorOf("decl_2")) === msg("must_be_true"), "ticking a statement clears only its own error");
+  check((await errorOf("decl_1")) === null && (await errorOf("decl_2")) === M.declaration, "ticking a statement clears only its own error");
   for (const id of ["decl_2", "decl_3", "decl_4", "decl_5"]) await choose(id);
   await next();
   check(await waitFor(async () => (await path()) === "/apply/review", "review"), "all five ticked: moves on to Review and submit");

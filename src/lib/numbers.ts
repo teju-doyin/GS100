@@ -31,3 +31,29 @@ export function numberInputText(value: unknown): string {
   if (typeof value === "number") return String(value);
   return typeof value === "string" ? value : "";
 }
+
+/**
+ * Phone number (decision 51): as the applicant types or pastes, everything
+ * but digits and spaces is dropped, and a + is kept only at the start. The
+ * server checks the same rule (PHONE in validation/rules.ts).
+ */
+export function phoneOnly(text: string): string {
+  const plus = text.trimStart().startsWith("+");
+  const rest = text.replace(/[^0-9 ]/g, "");
+  return plus ? `+${rest.trimStart()}` : rest;
+}
+
+/**
+ * The cleaned text of a filtered input, keeping the caret where it was, less
+ * the characters dropped before it. For onChange handlers of inputs that
+ * accept only some characters (facts and figures, phone number).
+ */
+export function filterInput(input: HTMLInputElement, clean: (text: string) => string): string {
+  const typed = input.value;
+  const out = clean(typed);
+  if (out !== typed && input.selectionStart !== null) {
+    const caret = clean(typed.slice(0, input.selectionStart)).length;
+    requestAnimationFrame(() => input.setSelectionRange(caret, caret));
+  }
+  return out;
+}

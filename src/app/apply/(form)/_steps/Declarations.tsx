@@ -7,12 +7,12 @@
  * box stored as a boolean on the application; the submit function records
  * the declaration time.
  *
- * decl_5 names the governance charter, privacy notice and entry terms;
- * their links are not decided yet (open question 8), so it shows [TBC].
+ * decl_5 names the governance charter, privacy notice and entry terms. Until
+ * the documents exist it is the statement alone, with no placeholder
+ * (decision 59); its "links" in the JSON are null meanwhile.
  */
 import { FieldError } from "@/components/ui/FieldError";
 import { INVALID_CARD, OptionCard } from "@/components/ui/OptionCard";
-import { shell } from "@/content/shell";
 import { useAnswer } from "./useAnswer";
 
 type Item = { id: string; label: string; required: boolean };
@@ -20,9 +20,6 @@ export type DeclarationGroups = {
   required: { label: string; items: Item[] };
   optional: { label: string; items: Item[] };
 };
-
-/** Statements whose documents need links [TBC]. */
-const NEEDS_LINKS = new Set(["decl_5"]);
 
 export function Declarations({ groups }: { groups: DeclarationGroups }) {
   return (
@@ -47,10 +44,8 @@ function Group({ id, label, items }: { id: string; label: string; items: Item[] 
 }
 
 function Statement({ item }: { item: Item }) {
-  const { value, set, error } = useAnswer(item.id);
+  const { value, set, error } = useAnswer(item.id, { kind: "declaration" });
   const errorId = `${item.id}-error`;
-  const linksId = `${item.id}-links`;
-  const describedBy = [NEEDS_LINKS.has(item.id) && linksId, error && errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div>
       <OptionCard
@@ -58,17 +53,13 @@ function Statement({ item }: { item: Item }) {
         id={item.id}
         name={item.id}
         label={item.label}
+        required={item.required}
         checked={value === true}
         onChange={(e) => set(e.target.checked)}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
+        aria-describedby={error ? errorId : undefined}
         className={error ? INVALID_CARD : ""}
       />
-      {NEEDS_LINKS.has(item.id) && (
-        <p id={linksId} className="mt-2 pl-5 text-sm text-helper">
-          {shell.declarations.decl5Links}
-        </p>
-      )}
       <FieldError id={errorId} message={error} />
     </div>
   );

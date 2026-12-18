@@ -36,11 +36,11 @@ export function ProgressSummary() {
 
 /**
  * Grouped step list with statuses; the current category's sub-steps nested
- * under it. idPrefix keeps ids unique: the list is in both the desktop side
+ * under it, unless the category is not entered (decision 54). idPrefix keeps ids unique: the list is in both the desktop side
  * panel and the mobile dialog.
  */
 export function StepList({ onNavigate, idPrefix = "steps" }: { onNavigate?: () => void; idPrefix?: string }) {
-  const { location, statuses, subDone, leaveTo } = useShell();
+  const { location, statuses, subDone, leaveTo, notEntered } = useShell();
 
   return (
     <nav aria-label="Application steps">
@@ -54,7 +54,7 @@ export function StepList({ onNavigate, idPrefix = "steps" }: { onNavigate?: () =
               const isCurrent = location?.step === s.n;
               const status = statuses[s.n];
               const skipped = status === "not_entered";
-              const showSubs = isCurrent && s.category && !skipped;
+              const showSubs = isCurrent && s.category && !notEntered.includes(s.n);
               const titles = s.category ? subStepTitles(s.category) : {};
               return (
                 <li key={s.n}>

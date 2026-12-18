@@ -23,12 +23,14 @@ export function TextField({
   prefix,
   className = "",
   type = "text",
+  required,
   ...props
 }: TextFieldProps) {
   const input = (
     <input
       id={id}
       type={type}
+      aria-required={required || undefined}
       aria-invalid={error ? true : undefined}
       aria-describedby={describedBy(id, { helper, error, notice })}
       className={`${controlClass(!!error)} min-h-11 ${prefix ? "pl-9" : ""} ${className}`}
@@ -36,7 +38,7 @@ export function TextField({
     />
   );
   return (
-    <Field id={id} label={label} helper={helper} error={error} notice={notice} labelSize={labelSize}>
+    <Field id={id} label={label} helper={helper} error={error} notice={notice} labelSize={labelSize} required={required}>
       {prefix ? (
         <div className="relative">
           <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-ink">

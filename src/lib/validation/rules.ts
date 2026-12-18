@@ -2,8 +2,8 @@
  * Field-level rules, driven entirely by the field definitions in
  * docs/form-content.json. Shared by every schema in schemas.ts.
  *
- * Errors are reported as stable codes, not wording: the JSON holds no error
- * copy, so the UI maps codes to messages ([TBC] until written).
+ * Errors are reported as stable codes, not wording. The UI maps each code to
+ * its message in form-content.json errorMessages (src/content/errors.ts).
  */
 import { z } from "zod";
 import { countWords } from "@/lib/words";
@@ -17,6 +17,7 @@ export const ERROR_CODES = [
   "min_selected", //    too few ticks
   "word_limit", //      over the word limit (PRD 5.4)
   "email", //           not an email address
+  "phone", //           not digits, spaces and a leading + (decision 51)
   "integer", //         a whole number is required (year)
   "min", //             below the minimum
   "max", //             above the maximum
@@ -55,6 +56,13 @@ export function isRequired(field: Field, values: Record<string, unknown>): boole
 const emailSchema = z.email();
 
 /**
+ * A phone number (decision 51): digits and spaces, with an optional leading
+ * +, and at least one digit. Checked on the trimmed value. Keep in step with
+ * public.form_check_field (supabase/migrations).
+ */
+export const PHONE = /^\+?[0-9 ]*[0-9][0-9 ]*$/;
+
+/**
  * Check one field's value. `values` holds the other fields of the same step,
  * keyed by JSON field id, for conditional rules.
  */
@@ -91,6 +99,7 @@ export function checkField(field: Field, value: unknown, values: Record<string, 
     case "email": {
       if (typeof value !== "string") return report("invalid");
       if (field.type === "email" && !emailSchema.safeParse(value.trim()).success) return report("email");
+      if (field.type === "tel" && !PHONE.test(value.trim())) return report("phone");
       if (field.wordLimit !== undefined && countWords(value) > field.wordLimit) report("word_limit");
       return;
     }

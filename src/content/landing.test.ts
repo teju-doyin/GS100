@@ -26,8 +26,13 @@ describe("landing copy (PRD 4.1, 12)", () => {
     expect(landing.datesCard.rows[0].value).toBe(formatDate(iso));
   });
 
-  it("shows [TBC: date] for the Summit, never an invented date", () => {
-    expect(landing.datesCard.rows[1].value).toBe("[TBC: date]");
+  it("never shows [TBC] text (decision 58): the Summit row and dates are left out while not set", () => {
+    expect(allText).not.toContain("[TBC");
+    expect(landing.datesCard.rows.map((r) => r.label)).toEqual(["List announced"]);
+    expect(landing.whyApply.items[3].body).toBe("Listed businesses are invited to the Alitheia Gender Smart Business Summit.");
+    expect(landing.howItWorks.steps[0].body).not.toContain("Open");
+    expect(landing.howItWorks.steps[4].body).toBe("A judge ranks the strongest businesses into a top three, revealed at the Summit.");
+    expect(landing.champions.stats[2].label).toBe("Champions");
   });
 
   it("takes the programme name and list size from config", () => {

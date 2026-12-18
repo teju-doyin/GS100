@@ -118,8 +118,8 @@ try {
       const hints = await evaluate(`[3,4,5,6,7].map(n => document.getElementById('review-' + n + '-untouched')?.innerText ?? null)`);
       check(hints[0] === null, `${tag} Review: no hint on C1 (answered)`);
       check(
-        hints.slice(1).every((h) => h === "[TBC: Choose whether to enter this category]"),
-        `${tag} Review: C2 to C5, never opened, say "[TBC: Choose whether to enter this category]"`,
+        hints.slice(1).every((h) => h === FORM.uiText.review.untouchedCategory),
+        `${tag} Review: C2 to C5, never opened, say "${FORM.uiText.review.untouchedCategory}"`,
       );
       check(
         (await evaluate(`document.querySelector('[data-review-step="4"]').innerText`)).includes("Needs attention"),
@@ -144,35 +144,27 @@ try {
 
     // Page order and copy (PRD 4.3)
     const order = await evaluate(`(() => {
-      const ids = ['thank-you', 'submitted-categories', 'answers-title', 'report', 'download-now', 'what-next', 'not-commitment'];
+      const ids = ['thank-you', 'download-now', 'report', 'what-next', 'not-commitment'];
       const els = ids.map(id => document.getElementById(id));
       if (els.some(e => !e)) return 'missing: ' + ids.filter((_, i) => !els[i]).join(',');
       return els.every((e, i) => i === 0 || (els[i - 1].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) ? 'ok' : 'out of order';
     })()`);
-    check(order === "ok", `${tag} page order: thank-you, categories, answers, report, download notice, what next, closing line (${order})`);
+    check(order === "ok", `${tag} page order: thank-you, download notice, report, what next, closing line (${order})`);
+    check(
+      !(await evaluate("!!document.querySelector('#submitted-categories, #answers-title, #confirmation [data-review-step]')")),
+      `${tag} no answers and no categories entered on the confirmation page (decision 57)`,
+    );
     check((await text("#confirmation h1")) === "Application submitted", `${tag} heading "Application submitted"`);
     check(
       (await text("#thank-you")) === `Thank you. We have received the application from Test Business Ltd for the ${FORM.config.programmeName}.`,
       `${tag} thank-you line names the business; no email sentence`,
     );
-    const titles = FORM.categories.filter((c) => s.entered.includes(c.code)).map((c) => c.title);
-    check((await text("#submitted-categories")) === `Categories entered ${titles.join(", ")}`, `${tag} categories entered: ${titles.length}`);
-    const cards = await evaluate("[document.querySelectorAll('#confirmation [data-review-step]').length, [...document.querySelectorAll('#confirmation [data-review-step] a, #confirmation [data-review-step] button')].map(e => e.outerHTML.slice(0, 80)).join(' | ')]");
-    check(cards[0] === 10 && cards[1] === "", `${tag} answers: ten read-only cards, no Edit (${cards[0]} cards${cards[1] ? '; ' + cards[1] : ''})`);
-    const skipped = FORM.categories.findIndex((c) => !s.entered.includes(c.code));
-    if (skipped >= 0) {
-      const code = FORM.categories[skipped].code;
-      const card = await evaluate(`document.querySelector('#confirmation [data-review-step="${skipped + 3}"]').innerText`);
-      check(
-        card.includes("Not entered") && card.includes(statement(code, s.positions[code])) && !card.includes("Evidence"),
-        `${tag} answers: a category not entered says Not entered and shows its Where you stand only (${code})`,
-      );
-    }
-    check((await text("#download-now")) === "[TBC: This page cannot be reopened. Download your report now.]", `${tag} the [TBC] download-now notice`);
+    check((await text("#download-now")) === FORM.uiText.confirmation.downloadNotice, `${tag} the download notice from uiText, above the report`);
     const next = await evaluate(`[...document.querySelectorAll('#what-next li')].map(li => li.innerText.replace(/\\s+/g, ' ').trim())`);
     check(
-      next.length === 4 && next[0].includes("Calls close on [TBC]") && next[2].includes("The list is announced on 8 March 2027") && next[3].includes("on [TBC]"),
-      `${tag} What happens next: four items; unset dates [TBC], list date from config`,
+      next.length === 4 && next[0].includes("Calls close Assessment begins") && next[2].includes("The list is announced on 8 March 2027") &&
+        next[3].endsWith("Champions are named at the Alitheia Gender Smart Business Summit") && !next.join(" ").includes("[TBC"),
+      `${tag} What happens next: four items; unset dates left out of their sentences (decision 58), list date from config`,
     );
     check((await text("#not-commitment")) === "Being listed is not a commitment by Alitheia to invest.", `${tag} closing line`);
 

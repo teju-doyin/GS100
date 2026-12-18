@@ -9,7 +9,7 @@
  *   - each STAR field's reviewCriterion
  *   - each "Where you stand" option's spectrum code and the sub-step's
  *     showSpectrumLabels flag (decision 9: no labels while answering)
- *   - meta.source and meta.rules (notes for the team)
+ *   - meta.source and meta.rules, and keys starting with "_" (notes for the team)
  *
  * Top-level keys are an allowlist: a key added to the JSON later stays out
  * of the browser until it is added here.
@@ -27,7 +27,19 @@ const SOURCE = new URL("../docs/form-content.json", import.meta.url);
 export const TARGET = new URL("../src/content/form-public.json", import.meta.url);
 
 /** Top-level keys the browser may receive. */
-const KEEP = ["config", "steps", "partA", "partB", "categories", "partD", "partE", "declarations", "starExample"];
+const KEEP = [
+  "config",
+  "steps",
+  "partA",
+  "partB",
+  "categories",
+  "partD",
+  "partE",
+  "declarations",
+  "starExample",
+  "errorMessages",
+  "uiText",
+];
 
 /** Keys removed wherever they appear below the top level. */
 const DROP = new Set(["reviewCriterion", "showSpectrumLabels", "spectrum"]);
@@ -37,7 +49,7 @@ function strip(value) {
   if (value && typeof value === "object") {
     return Object.fromEntries(
       Object.entries(value)
-        .filter(([k]) => !DROP.has(k))
+        .filter(([k]) => !DROP.has(k) && !k.startsWith("_"))
         .map(([k, v]) => [k, strip(v)]),
     );
   }

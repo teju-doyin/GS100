@@ -7,10 +7,15 @@
  *   - sub-labels and eyebrows: design screens 02, 03, mobile review,
  *     approved as copy by the project lead on 13 Dec 2026. To be added to
  *     the PRD (section 4.2). Do not reword here without updating the PRD.
- * Anything not yet written is [TBC] and shown as-is.
+ *   - notices, loading states and messages: form-content.json uiText
+ *     (decision 56) and errorMessages (decision 50)
+ * Applicants never see [TBC] text (decision 58): a fact that is not set yet
+ * is null here, and its line is left out or its sentence shown without it.
  */
 import form from "@/content/form-public.json";
-import { config } from "@/lib/config";
+import { config, isTbc } from "@/lib/config";
+
+const ui = form.uiText;
 import { stepDef, TOTAL_STEPS, type StepDef, type StepGroup, type SubKey } from "@/lib/steps";
 
 export const shell = {
@@ -34,7 +39,8 @@ export const shell = {
     current: "Current step",
   },
 
-  help: { label: "Need help?", email: config.contactEmail },
+  /** "Need help? {email}": left out while the contact email is not set (decision 58). */
+  help: { label: "Need help?", email: isTbc(config.contactEmail) ? null : config.contactEmail },
 
   footer: {
     saveLater: "Save and continue later",
@@ -45,27 +51,28 @@ export const shell = {
 
   mobile: { allSteps: "All steps", close: "Close" },
 
+  /** After Save and continue later (decision 53): paragraphs, and { heading } for "Please note". */
   saved: {
-    /** PRD 10.4 toast wording. */
-    title: "Progress saved",
-    /** [TBC: wording] PRD 5.7 and open question 24. */
-    comeBack: "[TBC: “Save and continue later” come-back message]",
-    close: "Close",
+    title: ui.saving.saveLaterTitle,
+    body: ui.saving.saveLaterBody as readonly (string | { heading: string })[],
+    close: ui.saving.close,
   },
 
-  /** [TBC: wording] PRD 5.1 and open question 24. */
-  notSaved: "[TBC: “Not saved yet” notice]",
+  notSaved: ui.saving.notSaved,
 
-  /** The draft no longer exists (48-hour clean-up). Message [TBC: wording]. */
+  /** The draft no longer exists (48-hour clean-up). */
   expired: {
-    message: "[TBC: Your draft has expired]",
-    startNew: "Start a new application",
+    message: ui.expired.message,
+    startNew: ui.expired.button,
   },
 
-  /** Below the card (PRD 4.2). [TBC: wording] */
-  tagline: "[TBC: tagline]",
+  /** Below the card (PRD 4.2): empty for now (decision 49), and then not shown. */
+  tagline: ui.tagline,
 
   placeholder: "[Placeholder: step content not built yet]",
+
+  /** At the top of each step with a required question (decision 52). */
+  requiredNote: form.config.requiredMarker.note,
 
   /**
    * Categories (PRD 5.2, 6.3). "Are you entering this category?", its
@@ -87,11 +94,11 @@ export const shell = {
     categoriesEntered: (total: number) => ` of ${total} categories entered`,
     sectionsReady: (total: number) => ` of ${total} sections ready`,
     edit: "Edit",
-    failed: "Some sections need attention. Edit the sections marked in red, then submit again.", // PRD 5.3
-    submitError: "[TBC: Your application could not be submitted. Please try again.]",
-    submitting: "[TBC: Submitting…]",
+    failed: form.errorMessages.submit_failed, // PRD 5.3
+    submitError: ui.submit.error,
+    submitting: ui.submit.submitting,
     /** On a category card the applicant never opened (it counts as entered). */
-    untouched: "[TBC: Choose whether to enter this category]",
+    untouched: ui.review.untouchedCategory,
     summary: {
       businessName: "Business name",
       sector: "Sector",
@@ -109,45 +116,35 @@ export const shell = {
   },
 
   /**
-   * Application submitted (PRD 4.3; design screen 06). The title, the
-   * section order, "What happens next" and the closing line: the PRD. The
-   * thank-you line, "Categories entered" and the step wording: screen 06,
-   * without its email sentence and reference line (no email, no reference:
-   * PRD 4.3, decision 28). Dates come from config; unset dates are [TBC].
+   * Application submitted (PRD 4.3; design screen 06; decision 57). The
+   * title, the section order, "What happens next" and the closing line: the
+   * PRD. The thank-you line and the step wording: screen 06, without its
+   * email sentence and reference line (no email, no reference: PRD 4.3,
+   * decision 28). Notices: uiText. Dates come from config; a date that is
+   * not set is null, and its sentence is shown without it (decision 58).
    * The report's own text comes from the server (docs/report-content.json).
    */
   submitted: {
     title: "Application submitted",
     thankYou: (business: string, programme: string) =>
       ["Thank you. We have received the application from ", business, ` for the ${programme}.`] as const,
-    categoriesEntered: "Categories entered",
-    answersTitle: "[TBC: Your answers]",
     downloadPdf: "Download PDF",
-    preparingPdf: "[TBC: Preparing PDF…]",
-    pdfFailed: "[TBC: The PDF could not be created. Please try again.]",
+    preparingPdf: ui.confirmation.preparingPdf,
+    pdfFailed: ui.confirmation.pdfError,
     pdfFileName: "gender-spectrum-report.pdf",
-    downloadNow: "[TBC: This page cannot be reopened. Download your report now.]",
-    reportMissing: "[TBC: Your report could not be shown.]",
+    downloadNow: ui.confirmation.downloadNotice,
+    reportMissing: ui.confirmation.reportError,
     nextTitle: "What happens next",
-    next: (dates: { closing: string; listed: string; summit: string }) => [
-      { title: `Calls close on ${dates.closing}`, body: "Assessment begins once the call closes." },
+    next: (dates: { closing: string | null; listed: string | null; summit: string | null }) => [
+      { title: `Calls close${on(dates.closing)}`, body: "Assessment begins once the call closes." },
       {
         title: "Two reviewers score each category you entered",
         body: "A second level of reviewers then vets the scores and checks your evidence.",
       },
-      { title: `The list is announced on ${dates.listed}`, body: "International Women’s Day." },
-      { title: `Champions are named at the Alitheia Gender Smart Business Summit on ${dates.summit}`, body: null },
+      { title: `The list is announced${on(dates.listed)}`, body: "International Women’s Day." },
+      { title: `Champions are named at the Alitheia Gender Smart Business Summit${on(dates.summit)}`, body: null },
     ],
     notCommitment: "Being listed is not a commitment by Alitheia to invest.",
-    gone: "[TBC: This page cannot be reopened.]",
-  },
-
-  /** Under an answered optional single choice (Part E): un-answers it. [TBC: wording] */
-  clearAnswer: "[TBC: Clear answer]",
-
-  /** Declarations (PRD 6.11). Statements and group labels come from the JSON. */
-  declarations: {
-    decl5Links: "[TBC: links to these three documents]", // PRD 6.11, open question 8
   },
 
   /**
@@ -176,10 +173,14 @@ export const shell = {
     maxReached: (max: number) => `You have attached the maximum of ${max} items. Remove one to add another.`, // PRD 5.6
     notPdf: "Only PDF files are accepted.",
     tooBig: (name: string, maxMb: number) => `${name} would take this category over the ${maxMb} MB limit.`,
-    linkRule: "Links must start with http:// or https://.", // PRD 5.6
     failed: "Something went wrong. Please try again.",
   },
 } as const;
+
+/** " on 8 March 2027", or nothing while the date is not set (decision 58). */
+function on(date: string | null): string {
+  return date ? ` on ${date}` : "";
+}
 
 /** Second line under each step in the side panel (screens 02, 03). */
 export function stepSubLabel(step: StepDef): string {

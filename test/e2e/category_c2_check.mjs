@@ -18,7 +18,8 @@ import { BASE, UUID, check, checkNoLeaks, dbNow, deleteDraftsSince, finish, newe
 const form = JSON.parse(readFileSync(new URL("../../docs/form-content.json", import.meta.url), "utf8"));
 const C2 = form.categories.find((c) => c.code === "C2");
 const sub = (key) => C2.subSteps.find((s) => s.key === key);
-const msg = (code) => `[TBC: error message for “${code}”]`;
+/** errorMessages from the JSON (decision 50). */
+const M = form.errorMessages;
 const RED = "rgb(180, 35, 24)";
 const STEP = 4;
 
@@ -84,15 +85,15 @@ try {
   );
   check(facts.fields.every((r) => t.includes(r.label) && t.includes(r.code)), "every C2 figure row with its code");
   check(
-    await evaluate(`(() => { const i = document.getElementById(${JSON.stringify(cell("C2.1", "now"))}); return i.getAttribute('aria-labelledby').split(' ').map(id => document.getElementById(id).textContent.trim()).join(' | '); })()`) ===
+    await evaluate(`(() => { const i = document.getElementById(${JSON.stringify(cell("C2.1", "now"))}); return i.getAttribute('aria-labelledby').split(' ').map(id => { const c = document.getElementById(id).cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach(e => e.remove()); return c.textContent.trim(); }).join(' | '); })()`) ===
       `C2.1 ${facts.fields[0].label} | Now`,
-    "each input is named by its row and its column",
+    "each input is named by its row and its column (the visual-only * left out)",
   );
   await shot("c2-facts");
 
   await next();
   check([`/apply/step/${STEP}`, `/apply/step/${STEP}/facts`].includes(await path()), "Next with empty figures stays");
-  check((await errorOf(cell("C2.1", "ago_36m"))) === msg("required"), "each empty cell: required, inline");
+  check((await errorOf(cell("C2.1", "ago_36m"))) === M.required_figure, `each empty cell: "${M.required_figure}", inline`);
   check((await activeId()) === cell("C2.1", "ago_36m"), "focus on the first invalid cell");
   check(await waitFor(attention, "attention"), "Next with errors marks C2 Needs attention");
   check(await panelStatus("Needs attention"), "side panel: C2 Needs attention");
@@ -104,7 +105,7 @@ try {
     await fill(cell(code, "now"), String(now));
   }
   await next();
-  check((await errorOf(cell("C2.2", "now"))) === msg("lte"), "of whom women above its total (9 > 8): lte error");
+  check((await errorOf(cell("C2.2", "now"))) === M.lte, `of whom women above its total (9 > 8): "${M.lte}"`);
   await fill(cell("C2.1", "now"), "10");
   check((await errorOf(cell("C2.2", "now"))) === null, "changing the total clears the of-whom error (lte depends on it)");
   await next();
@@ -122,7 +123,7 @@ try {
   const ta = await bodyText();
   check(ta.includes(`${applies.code} ${applies.label}`) && applies.options.every((o) => ta.includes(o.label)), "C2.5 question and options from the JSON");
   await next();
-  check((await errorOf("applies")) === msg("min_selected"), "no tick: min_selected");
+  check((await errorOf("applies")) === M.required_multi, `no tick: ${M.required_multi}`);
   check((await activeId()) === `applies-${applies.options[0].value}`, "focus on the first option");
   check((await cardBorder(`applies-${applies.options[0].value}`)) === RED, "option cards get the red border");
   await clickLabel(applies.options[0].label);
@@ -163,8 +164,8 @@ try {
   await fill("star_situation", Array.from({ length: 101 }, (_, i) => `w${i}`).join(" "));
   check((await bodyText()).includes("101 / 100 words"), "live word counter, typing not blocked");
   await next();
-  check((await errorOf("star_situation")) === msg("word_limit"), "over 100 words: word_limit");
-  check((await errorOf("star_task")) === msg("required"), "empty step: required");
+  check((await errorOf("star_situation")) === M.word_limit.replace("{limit}", "100"), "over 100 words: Use 100 words or fewer.");
+  check((await errorOf("star_task")) === "Task cannot be empty.", "empty step: Task cannot be empty.");
   await fill("star_situation", form.starExample.S);
   await fill("star_task", form.starExample.T);
   await fill("star_action", form.starExample.A);
@@ -183,7 +184,7 @@ try {
   check(te.includes("0 MB of 10 MB used") && te.includes("0 of 3 items"), "gauge starts at 0 MB, 0 of 3 items");
   check(te.includes("Up to 3 items, 10 MB in total. PDF only."), "upload hint says PDF only");
   await next();
-  check((await errorOf("evidence_count")) === msg("min_items"), "Next with no items: min_items");
+  check((await errorOf("evidence_count")) === M.evidence_min, `Next with no items: ${M.evidence_min}`);
   const focused = await waitFor(async () => (await activeId()) === "evidence_count", "focus", 3000);
   check(focused, `focus on the upload input${focused ? "" : ` (focus is on: ${await evaluate("document.activeElement?.outerHTML.slice(0, 80)")})`}`);
 
@@ -204,7 +205,7 @@ try {
 
   await fill("evidence-link", "example.org");
   await clickButton("Add link");
-  check(await waitFor(async () => (await bodyText()).includes("Links must start with http:// or https://."), "link rule"), "a link without http(s) is refused");
+  check(await waitFor(async () => (await bodyText()).includes(M.link), "link rule"), `a link without http(s) is refused: "${M.link}"`);
   await fill("evidence-link", "https://example.org/policy");
   await clickButton("Add link");
   check(await waitFor(async () => (await bodyText()).includes("https://example.org/policy"), "link listed"), "a link is added and listed");
@@ -245,7 +246,10 @@ try {
   // --- Not entered: Where you stand only, still required (decisions 40 to 42) ----
   const standSub = sub("stand");
   const panelHas = (text) => evaluate(`[...document.querySelectorAll('nav[aria-label="Application steps"] a[href="/apply/step/4"]')][0]?.innerText.includes(${JSON.stringify(text)})`);
+  const panelSubs = () => evaluate(`[...document.querySelectorAll('aside nav[aria-label="Application steps"] a[href^="/apply/step/4/"]')].length`);
   await goto(`${BASE}/apply/step/${STEP}/facts`);
+  await waitFor(async () => (await panelSubs()) > 0, "subs");
+  check((await panelSubs()) === 5, "side panel: an entered category lists its five sub-steps");
   await clickLabel(C2.entry.noLabel);
   check(await waitFor(async () => (await bodyText()).includes(C2.entry.notEnteredNote), "note"), "No, don't enter it shows the note from the JSON at once");
   const document_text = await bodyText();
@@ -257,6 +261,7 @@ try {
   check(await checked("where_you_stand-2"), "the answer chosen while entered is kept");
   check(await waitFor(() => cat("entered") === "f", "db not entered"), "saved: entered = false");
   check(await waitFor(() => panelHas("Not entered"), "not entered"), "side panel: Not entered (Where you stand answered)");
+  check(await waitFor(async () => (await panelSubs()) === 0, "no subs"), "side panel: its sub-steps are hidden when not entered (decision 54)");
   await shot("c2-not-entered");
 
   // Without an answer: Next stops on it, as anywhere else.
@@ -265,8 +270,9 @@ try {
   await waitFor(async () => (await bodyText()).includes(C2.entry.notEnteredNote), "reloaded");
   check(await checked("c2_entered-no"), "still not entered after a reload");
   check(!(await panelHas("Not entered")), "side panel: no Not entered label while Where you stand is unanswered");
+  check((await panelSubs()) === 0, "side panel: no sub-steps under a category not entered, even before Where you stand is answered (decision 54)");
   await next();
-  check((await path()) === `/apply/step/${STEP}` && (await errorOf("where_you_stand")) === msg("required"), "Next without an answer: required, stays on the step");
+  check((await path()) === `/apply/step/${STEP}` && (await errorOf("where_you_stand")) === M.required_stand, `Next without an answer: "${M.required_stand}", stays on the step`);
   check(await waitFor(() => panelHas("Needs attention"), "attention"), "side panel: Needs attention");
   await evaluate("document.getElementById('where_you_stand-4').closest('label').click()");
   await next();

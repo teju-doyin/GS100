@@ -23,6 +23,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { createUserClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { errorMessages } from "@/content/errors";
 
 const BUCKET = "evidence";
 const Category = z.enum(["C1", "C2", "C3", "C4", "C5"]);
@@ -197,7 +198,7 @@ const AddLink = z.object({
     .string()
     .trim()
     .max(2048)
-    .regex(/^https?:\/\/\S+$/i, "Links must start with http:// or https://."),
+    .regex(/^https?:\/\/\S+$/i, errorMessages.link),
 });
 
 export async function addEvidenceLink(
@@ -205,7 +206,7 @@ export async function addEvidenceLink(
 ): Promise<Result<{ id: string }>> {
   const parsed = AddLink.safeParse(input);
   if (!parsed.success)
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid link." };
+    return { ok: false, error: errorMessages.link };
 
   const db = await createUserClient();
   const { data, error } = await db

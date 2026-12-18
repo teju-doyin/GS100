@@ -8,7 +8,7 @@ import type { SubStepUi } from "./types";
 /** What applies to you (PRD 6.3, screen 08): tick all that apply; "None of these" is exclusive (PRD 5.5). */
 export function AppliesStep({ sub }: { sub: SubStepUi }) {
   const field = sub.fields[0];
-  const { value, set, error } = useAnswer("applies");
+  const { value, set, error } = useAnswer("applies", { kind: "multiselect" });
   return (
     <div className="mt-8">
       <OptionGroup
@@ -16,6 +16,7 @@ export function AppliesStep({ sub }: { sub: SubStepUi }) {
         id="applies"
         name={field.id}
         legend={labelOf(field)}
+        required={field.required === true}
         error={error}
         options={field.options ?? []}
         value={Array.isArray(value) ? (value as string[]) : []}
@@ -32,7 +33,7 @@ export function AppliesStep({ sub }: { sub: SubStepUi }) {
  */
 export function StandStep({ sub }: { sub: SubStepUi }) {
   const field = sub.fields[0];
-  const { value, set, error } = useAnswer("where_you_stand");
+  const { value, set, error } = useAnswer("where_you_stand", { kind: "stand" });
   const options = (field.options ?? []).map((o) => ({ value: o.value, label: o.label }));
   return (
     <div className="mt-8">
@@ -42,6 +43,7 @@ export function StandStep({ sub }: { sub: SubStepUi }) {
         id="where_you_stand"
         name={field.id}
         legend={labelOf(field)}
+        required={field.required === true}
         error={error}
         options={options}
         value={typeof value === "number" ? value : null}

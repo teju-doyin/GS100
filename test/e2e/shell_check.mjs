@@ -19,6 +19,7 @@ import {
   check,
   dbNow,
   deleteDraftsSince,
+  FORM,
   finish,
   newestDraft as newestSince,
   openBrowser,
@@ -27,6 +28,7 @@ import {
   validFigures,
 } from "./lib/browser.mjs";
 
+const UI = FORM.uiText;
 const page = await openBrowser();
 const { evaluate, waitFor, path, bodyText, visible, clickSel, clickButton, shot, viewport, goto, send, consoleErrors, dialogs } = page;
 
@@ -81,6 +83,31 @@ try {
     return r;
   })()`);
   check(fixedPanel.scrolled && fixedPanel.same && fixedPanel.win && fixedPanel.page, `desktop: only the main area scrolls; the side panel stays fixed (${JSON.stringify(fixedPanel)})`);
+
+  // Decision 47: the card fills the screen height at any window size; the page never scrolls; no tagline row while it is empty.
+  for (const [w, h] of [[1280, 1100], [1366, 640], [1920, 1080]]) {
+    await viewport(w, h);
+    await sleep(300);
+    const fill = await evaluate(`(() => {
+      const main = document.getElementById('main-content'), card = main.parentElement, outer = card.parentElement;
+      const r = card.getBoundingClientRect();
+      window.scrollTo(0, 500);
+      return { top: Math.round(r.top), bottom: Math.round(innerHeight - r.bottom), page: document.scrollingElement.scrollHeight <= innerHeight, win: window.scrollY, footer: !!outer.querySelector(':scope > footer') };
+    })()`);
+    check(fill.top === 16 && fill.bottom === 16 && fill.page && fill.win === 0 && !fill.footer, `desktop ${w}×${h}: the card fills the height (16 px blue above and below), the page cannot scroll, no empty tagline row (${JSON.stringify(fill)})`);
+  }
+  await viewport(1280, 1100);
+  const bars = await evaluate(`(() => {
+    const main = document.getElementById('main-content');
+    const rules = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch { return []; } }).map(r => r.cssText);
+    return {
+      overflowing: main.scrollHeight > main.clientHeight,
+      width: main.offsetWidth - main.clientWidth,
+      aside: document.querySelector('aside').classList.contains('thin-scrollbar'),
+      noButtons: rules.some(t => t.includes('.thin-scrollbar::-webkit-scrollbar-button') && t.includes('display: none')),
+    };
+  })()`);
+  check(bars.overflowing && bars.width === 8 && bars.aside && bars.noButtons, `thin scrollbars on the main area and side panel: 8 px (half the usual 16), no arrow buttons (${JSON.stringify(bars)})`);
   await pointers("step 1");
 
   // Steps 1 and 2 answered (their forms are checked by steps_1_2_check.mjs).
@@ -124,7 +151,16 @@ try {
   await clickButton("Save and continue later");
   check(await waitFor(() => evaluate("!!document.querySelector('dialog[open]')"), "dialog"), "Save and continue later opens the saved dialog");
   const dlg = await evaluate("document.querySelector('dialog[open]')?.innerText ?? ''");
-  check(dlg.includes("Progress saved") && dlg.includes("[TBC"), "dialog: Progress saved + [TBC] come-back message");
+  const paragraphs = UI.saving.saveLaterBody.filter((p) => typeof p === "string");
+  check(
+    dlg.includes(UI.saving.saveLaterTitle) && paragraphs.every((p) => dlg.includes(p)) && !dlg.includes("[TBC") && !/Applications close/.test(dlg),
+    "dialog: Progress saved, the uiText.saving paragraphs, no closing-date line (decision 53)",
+  );
+  check(
+    (await evaluate("document.querySelector('dialog[open] #saved-body h3')?.innerText.trim()")) === "Please note" &&
+      (await evaluate("[...document.querySelectorAll('dialog[open] #saved-body > *')].map(e => e.tagName).join(',')")) === "P,H3,P,P,P",
+    "dialog: \"Please note\" as a small heading after the first paragraph",
+  );
   await shot("desktop-saved-dialog");
   await clickButton("Close");
   check(await waitFor(() => evaluate("!document.querySelector('dialog[open]')"), "closed"), "dialog closes");
@@ -135,7 +171,7 @@ try {
   try {
     await clickButton("Next");
     check(await waitFor(async () => (await path()) === "/apply/step/9", "9 despite failure"), "a failed save does not block: Next still moves to step 9");
-    check(await waitFor(async () => (await bodyText()).includes("Not saved yet"), "notice"), "\"Not saved yet\" [TBC] notice appears");
+    check(await waitFor(async () => (await bodyText()).includes(UI.saving.notSaved), "notice"), `"${UI.saving.notSaved}" appears (uiText)`);
     check(draftRow().startsWith("8|"), "nothing saved while the database refuses");
     await shot("desktop-not-saved");
   } finally {
@@ -167,8 +203,8 @@ try {
   await waitFor(async () => (await bodyText()).includes("Step 9 of 11"), "loaded");
   sql(`delete from public.applications where id = '${draft}'`);
   await clickButton("Next");
-  check(await waitFor(async () => (await bodyText()).includes("[TBC: Your draft has expired]"), "expired message"), "a save refused because the draft is gone shows \"[TBC: Your draft has expired]\"");
-  check(await evaluate(`[...document.querySelectorAll('a[href="/apply/start"]')].some(a => a.offsetParent && a.innerText.trim() === 'Start a new application')`), "with a Start a new application button to /apply/start");
+  check(await waitFor(async () => (await bodyText()).includes(UI.expired.message), "expired message"), `a save refused because the draft is gone shows "${UI.expired.message}"`);
+  check(await evaluate(`[...document.querySelectorAll('a[href="/apply/start"]')].some(a => a.offsetParent && a.innerText.trim() === ${JSON.stringify(UI.expired.button)})`), "with a Start a new application button to /apply/start");
   check(!(await bodyText()).includes("Not saved yet"), "no endless \"Not saved yet\" retrying");
   check((await path()).startsWith("/apply/step/"), "the applicant stays on the page (not bounced to the landing page)");
   await shot("desktop-expired");

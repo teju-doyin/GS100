@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Alitheia UK Gender Smart 100 application form",
-    "version": "0.4",
+    "version": "0.6",
     "generatedFrom": "docs/form-content.json"
   },
   "config": {
@@ -28,7 +28,11 @@
       ]
     },
     "minCategoriesEntered": 1,
-    "maxCategoriesEntered": 5
+    "maxCategoriesEntered": 5,
+    "requiredMarker": {
+      "symbol": "*",
+      "note": "Questions marked * are required."
+    }
   },
   "steps": [
     {
@@ -201,7 +205,7 @@
       {
         "id": "a_contact",
         "label": "Main contact",
-        "helper": "Name, role, email, phone.",
+        "helper": "Name, role, email, phone number.",
         "type": "group",
         "required": true,
         "fields": [
@@ -225,9 +229,10 @@
           },
           {
             "id": "a_contact_phone",
-            "label": "Phone",
+            "label": "Phone number",
             "type": "tel",
-            "required": true
+            "required": true,
+            "inputRule": "Numbers only. Spaces and a leading + (for example +44) are allowed."
           }
         ]
       },
@@ -451,7 +456,7 @@
             {
               "id": "c1_applies",
               "code": "C1.4",
-              "label": "In the last year, did you do any of these? Tick all that apply.",
+              "label": "In the last three years, did you do any of these? Tick all that apply.",
               "type": "multiselect",
               "required": true,
               "minSelected": 1,
@@ -666,7 +671,7 @@
             {
               "id": "c2_applies",
               "code": "C2.5",
-              "label": "In the last year, did you do any of these? Tick all that apply.",
+              "label": "In the last three years, did you do any of these? Tick all that apply.",
               "type": "multiselect",
               "required": true,
               "minSelected": 1,
@@ -1522,10 +1527,12 @@
         {
           "id": "decl_5",
           "label": "I have read the governance charter, privacy notice and entry terms.",
-          "required": true
+          "required": true,
+          "links": null,
+          "linksRule": "When links to the governance charter, privacy notice and entry terms exist, turn the three names into links. Until then show the statement only, with no placeholder."
         }
       ],
-      "note": "decl_5 needs links to the governance charter, privacy notice and entry terms [TBC]."
+      "note": "decl_5's three documents become links once they exist; no placeholder is shown meanwhile."
     },
     "optional": {
       "label": "Optional.",
@@ -1550,5 +1557,63 @@
     "T": "In January 2026 our founders set a goal of two women in senior roles by December. Our operations director owned it.",
     "A": "We published promotion criteria, added a panel review for every promotion and paired five women with sponsors.",
     "R": "By December 2026 two women held senior roles, up from none. Promotion applications from women rose from one to four."
+  },
+  "errorMessages": {
+    "required_text": "{label} cannot be empty.",
+    "required_choice": "Choose an answer.",
+    "required_multi": "Tick at least one option.",
+    "required_figure": "Enter a figure.",
+    "required_stand": "Choose the statement that best describes your business.",
+    "eligibility": "Confirm that your business meets every eligibility condition.",
+    "declaration": "Tick this statement to submit your application.",
+    "email": "Enter a valid email address.",
+    "phone": "Enter a valid phone number, using numbers only.",
+    "link": "Enter a valid link starting with http:// or https://.",
+    "number": "Enter numbers only.",
+    "min": "Enter {min} or more.",
+    "max": "Enter {max} or less.",
+    "year_range": "Enter a year between 1800 and {currentYear}.",
+    "word_limit": "Use {limit} words or fewer.",
+    "lte": "This cannot be more than the total.",
+    "evidence_min": "Attach at least one item.",
+    "categories_min": "Enter at least one category.",
+    "submit_failed": "Some sections need attention. Edit the sections marked in red, then submit again."
+  },
+  "uiText": {
+    "tagline": "",
+    "saving": {
+      "notSaved": "Not saved yet. We'll keep trying.",
+      "saveLaterTitle": "Progress saved",
+      "saveLaterBody": [
+        "Your progress has been saved.",
+        {
+          "heading": "Please note"
+        },
+        "To continue where you left off, come back to this page on the same device and in the same browser.",
+        "Don't use a private or incognito window, and don't clear your browsing data, or your saved progress will be lost.",
+        "Saved progress is deleted after 48 hours without any activity."
+      ],
+      "close": "Close"
+    },
+    "start": {
+      "unavailable": "Applications are temporarily unavailable. Please try again in a few minutes."
+    },
+    "expired": {
+      "message": "Your draft has expired because it wasn't used for 48 hours.",
+      "button": "Start a new application"
+    },
+    "review": {
+      "untouchedCategory": "Choose whether to enter this category."
+    },
+    "submit": {
+      "submitting": "Submitting…",
+      "error": "We couldn't submit your application. Please try again."
+    },
+    "confirmation": {
+      "downloadNotice": "Download your report now. You won't be able to come back to this page once you leave it.",
+      "preparingPdf": "Preparing your PDF…",
+      "pdfError": "We couldn't create your PDF. Please try again.",
+      "reportError": "Your application has been submitted, but we couldn't show your report."
+    }
   }
 }

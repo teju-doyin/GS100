@@ -1,9 +1,9 @@
 {
   "meta": {
     "name": "Alitheia UK Gender Smart 100 application form",
-    "version": "0.4",
-    "updated": "2026-12-17",
-    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only. Version 0.3 (11 Dec 2026, decisions of the project lead): no closing date until the new dates are set (the days-left counter stays hidden); the list announcement on 8 March 2027 is the only confirmed key date; tie-break is the lower position; the Gender Spectrum report is generated on submission. Version 0.4 (17 Dec 2026, decisions of the project lead): 'Where you stand' is asked in every category, entered or not, and the spectrum counts all five categories; the not-entered choice reads 'No, don't enter it' with a short note.",
+    "version": "0.6",
+    "updated": "2026-12-18",
+    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only. Version 0.3 (11 Dec 2026, decisions of the project lead): no closing date until the new dates are set (the days-left counter stays hidden); the list announcement on 8 March 2027 is the only confirmed key date; tie-break is the lower position; the Gender Spectrum report is generated on submission. Version 0.4 (17 Dec 2026, decisions of the project lead): 'Where you stand' is asked in every category, entered or not, and the spectrum counts all five categories; the not-entered choice reads 'No, don't enter it' with a short note. Version 0.5 (18 Dec 2026, decisions of the project lead): 'In the last year' becomes 'In the last three years' in C1.4 and C2.5, to match the 36-month figures; 'Phone' becomes 'Phone number'; error messages and interface wording added (sections 'errorMessages' and 'uiText'); required questions marked with an asterisk. Version 0.6 (18 Dec 2026, decisions of the project lead): applicant-facing pages show no [TBC] text (the report excepted); declaration 5 shows no placeholder until the document links exist; new Save and continue later wording.",
     "rules": [
       "Do not reword labels, options or prompts without updating this file and the PRD decisions log.",
       "Store option 'value' codes, not labels.",
@@ -35,7 +35,11 @@
       ]
     },
     "minCategoriesEntered": 1,
-    "maxCategoriesEntered": 5
+    "maxCategoriesEntered": 5,
+    "requiredMarker": {
+      "symbol": "*",
+      "note": "Questions marked * are required."
+    }
   },
   "spectrum": {
     "levels": [
@@ -247,7 +251,7 @@
       {
         "id": "a_contact",
         "label": "Main contact",
-        "helper": "Name, role, email, phone.",
+        "helper": "Name, role, email, phone number.",
         "type": "group",
         "required": true,
         "fields": [
@@ -271,9 +275,10 @@
           },
           {
             "id": "a_contact_phone",
-            "label": "Phone",
+            "label": "Phone number",
             "type": "tel",
-            "required": true
+            "required": true,
+            "inputRule": "Numbers only. Spaces and a leading + (for example +44) are allowed."
           }
         ]
       },
@@ -497,7 +502,7 @@
             {
               "id": "c1_applies",
               "code": "C1.4",
-              "label": "In the last year, did you do any of these? Tick all that apply.",
+              "label": "In the last three years, did you do any of these? Tick all that apply.",
               "type": "multiselect",
               "required": true,
               "minSelected": 1,
@@ -721,7 +726,7 @@
             {
               "id": "c2_applies",
               "code": "C2.5",
-              "label": "In the last year, did you do any of these? Tick all that apply.",
+              "label": "In the last three years, did you do any of these? Tick all that apply.",
               "type": "multiselect",
               "required": true,
               "minSelected": 1,
@@ -1613,10 +1618,12 @@
         {
           "id": "decl_5",
           "label": "I have read the governance charter, privacy notice and entry terms.",
-          "required": true
+          "required": true,
+          "links": null,
+          "linksRule": "When links to the governance charter, privacy notice and entry terms exist, turn the three names into links. Until then show the statement only, with no placeholder."
         }
       ],
-      "note": "decl_5 needs links to the governance charter, privacy notice and entry terms [TBC]."
+      "note": "decl_5's three documents become links once they exist; no placeholder is shown meanwhile."
     },
     "optional": {
       "label": "Optional.",
@@ -1670,5 +1677,65 @@
         "4": "A substantial verified change, sustained or reaching beyond the business, with a plan to continue"
       }
     }
+  },
+  "errorMessages": {
+    "_rules": "{label} is the field's own label. Shown inline under the field (PRD 5.3).",
+    "required_text": "{label} cannot be empty.",
+    "required_choice": "Choose an answer.",
+    "required_multi": "Tick at least one option.",
+    "required_figure": "Enter a figure.",
+    "required_stand": "Choose the statement that best describes your business.",
+    "eligibility": "Confirm that your business meets every eligibility condition.",
+    "declaration": "Tick this statement to submit your application.",
+    "email": "Enter a valid email address.",
+    "phone": "Enter a valid phone number, using numbers only.",
+    "link": "Enter a valid link starting with http:// or https://.",
+    "number": "Enter numbers only.",
+    "min": "Enter {min} or more.",
+    "max": "Enter {max} or less.",
+    "year_range": "Enter a year between 1800 and {currentYear}.",
+    "word_limit": "Use {limit} words or fewer.",
+    "lte": "This cannot be more than the total.",
+    "evidence_min": "Attach at least one item.",
+    "categories_min": "Enter at least one category.",
+    "submit_failed": "Some sections need attention. Edit the sections marked in red, then submit again."
+  },
+  "uiText": {
+    "tagline": "",
+    "saving": {
+      "notSaved": "Not saved yet. We'll keep trying.",
+      "saveLaterTitle": "Progress saved",
+      "saveLaterBody": [
+        "Your progress has been saved.",
+        {
+          "heading": "Please note"
+        },
+        "To continue where you left off, come back to this page on the same device and in the same browser.",
+        "Don't use a private or incognito window, and don't clear your browsing data, or your saved progress will be lost.",
+        "Saved progress is deleted after 48 hours without any activity."
+      ],
+      "close": "Close"
+    },
+    "start": {
+      "unavailable": "Applications are temporarily unavailable. Please try again in a few minutes."
+    },
+    "expired": {
+      "message": "Your draft has expired because it wasn't used for 48 hours.",
+      "button": "Start a new application"
+    },
+    "review": {
+      "untouchedCategory": "Choose whether to enter this category."
+    },
+    "submit": {
+      "submitting": "Submitting…",
+      "error": "We couldn't submit your application. Please try again."
+    },
+    "confirmation": {
+      "downloadNotice": "Download your report now. You won't be able to come back to this page once you leave it.",
+      "preparingPdf": "Preparing your PDF…",
+      "pdfError": "We couldn't create your PDF. Please try again.",
+      "reportError": "Your application has been submitted, but we couldn't show your report."
+    },
+    "_tbcRule": "Applicant-facing pages (landing page, form, review, confirmation) never show [TBC] text. Where a fact is missing, leave out the line or element, or show the sentence without the missing fact. The Gender Spectrum report is the only exception while its text is being written."
   }
 }

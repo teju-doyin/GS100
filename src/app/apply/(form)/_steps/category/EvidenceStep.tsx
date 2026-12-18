@@ -8,7 +8,8 @@ import { fileSize, fits, gaugeLevel, isLink, mb, wholeMb } from "@/lib/evidence"
 import { createBrowserSupabase } from "@/lib/supabase/client";
 import type { CategoryCode } from "@/lib/validation";
 import { Button } from "@/components/ui/Button";
-import { controlClass } from "@/components/ui/Field";
+import { controlClass, RequiredMark } from "@/components/ui/Field";
+import { errorMessages } from "@/content/errors";
 import { FieldError } from "@/components/ui/FieldError";
 import { addEvidenceLink, confirmEvidenceUpload, removeEvidence, requestEvidenceUpload } from "../../../evidence-actions";
 import type { EvidenceItem } from "../../_shell/data";
@@ -32,7 +33,8 @@ const PDF = "application/pdf";
 export function EvidenceStep({ sub, code }: { sub: SubStepUi; code: CategoryCode }) {
   const router = useRouter();
   const { applicationId, evidence, evidenceLimits } = useShell();
-  const { set: setCount, error } = useAnswer("evidence_count");
+  const { set: setCount, error } = useAnswer("evidence_count", { kind: "evidence" });
+  const required = (sub.fields[0]?.minItems ?? 0) > 0;
   const { maxItems, maxTotalBytes } = evidenceLimits;
   const maxMb = wholeMb(maxTotalBytes);
 
@@ -114,7 +116,7 @@ export function EvidenceStep({ sub, code }: { sub: SubStepUi; code: CategoryCode
   async function addLink() {
     setMessage(null);
     if (!isLink(link)) {
-      setMessage(copy.linkRule);
+      setMessage(errorMessages.link);
       return;
     }
     setBusy(true);
@@ -199,6 +201,7 @@ export function EvidenceStep({ sub, code }: { sub: SubStepUi; code: CategoryCode
               multiple
               disabled={busy}
               className="sr-only"
+              aria-required={required || undefined}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? "evidence_count-error" : undefined}
               onChange={(e) => {
@@ -210,7 +213,10 @@ export function EvidenceStep({ sub, code }: { sub: SubStepUi; code: CategoryCode
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 fill-none stroke-blue stroke-2">
               <path d="M12 16V4m0 0-5 5m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span className="font-semibold text-blue">{copy.chooseFiles}</span>
+            <span className="font-semibold text-blue">
+              {copy.chooseFiles}
+              <RequiredMark show={required} />
+            </span>
             <span className="text-sm text-ink">{copy.uploadHint(maxItems, maxMb)}</span>
           </label>
           <FieldError id="evidence_count-error" message={error} />

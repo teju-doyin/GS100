@@ -147,7 +147,10 @@ try {
       (await conf("#report [data-category=\"C5\"] [data-level-label]")) === "Gender Negative",
     "highest 4: C3 and C4 badged; C5, not entered, shows its own level (Gender Negative)",
   );
-  check(await evaluate("document.getElementById('answers-decl_3')?.checked === true"), "declarations returned: decl_3 ticked");
+  check(
+    !(await evaluate("!!document.querySelector('#confirmation [data-review-step], #answers-title, #submitted-categories')")),
+    "the answers and categories entered are not repeated on the confirmation page (decision 57)",
+  );
   check(app("status || '|' || coalesce(owner_id::text, 'null') || '|' || spectrum_overall || '|' || spectrum_highest || '|' || (declared_at is not null)") === "submitted|null|2|4|true",
     "database: submitted, detached, spectrum 2 and 4 stored, declared_at set");
   check(sql(`select count(*) from auth.users where id = '${owner}'`) === "0", "the anonymous user is deleted");
@@ -162,8 +165,10 @@ try {
   await page.send("Page.reload");
   await sleep(1500);
   check(
-    await waitFor(async () => (await evaluate("document.getElementById('confirmation-gone')?.innerText")) === "[TBC: This page cannot be reopened.]", "gone"),
-    "reloading the confirmation page shows nothing from the application",
+    await waitFor(async () => (await evaluate("document.querySelector('#confirmation h1')?.innerText")) === "Application submitted", "gone") &&
+      (await evaluate("document.getElementById('confirmation').innerText.trim()")) === "Application submitted" &&
+      !(await bodyText()).includes("[TBC"),
+    "reloading the confirmation page shows nothing from the application: the title only, no [TBC] text (decision 58)",
   );
   check(!(await bodyText()).includes("Test Business Ltd"), "no answers after a reload");
   await page.send("Page.navigate", { url: `${BASE}/apply/step/1` });

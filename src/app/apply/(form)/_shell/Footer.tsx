@@ -63,7 +63,11 @@ export function Footer() {
   );
 }
 
-/** "Progress saved" with the come-back message [TBC], after Save and continue later succeeds. */
+/**
+ * "Progress saved", after Save and continue later succeeds (decision 53):
+ * the uiText.saving paragraphs, with "Please note" as a small heading. No
+ * closing-date line.
+ */
 function SavedDialog() {
   const { savedOpen, closeSaved } = useShell();
   const ref = useRef<HTMLDialogElement>(null);
@@ -85,7 +89,17 @@ function SavedDialog() {
       <h2 id="saved-title" className="text-lg font-semibold text-blue">
         {shell.saved.title}
       </h2>
-      <p className="mt-3">{shell.saved.comeBack}</p>
+      <div id="saved-body" className="mt-3 space-y-2">
+        {shell.saved.body.map((part, i) =>
+          typeof part === "string" ? (
+            <p key={i}>{part}</p>
+          ) : (
+            <h3 key={i} className="pt-2 text-sm font-semibold text-ink">
+              {part.heading}
+            </h3>
+          ),
+        )}
+      </div>
       <div className="mt-6 flex justify-end">
         <Button onClick={closeSaved}>{shell.saved.close}</Button>
       </div>

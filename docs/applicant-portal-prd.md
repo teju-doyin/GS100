@@ -1,7 +1,7 @@
 # Alitheia UK Gender Smart 100: Applicant Portal PRD
 
-**Version:** 0.5 (draft for build)
-**Date:** 17 December 2026
+**Version:** 0.6.1 (draft for build)
+**Date:** 18 December 2026
 **Author:** Teju (AI & Digital Innovation, Alitheia Capital)
 **Status:** Draft for build. Items marked **[OPEN]** need a decision before or during development.
 **Prototype:** https://claude.ai/artifact/BQKRpfofVFEMs4h5S8xdWm (page "Applicant portal")
@@ -9,6 +9,8 @@
 **Changes in 0.3:** decisions of 8 to 11 December (11 confirmed, 20 to 31): stack; PDF-only evidence; STAR Result prompts say 36 months; save and resume with an anonymous session; buttons Back, Next, Save and continue later; answers locked after submission; no confirmation email or reference number; Part E in its own table; Gender Spectrum report generated on submission (new section 4.4, now in scope); 8 March 2027 confirmed for the list announcement. Sections 1, 3 to 9, 11, 12 and 14 updated to match. `form-content.json` is now version 0.3.
 **Changes in 0.4:** report template with conditional text by spectrum level (section 4.4 rewritten); new `docs/report-content.json`; decisions 32 to 35; open questions 25 to 27.
 **Changes in 0.5:** UI corrections (decisions 36 to 38); report says "scoring your application" (decision 39); "Where you stand" asked in every category and the spectrum counts all five (decisions 40 to 42; decisions 10 and 34 updated; sections 4, 4.4, 5.1, 5.2, 5.8, 6.3 and 11.1 updated). `form-content.json` is now version 0.4 and `report-content.json` version 0.3.
+**Changes in 0.6:** decisions 43 to 57 from build testing: layout and scrollbars, "In the last three years" in C1.4 and C2.5, "Phone number", required-question asterisks, error messages and interface wording (now in `form-content.json` 0.5, sections `errorMessages` and `uiText`), Save and continue later message, side panel for not-entered categories, no Clear answer in Part E, simpler confirmation page. Sections 4.2, 4.3, 5.3, 5.7, 6.1, 6.4, 6.5 and 6.10 updated.
+**Changes in 0.6.1:** no [TBC] text on applicant-facing pages, the report excepted (decision 58); declaration 5 without a placeholder (decision 59); new Save and continue later wording (decision 53 updated). `form-content.json` is now version 0.6.
 
 ---
 
@@ -150,13 +152,13 @@ Layout, top to bottom:
 
 ### 4.2 Application shell (steps 1 to 11)
 
-- **Centred, contained workspace.** Brand-blue page background with a white rounded card. Tagline below the card.
+- **Centred, contained workspace.** Brand-blue page background with a white rounded card that fills the screen height. The page itself never scrolls; only the main area scrolls (and the side panel, if its list is taller than the screen), with thin custom scrollbars without arrow buttons (decision 47). Tagline below the card: **empty for now** (decision 49).
 - **Left panel** (cream background), containing:
   - the lockup and a gold hairline
   - "Step X of 11 · {step name}" and "{n}% complete", with a progress bar
   - the step list, grouped into **About your business** (A, B), **Categories · enter one to five** (C1 to C5) and **Finish** (D, E, Declarations, Review)
   - a status icon on each step: complete (check), needs attention (red !), current (gold ring), or "Not entered" (skipped category)
-  - the current category's five sub-steps, nested under it
+  - the current category's five sub-steps, nested under it; none when the category is not entered (decision 54)
   - help contact: "Need help? [CONTACT EMAIL TBC]"
 - **Main area:**
   - eyebrow (e.g. "Category 2 of 5 · C2"), H1, intro text
@@ -170,23 +172,24 @@ Layout, top to bottom:
 
 ### 4.3 Application submitted [DECIDED: no side panel]
 
-Full-width card containing, in order:
+Full-width card containing, in order (decision 57):
 
 1. a check icon and "Application submitted"
-2. a thank-you line naming the business, and the categories entered
-3. **the applicant's answers**, read-only, laid out as on the Review step
-4. **the Gender Spectrum report** (4.4), with a **Download PDF** button
-5. a notice that this page cannot be reopened, so the applicant should download the report now **[TBC: wording]**
-6. **What happens next** [DECIDED: the report is not the end of the process]:
-   1. When the call closes, assessment begins. **[TBC: closing date]**
+2. a thank-you line naming the business
+3. the download notice: "Download your report now. You won't be able to come back to this page once you leave it."
+4. **the Gender Spectrum report** (4.4), with a **Download PDF** button ("Preparing your PDF…" while it is made)
+5. **What happens next** [DECIDED: the report is not the end of the process]:
+   1. When the call closes, assessment begins. (The closing date is added once set; until then the sentence is shown without it.)
    2. Two reviewers score each category entered, and a second level vets scores and evidence.
    3. The list is announced on 8 March 2027.
-   4. Champions are named at the Alitheia Gender Smart Business Summit. **[TBC: date]**
-7. "Being listed is not a commitment by Alitheia to invest."
+   4. Champions are named at the Alitheia Gender Smart Business Summit. (The date is added once set.)
+6. "Being listed is not a commitment by Alitheia to invest."
+
+The applicant's answers and the list of categories entered are **not** repeated here: the applicant has just seen them on Review.
 
 Rules:
 
-- **No confirmation email and no reference number** [DECIDED]. This page is the applicant's record.
+- **No confirmation email and no reference number** [DECIDED]. The downloaded report is the applicant's record.
 - After submission the application is detached from the applicant's browser (5.7), so **the page cannot be reopened or refreshed back**. Everything it shows comes from the submit response.
 - Dates come from config. A date that is not set is shown as [TBC] text or left out; it is never invented.
 - The page is `noindex`, with `Cache-Control: no-store` (9.5.2).
@@ -280,6 +283,9 @@ The deck says businesses complete **one to five categories**, but the Word form 
 - On Review, a failed submit shows a single-line alert: "Some sections need attention. Edit the sections marked in red, then submit again." The affected sections show a red **Needs attention** pill.
 - Error colour **#B42318** [ASSUMPTION: not in the brand tokens].
 - Every rule is enforced on the server as well as in the browser.
+- **Error messages** [DECIDED, decision 50] come from `errorMessages` in `form-content.json`. An empty field reads "{field label} cannot be empty."; specific problems have their own message, for example "Enter a valid email address."
+- **Required questions** show an asterisk (*) after the question, with "Questions marked * are required." at the top of each step (decision 52).
+- All other interface wording (loading states, notices, the Save and continue later message) comes from `uiText` in `form-content.json` (decision 56). **Applicants never see [TBC] text** (decision 58): where a fact is missing, the line or element is left out, or the sentence is shown without it. The Gender Spectrum report is the only exception while its text is being written.
 
 ### 5.4 Word limits
 
@@ -318,12 +324,12 @@ In every tick-all-that-apply group, the "None of these" or "None identified" opt
 
 - **No login, no email, no magic link.** When the applicant clicks **Start application** (never on the landing page), the portal silently creates an anonymous Supabase session for that browser. The applicant sees no sign-in.
 - **Next saves silently** (5.1).
-- **Save and continue later** confirms progress is saved and shows how to come back: on the same device and browser, not in a private or incognito window **[TBC: wording]**.
+- **Save and continue later** shows "Progress saved" with: "Your progress has been saved.", then under **Please note**: come back on the same device and in the same browser; don't use a private or incognito window or clear browsing data; saved progress is deleted after 48 hours without activity (decision 53; wording in `uiText.saving`).
 - **Coming back:** the same browser opens the draft where the applicant left off. Another device, another browser, cleared browsing data or a private window cannot.
 - **Draft expiry:** drafts with no activity for **48 hours** are deleted by a daily job, with their files and anonymous session. Any save or evidence change counts as activity. The 48 hours is a database setting (`draft_retention_hours`).
 - **On submit:** the application is kept, detached from the anonymous session, and the anonymous session is deleted.
 - **Switch:** `save_later_enabled` (database setting) turns off Save and continue later without breaking the form. When off, the button is hidden and returning visitors start a fresh application.
-- **If anonymous sign-in fails** (or is switched off in an emergency), Start application shows a "temporarily unavailable" message **[TBC: wording]**, never an error page.
+- **If anonymous sign-in fails** (or is switched off in an emergency), Start application shows "Applications are temporarily unavailable. Please try again in a few minutes.", never an error page.
 - **Abuse protection:** Cloudflare Turnstile (invisible CAPTCHA) and Supabase's rate limit on anonymous sign-ins.
 - [Built: migration `20261208130000_save_and_resume.sql` and the daily job `/api/cron/cleanup-drafts`]
 
@@ -358,7 +364,7 @@ Intro: "Part A is not scored. We use it to check eligibility."
 | `a_employees_fte` | Employees now | Number | Yes | Full-time equivalent, ≥ 0. Soft warning (not blocking) if under 5 or over 250: "The list is open to businesses with 5 to 250 employees." |
 | `a_turnover_last12`, `a_turnover_prev12` | Turnover in the last 12 months and the 12 months before | 2 × number (£) | Yes | "Two figures in pounds." Sub-labels: "Last 12 months", "The 12 months before" |
 | `a_description` | Describe your business | Textarea | Yes | ≤ 50 words |
-| `a_contact_name`, `a_contact_role`, `a_contact_email`, `a_contact_phone` | Main contact | 4 fields | Yes | "Name, role, email, phone." Email format validated |
+| `a_contact_name`, `a_contact_role`, `a_contact_email`, `a_contact_phone` | Main contact | 4 fields | Yes | "Name, role, email, phone number." Email format validated. The phone field is labelled **Phone number** and accepts numbers only, with spaces and a leading + allowed (decision 51) |
 | `a_nominated_by` | Nominated by | Text | No | "Name of the person or organisation, if any." |
 | `a_eligible` | Confirm you are eligible: "We meet every eligibility condition listed in the table above." | Checkbox | Yes | Must be ticked |
 
@@ -415,7 +421,7 @@ Intro: "This category looks at who owns and who founded your business, and what 
 - C1.2 Number of founders or co-founders, req
 - C1.3 Of whom women (number), req, ≤ C1.2
 
-**C1.4 In the last year, did you do any of these? Tick all that apply.**
+**C1.4 In the last three years, did you do any of these? Tick all that apply.**
 
 - Gave equity or options to women
 - Changed founder or shareholder agreements to protect women's stakes
@@ -450,7 +456,7 @@ Intro: "This category looks at women in senior management and on your board. Sen
 - C2.3 Number of people on your board or equivalent, req
 - C2.4 Of whom women (number), req, ≤ C2.3
 
-**C2.5 In the last year, did you do any of these? Tick all that apply.**
+**C2.5 In the last three years, did you do any of these? Tick all that apply.**
 
 - Published promotion criteria
 - Started sponsorship or mentoring for women
@@ -599,6 +605,8 @@ Info box: "Joining has no effect on your listing. Alitheia's investment team see
 
 **Access rule:** Part E answers must be **hidden from reviewers** and visible to the investment team only after the list is final. They are stored **in their own table** with their own access rules [DECIDED], so this is enforced in the database, not just the UI. Applicants see the form exactly as before.
 
+Part E has **no Clear answer link** (decision 55): E1 and E2 can always be switched between their options, and E3 is cleared when E2 is not Yes.
+
 Note: deck Appendix A8 words E1 differently ("Do you consent to being considered for investment opportunities?"). The Word doc wording is used. [OPEN: confirm with the project owner]
 
 ### 6.11 Declarations and consent (Step 10)
@@ -609,7 +617,7 @@ Note: deck Appendix A8 words E1 differently ("Do you consent to being considered
 2. I have permission to share the evidence I attach, with personal data removed.
 3. I understand that being listed is not a commitment by Alitheia to invest.
 4. If we are listed, Alitheia may publish our business name and a short description.
-5. I have read the governance charter, privacy notice and entry terms. **[TBC: links to these three documents]**
+5. I have read the governance charter, privacy notice and entry terms. The three names become links once the documents exist; until then the statement is shown on its own, with no placeholder (decision 59). **[TBC: the documents, from the legal team]**
 
 "Optional." (not required):
 
@@ -968,6 +976,23 @@ The deck's original dates, kept for reference only: call opens 7 Dec 2026; call 
 | 40 | "Where you stand" is asked in all five categories, entered or not, and the overall position counts all five (5.2, 11.1) | DECIDED (17 Dec) |
 | 41 | The report shows all five categories with the statement chosen, with no "Not entered" label; the strongest-category badge applies across all five (4.4; `report-content.json` 0.3) | DECIDED (17 Dec) |
 | 42 | Not-entered wording: buttons "Yes, enter it" and "No, don't enter it"; note "You're not entering this category, but we ask every business where it stands." (5.2; `form-content.json` 0.4) | DECIDED (17 Dec) |
+| 43 | A not-entered category shows "Not entered" in the side panel only once its Where you stand is answered; until then it behaves like any other step (Needs attention after Next or a failed submit) | DECIDED (18 Dec) |
+| 44 | The smaller type scale (decision 36) covers the form and confirmation page; the landing page is unchanged for now | DECIDED (18 Dec) |
+| 45 | If a stored spectrum position is ever missing, the report is left out rather than guessed | DECIDED (18 Dec) |
+| 46 | Mobile step-list backdrop: body-text colour at 60% with a 3px blur; 0.25s slide; no slide with reduced motion | DECIDED (18 Dec) |
+| 47 | The application fills the screen height and the outer page never scrolls; scrollbars are thin and custom, without arrow buttons, half the previous width | DECIDED (18 Dec) |
+| 48 | C1.4 and C2.5 read "In the last three years", to match the 36-month figures (`form-content.json` 0.5) | DECIDED (18 Dec) |
+| 49 | The tagline below the card is empty for now | DECIDED (18 Dec) |
+| 50 | Error messages: "{field label} cannot be empty." for empty fields, with specific messages such as "Enter a valid email address." (`form-content.json` `errorMessages`) | DECIDED (18 Dec) |
+| 51 | "Phone" becomes "Phone number", accepting numbers only, with spaces and a leading + allowed | DECIDED (18 Dec) |
+| 52 | Required questions are marked *, with "Questions marked * are required." | DECIDED (18 Dec) |
+| 53 | The Save and continue later message: "Your progress has been saved." then, under "Please note", how to come back (same device and browser, no private window, don't clear browsing data) and that saved progress is deleted after 48 hours without activity. No closing-date line (updated 18 Dec) | DECIDED (18 Dec) |
+| 54 | The side panel hides a category's sub-steps when it is not entered | DECIDED (18 Dec) |
+| 55 | Part E has no Clear answer link | DECIDED (18 Dec) |
+| 56 | Interface wording (loading states, notices, messages) is written and kept in `form-content.json` `uiText`; [TBC] is kept for critical facts only | DECIDED (18 Dec) |
+| 57 | The confirmation page no longer repeats the answers or categories entered; the download notice sits above the report | DECIDED (18 Dec) |
+| 58 | Applicant-facing pages never show [TBC] text: a missing fact's line or element is left out, or its sentence shown without it. The report is the only exception while its text is written | DECIDED (18 Dec) |
+| 59 | Declaration 5 is shown as a plain statement until the governance charter, privacy notice and entry terms exist; then the three names become links | DECIDED (18 Dec) |
 | 35 | Case studies: a different portfolio company for Negative, Aware and Proactive, chosen after research; none for Strategic, for now; the reference number is removed from the report (4.4) | DECIDED (13 Dec) |
 
 ## 14. Open questions
@@ -988,10 +1013,11 @@ The deck's original dates, kept for reference only: call opens 7 Dec 2026; call 
 21. **Retention period** for submitted applications, and legal sign-off (9.2).
 22. **Malware scanning** for uploaded PDFs: needed for launch?
 23. **Evidence helper text** (5.6) mentions photos and emails, which must now be saved as PDF. Adjust?
-24. **Wording [TBC]:** "Save and continue later" message, "Not saved yet" notice, "temporarily unavailable" message, the confirmation page's download notice.
 25. **Report text for Gender Negative, Aware and Strategic:** the "This means…" text and three steps for each, and the "Staying Gender Strategic" heading. Can the portal launch with placeholders if this isn't ready by 31 December?
 26. **Case study companies:** which portfolio company for each of Negative, Aware and Proactive (research pending), and each company's agreement to its story being shown to applicants.
 27. **Report year:** the eyebrow reads "Your Gender Spectrum report · 2027". Fixed, or taken from config for future editions?
+
+**Closed in 0.6:** 24 (decision 56).
 
 **Closed in 0.3:** 1 (decision 22), 2 (decision 23, for now), 3 (decision 24), 4 and 5 (decision 28), 6 (decision 30), 10 (decision 21), 14 (decision 26), 15 (decision 27).
 

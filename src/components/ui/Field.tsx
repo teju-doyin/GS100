@@ -1,5 +1,21 @@
 import type { ReactNode } from "react";
+import form from "@/content/form-public.json";
 import { FieldError } from "./FieldError";
+
+/**
+ * The required marker after a question (decision 52): "*" from
+ * form-content.json. Visual only: the control itself says it is required
+ * (aria-required), so screen readers announce it once, as "required".
+ */
+export function RequiredMark({ show = true }: { show?: boolean }) {
+  if (!show) return null;
+  return (
+    <span aria-hidden="true" data-required-mark="" className="whitespace-nowrap">
+      {"\u00a0"}
+      {form.config.requiredMarker.symbol}
+    </span>
+  );
+}
 
 export const fieldIds = (id: string) => ({
   helper: `${id}-helper`,
@@ -43,11 +59,13 @@ type FieldProps = {
   notice?: ReactNode;
   /** "sub": a smaller label for one part of a group (turnover, main contact; screen 02). */
   labelSize?: "default" | "sub";
+  /** Shows the required marker after the label (decision 52). */
+  required?: boolean;
   children: ReactNode;
 };
 
 /** Visible label, optional helper text, the control, then the inline error. */
-export function Field({ id, label, helper, error, after, notice, labelSize = "default", children }: FieldProps) {
+export function Field({ id, label, helper, error, after, notice, labelSize = "default", required, children }: FieldProps) {
   const ids = fieldIds(id);
   return (
     <div>
@@ -56,6 +74,7 @@ export function Field({ id, label, helper, error, after, notice, labelSize = "de
         className={labelSize === "sub" ? "block text-sm text-ink" : "block text-body font-medium text-ink"}
       >
         {label}
+        <RequiredMark show={!!required} />
       </label>
       {helper && (
         <p id={ids.helper} className="mt-1 text-sm text-helper">

@@ -44,16 +44,24 @@ export function StarStep({ sub, example }: { sub: SubStepUi; example: StarExampl
 
       <div className="mt-8 space-y-8">
         {sub.fields.map((f) => (
-          <StarAnswer key={f.id} letter={f.letter as Letter} label={f.label ?? ""} prompt={f.prompt} wordLimit={f.wordLimit} />
+          <StarAnswer
+            key={f.id}
+            letter={f.letter as Letter}
+            label={f.label ?? ""}
+            prompt={f.prompt}
+            wordLimit={f.wordLimit}
+            required={f.required === true}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-function StarAnswer({ letter, label, prompt, wordLimit }: { letter: Letter; label: string; prompt?: string; wordLimit?: number }) {
+function StarAnswer(props: { letter: Letter; label: string; prompt?: string; wordLimit?: number; required: boolean }) {
+  const { letter, label, prompt, wordLimit, required } = props;
   const key = KEYS[letter];
-  const { value, set, error } = useAnswer(key);
+  const { value, set, error } = useAnswer(key, { kind: "textarea", label, wordLimit });
   return (
     <div className="flex gap-4">
       <span
@@ -68,6 +76,7 @@ function StarAnswer({ letter, label, prompt, wordLimit }: { letter: Letter; labe
           label={label}
           helper={prompt}
           wordLimit={wordLimit}
+          required={required}
           error={error}
           value={typeof value === "string" ? value : ""}
           onChange={(e) => set(e.target.value)}

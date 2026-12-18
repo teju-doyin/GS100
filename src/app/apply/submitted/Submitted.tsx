@@ -1,33 +1,24 @@
 "use client";
 
 /**
- * Application submitted (PRD 4.3; design screen 06), built only from the
- * submit response held in memory: the application is detached and cannot be
- * fetched again, so the page cannot be reopened. In order: check icon and
- * title, thank-you line and categories entered, the answers (read-only, as
- * on Review), the Gender Spectrum report with Download PDF (PRD 4.4), the
- * download-now notice, What happens next, and the closing line.
+ * Application submitted (PRD 4.3; design screen 06; decision 57), built only
+ * from the submit response held in memory: the application is detached and
+ * cannot be fetched again, so the page cannot be reopened. In order: check
+ * icon and title, thank-you line, the download notice, the Gender Spectrum
+ * report with Download PDF (PRD 4.4), What happens next, and the closing
+ * line. The answers and categories entered are not repeated: the applicant
+ * has just seen them on Review.
+ *
+ * Desktop: like the application, the card fills the window and scrolls
+ * inside it; the page itself never scrolls (decision 47).
  */
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { InfoBox } from "@/components/ui/InfoBox";
-import type { SectionStatus } from "@/components/ui/StatusPill";
-import form from "@/content/form-public.json";
 import { shell } from "@/content/shell";
 import { config, formatDate, keyDate } from "@/lib/config";
 import type { Report } from "@/lib/report/report";
-import { STEPS, type StepDef } from "@/lib/steps";
-import { isEmpty } from "@/lib/validation/rules";
 import type { Confirmation } from "../(form)/actions";
-import {
-  CategorySummary,
-  DeclarationsSummary,
-  PartASummary,
-  PartBSummary,
-  PartDSummary,
-  PartESummary,
-  SectionCard,
-} from "../_answers/Summaries";
 import { clearConfirmation, readConfirmation } from "./confirmation-store";
 import { ReportView } from "./ReportView";
 
@@ -42,24 +33,27 @@ export function Submitted() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-page text-body shell:bg-blue shell:p-4">
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] outline-none bg-page px-5 py-10 shell:rounded-2xl shell:px-14 shell:py-14">
+    <div className="min-h-screen bg-page text-body shell:fixed shell:inset-0 shell:flex shell:min-h-0 shell:flex-col shell:bg-blue shell:p-4">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="thin-scrollbar mx-auto w-full max-w-[1440px] bg-page px-5 py-10 outline-none shell:min-h-0 shell:flex-1 shell:overflow-y-auto shell:rounded-2xl shell:px-14 shell:py-14"
+      >
         <div id="confirmation" className="mx-auto max-w-4xl text-ink">
           {confirmation ? (
             <Confirmed c={confirmation} heading={heading} />
           ) : (
-            <>
-              <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold text-blue focus:outline-none">
-                {t.title}
-              </h1>
-              <p id="confirmation-gone" className="mt-6">
-                {t.gone}
-              </p>
-            </>
+            // Reopened or reloaded: nothing to show but the title. A message
+            // for this case is not written yet, so none is shown (decision 58).
+            <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold text-blue focus:outline-none">
+              {t.title}
+            </h1>
           )}
         </div>
       </main>
-      <footer className="hidden pt-3 text-center text-sm text-white shell:block">{shell.tagline}</footer>
+      {shell.tagline && (
+        <footer className="hidden shrink-0 pt-3 text-center text-sm text-white shell:block">{shell.tagline}</footer>
+      )}
     </div>
   );
 }
@@ -67,13 +61,11 @@ export function Submitted() {
 function Confirmed({ c, heading }: { c: Confirmation; heading: React.RefObject<HTMLHeadingElement | null> }) {
   const business = String(c.answers.A.a_business_name ?? "");
   const [before, name, after] = t.thankYou(business, config.programmeName);
-  const entered = c.categories.filter((x) => x.entered).map((x) => form.categories.find((f) => f.code === x.code)?.title ?? x.code);
   const listed = keyDate("List announced");
   const next = t.next({
-    closing: config.closingDate ? formatDate(config.closingDate) : "[TBC]",
-    listed: listed ? formatDate(listed) : "[TBC]",
-    // No summit date in config yet.
-    summit: "[TBC]",
+    closing: config.closingDate ? formatDate(config.closingDate) : null,
+    listed: listed ? formatDate(listed) : null,
+    summit: null, // No Summit date in config yet: the sentence is shown without it.
   });
 
   return (
@@ -91,20 +83,8 @@ function Confirmed({ c, heading }: { c: Confirmation; heading: React.RefObject<H
         <strong className="font-semibold">{name}</strong>
         {after}
       </p>
-      <p id="submitted-categories" className="mt-5 rounded-xl bg-cream px-5 py-4 text-ink">
-        {t.categoriesEntered} <strong className="font-semibold text-blue">{entered.join(", ")}</strong>
-      </p>
 
-      <section aria-labelledby="answers-title" className="mt-12">
-        <h2 id="answers-title" className="text-xl font-semibold text-ink">
-          {t.answersTitle}
-        </h2>
-        <div className="mt-6 flex flex-col gap-4">
-          {STEPS.filter((s) => s.key !== "review").map((s) => (
-            <AnswerCard key={s.n} step={s} c={c} />
-          ))}
-        </div>
-      </section>
+      <InfoBox id="download-now">{t.downloadNow}</InfoBox>
 
       {c.report ? (
         <ReportView report={c.report} actions={<DownloadPdf report={c.report} />} />
@@ -113,8 +93,6 @@ function Confirmed({ c, heading }: { c: Confirmation; heading: React.RefObject<H
           {t.reportMissing}
         </p>
       )}
-
-      <InfoBox id="download-now">{t.downloadNow}</InfoBox>
 
       <section aria-labelledby="next-title" className="mt-12">
         <h2 id="next-title" className="text-lg font-semibold text-ink">
@@ -139,38 +117,6 @@ function Confirmed({ c, heading }: { c: Confirmation; heading: React.RefObject<H
         {t.notCommitment}
       </p>
     </>
-  );
-}
-
-/** One section's answers, read-only. Pills where the section has no answers, and on a category not entered. */
-function AnswerCard({ step, c }: { step: StepDef; c: Confirmation }) {
-  const a = c.answers;
-  let status: SectionStatus | null = null;
-  let body: React.ReactNode = null;
-  if (step.category) {
-    const cat = c.categories.find((x) => x.code === step.category);
-    if (!cat?.entered) status = "not_entered";
-    // Not entered: its Where you stand answer only (decision 40).
-    if (cat)
-      body = (
-        <CategorySummary
-          code={step.category}
-          standOnly={!cat.entered}
-          a={{ stand: cat.whereYouStand, applies: cat.applies, star: cat.star, evidenceCount: cat.evidence.length }}
-        />
-      );
-  } else if (step.key === "A") body = <PartASummary v={a.A} />;
-  else if (step.key === "B") body = <PartBSummary v={a.B} />;
-  else if (step.key === "declarations") body = <DeclarationsSummary v={a.declarations} idPrefix="answers" />;
-  else if (step.key === "D" || step.key === "E") {
-    const v = a[step.key];
-    if (Object.values(v).every(isEmpty)) status = "optional_blank";
-    else body = step.key === "D" ? <PartDSummary v={v} /> : <PartESummary v={v} />;
-  }
-  return (
-    <SectionCard step={step} status={status} idPrefix="answers">
-      {body}
-    </SectionCard>
   );
 }
 

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { controlClass } from "@/components/ui/Field";
+import { controlClass, RequiredMark } from "@/components/ui/Field";
 import { FieldError } from "@/components/ui/FieldError";
 import { shell } from "@/content/shell";
-import { numberInputText, numbersOnly, parseNumberInput } from "@/lib/numbers";
+import { filterInput, numberInputText, numbersOnly, parseNumberInput } from "@/lib/numbers";
 import { useAnswer } from "../useAnswer";
 import type { SubStepUi } from "./types";
 
@@ -56,6 +56,7 @@ export function FactsTable({ sub }: { sub: SubStepUi }) {
                 className="py-5 pr-4 text-left align-middle font-normal text-ink max-shell:col-span-2 max-shell:pt-0 max-shell:pb-3"
               >
                 <span className="font-semibold text-blue">{row.code}</span> {row.label}
+                <RequiredMark show={row.required !== false} />
                 {row.required === false && <span className="text-helper"> {shell.category.optionalRow}</span>}
               </th>
               {(row.columns ?? []).map((col) => (
@@ -66,6 +67,9 @@ export function FactsTable({ sub }: { sub: SubStepUi }) {
                     columnLabel={columns.find((c) => c.key === col)?.label ?? col}
                     percent={row.type === "percentage"}
                     negative={typeof row.min !== "number" || row.min < 0}
+                    required={row.required !== false}
+                    min={typeof row.min === "number" ? row.min : undefined}
+                    max={typeof row.max === "number" ? row.max : undefined}
                     describedBy={sub.helper ? helperId : undefined}
                   />
                 </td>
@@ -89,10 +93,13 @@ function FigureCell(props: {
   columnLabel: string;
   percent: boolean;
   negative: boolean;
+  required: boolean;
+  min?: number;
+  max?: number;
   describedBy?: string;
 }) {
-  const { rowCode, column, columnLabel, percent, negative, describedBy } = props;
-  const { value, set, errorAt } = useAnswer("figures");
+  const { rowCode, column, columnLabel, percent, negative, required, min, max, describedBy } = props;
+  const { value, set, errorAt } = useAnswer("figures", { kind: "figure", min, max });
   const figures = (value && typeof value === "object" ? value : {}) as Figures;
   const key = `figures.${rowCode}.${column}`;
   const error = errorAt(key);
@@ -118,20 +125,14 @@ function FigureCell(props: {
           inputMode={negative ? "text" : "decimal"}
           autoComplete="off"
           aria-labelledby={`row-${rowCode} ${labelId}`}
+          aria-required={required || undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={[describedBy, error && errorId].filter(Boolean).join(" ") || undefined}
           className={`${controlClass(!!error)} min-h-11 ${percent ? "pl-9" : ""}`}
           value={text}
           onChange={(e) => {
             // Numbers only (decision 38): letters and other characters never appear.
-            const input = e.currentTarget;
-            const typed = input.value;
-            const clean = numbersOnly(typed, negative);
-            if (clean !== typed && input.selectionStart !== null) {
-              // Keep the caret where it was, less the characters dropped before it.
-              const caret = numbersOnly(typed.slice(0, input.selectionStart), negative).length;
-              requestAnimationFrame(() => input.setSelectionRange(caret, caret));
-            }
+            const clean = filterInput(e.currentTarget, (t) => numbersOnly(t, negative));
             setText(clean);
             const next = { ...figures, [rowCode]: { ...(figures[rowCode] ?? {}), [column]: parseNumberInput(clean) } };
             set(next, key);

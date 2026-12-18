@@ -15,7 +15,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { BASE, FORM, UUID, check, checkNoLeaks, dbNow, deleteDraftsSince, finish, newestDraft, openBrowser, sleep, sql } from "./lib/browser.mjs";
 
-const msg = (code) => `[TBC: error message for “${code}”]`;
+/** errorMessages from the JSON (decision 50). */
+const M = FORM.errorMessages;
 const STEPS = { C1: 3, C3: 5, C4: 6, C5: 7 };
 const NEXT_PATH = { C1: "/apply/step/4/facts", C3: "/apply/step/6/facts", C4: "/apply/step/7/facts", C5: "/apply/step/8" };
 
@@ -95,7 +96,7 @@ try {
     check((await path()).startsWith(`/apply/step/${step}`) && !(await path()).endsWith("/applies"), `${code}: Next with empty figures stays`);
     const required = facts.fields.filter((r) => r.required !== false);
     const reqErrors = await Promise.all(required.flatMap((r) => r.columns.map((col) => errorOf(cell(r.code, col)))));
-    check(reqErrors.every((e) => e === msg("required")), `${code}: every empty required cell shows "required" inline`);
+    check(reqErrors.every((e) => e === M.required_figure), `${code}: every empty required cell shows "${M.required_figure}" inline`);
     const optErrors = await Promise.all(optional.flatMap((r) => r.columns.map((col) => errorOf(cell(r.code, col)))));
     check(optErrors.every((e) => e === null), `${code}: empty optional cells have no error`);
     check((await activeId()) === cell(facts.fields[0].code, "ago_36m"), `${code}: focus on the first invalid cell`);
@@ -113,8 +114,8 @@ try {
     if (code === "C3") await fill(cell("C3.3", "now"), "150");
     if (ofWhom || code === "C3") {
       await next();
-      if (ofWhom) check((await errorOf(cell(ofWhom.code, "now"))) === msg("lte"), `${code}: ${ofWhom.code} above its total: lte error`);
-      if (code === "C3") check((await errorOf(cell("C3.3", "now"))) === msg("max"), "C3: a pay gap over 100% is refused (max)");
+      if (ofWhom) check((await errorOf(cell(ofWhom.code, "now"))) === M.lte, `${code}: ${ofWhom.code} above its total: "${M.lte}"`);
+      if (code === "C3") check((await errorOf(cell("C3.3", "now"))) === M.max.replace("{max}", "100"), "C3: a pay gap over 100% is refused: Enter 100 or less.");
       if (ofWhom) await fill(cell(ofWhom.code, "now"), typed[ofWhom.code].now);
       if (code === "C3") await fill(cell("C3.3", "now"), "-4.5");
     }
@@ -154,7 +155,7 @@ try {
     const ta = await bodyText();
     check(ta.includes(`${applies.code} ${applies.label}`) && applies.options.every((o) => ta.includes(o.label)), `${code}: ${applies.code} question and options from the JSON`);
     await next();
-    check((await errorOf("applies")) === msg("min_selected"), `${code}: no tick: min_selected`);
+    check((await errorOf("applies")) === M.required_multi, `${code}: no tick: ${M.required_multi}`);
     await clickLabel(applies.options[0].label);
     await clickLabel("None of these");
     check((await checked("applies-none_of_these")) && !(await checked(`applies-${applies.options[0].value}`)), `${code}: None of these clears the other ticks`);
@@ -184,7 +185,7 @@ try {
     check(tr.includes(`${star.code} ${star.instruction}`) && star.fields.every((f) => tr.includes(f.label) && tr.includes(f.prompt)), `${code}: ${star.code} instruction, S, T, A, R labels and prompts from the JSON`);
     check(await evaluate("!!document.querySelector('details summary')"), `${code}: the STAR example is offered`);
     await next();
-    check((await errorOf("star_situation")) === msg("required"), `${code}: empty story: required`);
+    check((await errorOf("star_situation")) === "Situation cannot be empty.", `${code}: empty story: Situation cannot be empty.`);
     for (const [id, letter] of [["star_situation", "S"], ["star_task", "T"], ["star_action", "A"], ["star_result", "R"]]) await fill(id, `${code} ${letter} test answer.`);
     await next();
     check(await waitFor(async () => (await path()) === `/apply/step/${step}/evidence`, `${code} evidence`), `${code}: moves to Evidence`);

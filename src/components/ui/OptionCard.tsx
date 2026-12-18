@@ -1,8 +1,11 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { RequiredMark } from "./Field";
 
-export type OptionCardProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "children"> & {
+export type OptionCardProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "children" | "required"> & {
   type: "checkbox" | "radio";
   label: ReactNode;
+  /** A required tick box (eligibility, declarations): the marker after its label, and aria-required. */
+  required?: boolean;
 };
 
 /**
@@ -10,7 +13,7 @@ export type OptionCardProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"
  * card is the label, so the whole card is clickable. Selected: blue border
  * and soft blue fill.
  */
-export function OptionCard({ type, label, className = "", ...props }: OptionCardProps) {
+export function OptionCard({ type, label, className = "", required, ...props }: OptionCardProps) {
   return (
     <label
       className={
@@ -22,8 +25,16 @@ export function OptionCard({ type, label, className = "", ...props }: OptionCard
         className
       }
     >
-      <input type={type} className="size-5 shrink-0 accent-blue focus-visible:outline-none" {...props} />
-      <span>{label}</span>
+      <input
+        type={type}
+        aria-required={required || undefined}
+        className="size-5 shrink-0 accent-blue focus-visible:outline-none"
+        {...props}
+      />
+      <span>
+        {label}
+        <RequiredMark show={!!required} />
+      </span>
     </label>
   );
 }

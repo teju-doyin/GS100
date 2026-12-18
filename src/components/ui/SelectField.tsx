@@ -17,14 +17,15 @@ export type SelectFieldProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "id
  * entry, so nothing is chosen until the applicant picks one; no prompt text
  * is invented for it.
  */
-export function SelectField({ id, label, helper, error, options, value, onChange, className = "", ...props }: SelectFieldProps) {
+export function SelectField({ id, label, helper, error, options, value, onChange, className = "", required, ...props }: SelectFieldProps) {
   return (
-    <Field id={id} label={label} helper={helper} error={error}>
+    <Field id={id} label={label} helper={helper} error={error} required={required}>
       <div className="relative">
         <select
           id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          aria-required={required || undefined}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, { helper, error })}
           className={`${controlClass(!!error)} min-h-11 appearance-none pr-10 ${className}`}

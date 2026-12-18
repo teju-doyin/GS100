@@ -142,10 +142,10 @@ export async function openBrowser({ port = 9333 } = {}) {
       evaluate(
         `(() => { const e = [...document.querySelectorAll('button')].find(b => (b.getAttribute('aria-label') || b.innerText).trim() === ${JSON.stringify(label)} && b.offsetParent !== null); if (!e) return false; e.click(); return true; })()`,
       ),
-    /** Click a label (option card) by its exact text. */
+    /** Click a label (option card) by its exact text, without the required marker " *" (decision 52). */
     clickLabel: (text) =>
       evaluate(
-        `(() => { const e = [...document.querySelectorAll('label')].find(l => l.innerText.trim() === ${JSON.stringify(text)} && l.offsetParent !== null); if (!e) return false; e.click(); return true; })()`,
+        `(() => { const e = [...document.querySelectorAll('label')].find(l => l.innerText.replace(/\\u00a0\\*$/, '').trim() === ${JSON.stringify(text)} && l.offsetParent !== null); if (!e) return false; e.click(); return true; })()`,
       ),
     /** Type into an input, select or textarea the way React sees it (focus, value, input event, blur). */
     fill: (id, value) =>

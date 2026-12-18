@@ -1,5 +1,6 @@
 -- Tests for 20261215120000_submit_application.sql (PRD 4.3, 5.8, 11.1) and
--- 20261218120000_stand_in_every_category.sql (decisions 40 to 42).
+-- 20261218120000_stand_in_every_category.sql (decisions 40 to 42) and
+-- 20261218130000_phone_number.sql (decision 51).
 -- Prints PASS/FAIL lines. Each case starts from a fresh, fully valid draft
 -- (built from public.form_rules, so it follows docs/form-content.json),
 -- changes one thing, submits as the applicant and checks the outcome.
@@ -201,6 +202,11 @@ select pg_temp.check(pg_temp.has(pg_temp.try(240, format($$update public.applica
 -- =============================================================================
 select pg_temp.check(pg_temp.has(pg_temp.try(300, $$update public.applications set a_contact_email = 'test@example' where id = :app$$), 1, 'a_contact_email', 'email'), 'email without a domain ending: email');
 select pg_temp.check((pg_temp.try(301, $$update public.applications set a_contact_email = ' test@example.org ' where id = :app$$) ->> 'ok')::boolean, 'email with spaces around it: accepted (trimmed)');
+-- Phone number (decision 51, 20261218130000_phone_number.sql)
+select pg_temp.check(pg_temp.has(pg_temp.try(320, $$update public.applications set a_contact_phone = '0123-456 789' where id = :app$$), 1, 'a_contact_phone', 'phone'), 'phone number with a dash: phone');
+select pg_temp.check(pg_temp.has(pg_temp.try(321, $$update public.applications set a_contact_phone = '44+20' where id = :app$$), 1, 'a_contact_phone', 'phone'), 'phone number with a + after the start: phone');
+select pg_temp.check(pg_temp.has(pg_temp.try(322, $$update public.applications set a_contact_phone = '+' where id = :app$$), 1, 'a_contact_phone', 'phone'), 'phone number with no digit: phone');
+select pg_temp.check((pg_temp.try(323, $$update public.applications set a_contact_phone = ' +44 20 7946 0000 ' where id = :app$$) ->> 'ok')::boolean, 'phone number with a leading + and spaces: accepted');
 select pg_temp.check(pg_temp.has(pg_temp.try(302, $$update public.applications set a_year_founded = 1799 where id = :app$$), 1, 'a_year_founded', 'min'), 'year founded before 1800: min');
 select pg_temp.check(pg_temp.has(pg_temp.try(303, $$update public.applications set a_year_founded = extract(year from now())::int + 1 where id = :app$$), 1, 'a_year_founded', 'max'), 'year founded next year: max');
 select pg_temp.check((pg_temp.try(304, $$update public.applications set a_year_founded = extract(year from now())::int where id = :app$$) ->> 'ok')::boolean, 'year founded this year: accepted');

@@ -7,7 +7,8 @@
  *
  * Dates and counts come from config (docs/form-content.json), never from the
  * screenshot: its dates are no longer the working dates (PRD 12). A date that
- * is not set is shown as [TBC: date].
+ * is not set is null: its row is left out, or its sentence shown without it
+ * (decision 58). Applicants never see [TBC] text.
  */
 import { config, formatDate } from "@/lib/config";
 import form from "../../docs/form-content.json";
@@ -22,12 +23,13 @@ export const SHOW_ASSESSMENT = false;
 /** Start application destination: /apply/start creates the session and opens the draft (PRD 5.7). */
 export const START_HREF = "/apply/start";
 
-const TBC_DATE = "[TBC: date]";
-
 const listDateIso = config.keyDates.find((d) => d.label.startsWith("List announced"))?.date;
-const listDate = listDateIso ? formatDate(listDateIso) : TBC_DATE;
+const listDate = listDateIso ? formatDate(listDateIso) : null;
 const closingDate = config.closingDate ? formatDate(config.closingDate) : null;
-const summitDate = TBC_DATE; // PRD 12: Summit date [TBC]
+const summitDate: string | null = null; // PRD 12: Summit date not set yet
+
+/** " on 8 March 2027", or nothing while the date is not set. */
+const on = (date: string | null) => (date ? ` on ${date}` : "");
 
 const n = config.listSize;
 const categories = config.maxCategoriesEntered;
@@ -66,10 +68,11 @@ export const landing = {
     /** Shown instead of "Applications close in" while there is no closing date (PRD 4.1 "Key dates"). */
     title: "Key dates",
     closesLine: closingDate ? `Applications close on ${closingDate}.` : null,
+    /** Only the dates that are set (decision 58). */
     rows: [
       { label: "List announced", value: listDate },
       { label: "Summit, London", value: summitDate },
-    ],
+    ].filter((r): r is { label: string; value: string } => r.value !== null),
   },
 
   stats: [
@@ -96,7 +99,7 @@ export const landing = {
       },
       {
         title: "A stage in London",
-        body: `Listed businesses are invited to the Alitheia Gender Smart Business Summit on ${summitDate}.`,
+        body: `Listed businesses are invited to the Alitheia Gender Smart Business Summit${on(summitDate)}.`,
       },
     ],
   },
@@ -137,17 +140,23 @@ export const landing = {
     steps: [
       {
         title: "Apply",
-        body: "One online form: figures, what applies to you, where you stand, your story and evidence. Open [TBC: dates].",
+        // "Open {dates}." is added once the dates are set (decision 58).
+        body: "One online form: figures, what applies to you, where you stand, your story and evidence.",
       },
       { title: "Scored", body: "Two reviewers score each category you enter. A second level checks the scores and the evidence." },
       {
         title: "Placed on the spectrum",
         body: "Every applicant is placed on the gender spectrum and receives a feedback report.",
       },
-      { title: `The ${n} announced`, body: `The list is published on ${listDate}, International Women's Day.` },
+      {
+        title: `The ${n} announced`,
+        body: listDate
+          ? `The list is published on ${listDate}, International Women's Day.`
+          : "The list is published on International Women's Day.",
+      },
       {
         title: "Champions named",
-        body: `A judge ranks the strongest businesses into a top three, revealed at the Summit on ${summitDate}.`,
+        body: `A judge ranks the strongest businesses into a top three, revealed at the Summit${on(summitDate)}.`,
         highlight: true,
       },
     ],
@@ -179,7 +188,7 @@ export const landing = {
     stats: [
       { value: String(n), label: "businesses on the list" },
       { value: String(categories * 5), label: "top five in each category go to the judge" },
-      { value: "3", label: `Champions, revealed on ${summitDate}` },
+      { value: "3", label: summitDate ? `Champions, revealed on ${summitDate}` : "Champions" },
     ],
   },
 
@@ -209,11 +218,11 @@ export const landing = {
     ],
   },
 
-  /** PRD 9.5.8 organiser reference. Exact footer wording [TBC] with comms. */
+  /** PRD 9.5.8 organiser reference. Exact footer wording to be agreed with comms. */
   footer: { organiser: "Organiser: Alitheia Capital" },
 
   meta: {
-    /** PRD 9.5.4: title and description copy [TBC]; programme name and approved hero copy used meanwhile. */
+    /** PRD 9.5.4: title and description copy to be written; programme name and approved hero copy used meanwhile. */
     title: config.programmeName,
     description:
       "A recognition list for UK businesses that have taken deliberate action for women, in ownership, " +

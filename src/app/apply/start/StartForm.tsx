@@ -2,11 +2,12 @@
 
 import { useActionState, useCallback, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/Button";
+import form from "@/content/form-public.json";
 import { startApplication, type StartState } from "./actions";
 import { TurnstileSlot, turnstileEnabled } from "./TurnstileSlot";
 
-/** [TBC: wording] PRD 5.7 and open question 24. Shown as-is until written. */
-const UNAVAILABLE = "[TBC: “temporarily unavailable” message]";
+/** PRD 5.7: anonymous sign-in failed or is switched off (uiText.start). */
+const UNAVAILABLE = form.uiText.start.unavailable;
 
 /**
  * Submits itself once on arrival (with JavaScript), so Start application on

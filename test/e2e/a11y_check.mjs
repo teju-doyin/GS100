@@ -358,7 +358,7 @@ try {
   const d2 = await newDraft();
   sql(`delete from public.applications where id = '${d2}'`);
   await clickButton("Next");
-  await waitFor(async () => (await evaluate("document.body.innerText")).includes("[TBC: Your draft has expired]"), "expired", 15000);
+  await waitFor(async () => (await evaluate("document.body.innerText")).includes(FORM.uiText.expired.message), "expired", 15000);
   await audit("expired notice");
 
   // --- Titles: unique per page ----------------------------------------------------------------------

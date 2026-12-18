@@ -29,6 +29,8 @@ function valuesFor(f: Field): unknown[] {
   if (exclusive !== undefined) extra.push([exclusive], [opts[0], exclusive]);
   if (f.wordLimit) extra.push(words(f.wordLimit), words(f.wordLimit + 1), ` ${words(f.wordLimit)}\n`, `a b ${words(f.wordLimit - 1)}`);
   if (f.type === "email") extra.push("a@b.co", " a@b.co ", "a@b", "a.b@c.org", "a..b@c.org", ".a@b.co", "a@-b.co", "o'neil+x@ex-ample.co.uk");
+  if (f.type === "tel")
+    extra.push("01234 567890", "+44 20 7946 0000", " +44 1234\n", "+", "+ ", "++44", "44+", "0123-456", "(0)20", "0123a", "+ 44", "١٢٣");
   if (typeof f.min === "number") extra.push(f.min, f.min - 0.01);
   if (typeof f.max === "number") extra.push(f.max, f.max + 0.01);
   if (f.max === "current_year") extra.push(new Date().getFullYear(), new Date().getFullYear() + 1, 1800, 1799, 2000.5);

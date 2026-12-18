@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { numberInputText, numbersOnly, parseNumberInput } from "./numbers";
+import { numberInputText, numbersOnly, parseNumberInput, phoneOnly } from "./numbers";
+import { PHONE } from "./validation/rules";
 
 describe("numbersOnly (facts and figures, decision 38)", () => {
   it("keeps digits and one decimal point", () => {
@@ -68,5 +69,29 @@ describe("numberInputText", () => {
     expect(numberInputText("about 20")).toBe("about 20");
     expect(numberInputText(null)).toBe("");
     expect(numberInputText(undefined)).toBe("");
+  });
+});
+
+describe("phoneOnly (phone number, decision 51)", () => {
+  it("keeps digits and spaces", () => {
+    expect(phoneOnly("01234 567890")).toBe("01234 567890");
+    expect(phoneOnly("0123a4")).toBe("01234");
+  });
+
+  it("keeps a + only at the start", () => {
+    expect(phoneOnly("+44 20 7946 0000")).toBe("+44 20 7946 0000");
+    expect(phoneOnly("  +44")).toBe("+44");
+    expect(phoneOnly("44+1")).toBe("441");
+    expect(phoneOnly("++44")).toBe("+44");
+  });
+
+  it("drops brackets, dashes, dots and letters from a pasted number", () => {
+    expect(phoneOnly("+44 (0)20-7946.0000 ext")).toBe("+44 02079460000 ");
+  });
+
+  it("whatever it keeps passes the server check, once it has a digit", () => {
+    for (const typed of ["+44 (0)20-7946", "tel: 0123 456", " + 1", "abc 1"]) {
+      expect(PHONE.test(phoneOnly(typed).trim()), typed).toBe(true);
+    }
   });
 });

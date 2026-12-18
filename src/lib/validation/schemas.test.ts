@@ -184,6 +184,14 @@ describe("Part A formats and ranges (PRD 6.1)", () => {
     expect(errorsOf(partASchema, withField(validPartA(), "a_contact_email", " a@b.co "))).toEqual({});
   });
 
+  it("phone number: digits, spaces and a leading + only (decision 51)", () => {
+    const err = (v: unknown) => errorsOf(partASchema, withField(validPartA(), "a_contact_phone", v));
+    for (const ok of ["01234 567890", "+44 20 7946 0000", " +441234567890 ", "07700900000"]) expect(err(ok), ok).toEqual({});
+    for (const bad of ["+", "+ ", "++44", "44+", "0123-456 789", "(0)20 7946", "0123a", "phone", "+44.20"])
+      expect(err(bad), bad).toEqual({ a_contact_phone: "phone" });
+    expect(err("")).toEqual({ a_contact_phone: "required" });
+  });
+
   it("year founded: 1800 to the current year, whole number", () => {
     const err = (v: unknown) => errorsOf(partASchema, withField(validPartA(), "a_year_founded", v));
     expect(err(1800)).toEqual({});
