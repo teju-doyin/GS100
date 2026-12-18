@@ -124,6 +124,14 @@ try {
   check(ta.includes(`${applies.code} ${applies.label}`) && applies.options.every((o) => ta.includes(o.label)), "C2.5 question and options from the JSON");
   await next();
   check((await errorOf("applies")) === M.required_multi, `no tick: ${M.required_multi}`);
+  check(
+    await evaluate(`(() => {
+      const legend = document.getElementById('applies-legend');
+      return [...legend.querySelectorAll('.sr-only')].map(e => e.textContent.trim()).join('|') === ${JSON.stringify(form.uiText.a11y.groupRequired)} &&
+        [...document.querySelectorAll('#applies input')].every(i => !i.hasAttribute('aria-required'));
+    })()`),
+    "What applies to you: \"required\" once as hidden text in the legend; tick boxes not marked required (decision 61)",
+  );
   check((await activeId()) === `applies-${applies.options[0].value}`, "focus on the first option");
   check((await cardBorder(`applies-${applies.options[0].value}`)) === RED, "option cards get the red border");
   await clickLabel(applies.options[0].label);
@@ -165,7 +173,7 @@ try {
   check((await bodyText()).includes("101 / 100 words"), "live word counter, typing not blocked");
   await next();
   check((await errorOf("star_situation")) === M.word_limit.replace("{limit}", "100"), "over 100 words: Use 100 words or fewer.");
-  check((await errorOf("star_task")) === "Task cannot be empty.", "empty step: Task cannot be empty.");
+  check((await errorOf("star_task")) === M.required_text, `empty step: "${M.required_text}"`);
   await fill("star_situation", form.starExample.S);
   await fill("star_task", form.starExample.T);
   await fill("star_action", form.starExample.A);

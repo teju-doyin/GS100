@@ -1,7 +1,7 @@
 {
   "meta": {
     "name": "Alitheia UK Gender Smart 100 application form",
-    "version": "0.6",
+    "version": "0.7.1",
     "generatedFrom": "docs/form-content.json"
   },
   "config": {
@@ -281,7 +281,7 @@
   },
   "partB": {
     "title": "Risk check",
-    "intro": "Part B carries no points. Honest answers do not count against you. A serious risk that you have not addressed can delay a listing.",
+    "intro": "A serious risk that you have not addressed can delay a listing.",
     "fields": [
       {
         "id": "b1_risks",
@@ -1559,7 +1559,7 @@
     "R": "By December 2026 two women held senior roles, up from none. Promotion applications from women rose from one to four."
   },
   "errorMessages": {
-    "required_text": "{label} cannot be empty.",
+    "required_text": "This field cannot be empty.",
     "required_choice": "Choose an answer.",
     "required_multi": "Tick at least one option.",
     "required_figure": "Enter a figure.",
@@ -1613,7 +1613,12 @@
       "downloadNotice": "Download your report now. You won't be able to come back to this page once you leave it.",
       "preparingPdf": "Preparing your PDF…",
       "pdfError": "We couldn't create your PDF. Please try again.",
-      "reportError": "Your application has been submitted, but we couldn't show your report."
+      "reportError": "Your application has been submitted, but we couldn't show your report.",
+      "reopened": "This page is no longer available. Your application has already been submitted."
+    },
+    "a11y": {
+      "groupRequired": "required",
+      "groupRequiredRule": "Visually hidden, added to the legend of a tick-all-that-apply group. The individual tick boxes are not marked required."
     }
   }
 }

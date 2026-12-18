@@ -185,7 +185,7 @@ try {
     check(tr.includes(`${star.code} ${star.instruction}`) && star.fields.every((f) => tr.includes(f.label) && tr.includes(f.prompt)), `${code}: ${star.code} instruction, S, T, A, R labels and prompts from the JSON`);
     check(await evaluate("!!document.querySelector('details summary')"), `${code}: the STAR example is offered`);
     await next();
-    check((await errorOf("star_situation")) === "Situation cannot be empty.", `${code}: empty story: Situation cannot be empty.`);
+    check((await errorOf("star_situation")) === M.required_text, `${code}: empty story: "${M.required_text}"`);
     for (const [id, letter] of [["star_situation", "S"], ["star_task", "T"], ["star_action", "A"], ["star_result", "R"]]) await fill(id, `${code} ${letter} test answer.`);
     await next();
     check(await waitFor(async () => (await path()) === `/apply/step/${step}/evidence`, `${code} evidence`), `${code}: moves to Evidence`);

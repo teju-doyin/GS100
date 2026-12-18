@@ -1,9 +1,9 @@
 {
   "meta": {
     "name": "Alitheia UK Gender Smart 100 application form",
-    "version": "0.6",
+    "version": "0.7.1",
     "updated": "2026-12-18",
-    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only. Version 0.3 (11 Dec 2026, decisions of the project lead): no closing date until the new dates are set (the days-left counter stays hidden); the list announcement on 8 March 2027 is the only confirmed key date; tie-break is the lower position; the Gender Spectrum report is generated on submission. Version 0.4 (17 Dec 2026, decisions of the project lead): 'Where you stand' is asked in every category, entered or not, and the spectrum counts all five categories; the not-entered choice reads 'No, don't enter it' with a short note. Version 0.5 (18 Dec 2026, decisions of the project lead): 'In the last year' becomes 'In the last three years' in C1.4 and C2.5, to match the 36-month figures; 'Phone' becomes 'Phone number'; error messages and interface wording added (sections 'errorMessages' and 'uiText'); required questions marked with an asterisk. Version 0.6 (18 Dec 2026, decisions of the project lead): applicant-facing pages show no [TBC] text (the report excepted); declaration 5 shows no placeholder until the document links exist; new Save and continue later wording.",
+    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only. Version 0.3 (11 Dec 2026, decisions of the project lead): no closing date until the new dates are set (the days-left counter stays hidden); the list announcement on 8 March 2027 is the only confirmed key date; tie-break is the lower position; the Gender Spectrum report is generated on submission. Version 0.4 (17 Dec 2026, decisions of the project lead): 'Where you stand' is asked in every category, entered or not, and the spectrum counts all five categories; the not-entered choice reads 'No, don't enter it' with a short note. Version 0.5 (18 Dec 2026, decisions of the project lead): 'In the last year' becomes 'In the last three years' in C1.4 and C2.5, to match the 36-month figures; 'Phone' becomes 'Phone number'; error messages and interface wording added (sections 'errorMessages' and 'uiText'); required questions marked with an asterisk. Version 0.6 (18 Dec 2026, decisions of the project lead): applicant-facing pages show no [TBC] text (the report excepted); declaration 5 shows no placeholder until the document links exist; new Save and continue later wording. Version 0.7 (18 Dec 2026): 'required_question' error for fields whose label is a question; message for a reopened confirmation page; visually hidden 'required' text for tick-all groups. Version 0.7.1 (18 Dec 2026): every empty text, number or textarea field reads 'This field cannot be empty.'",
     "rules": [
       "Do not reword labels, options or prompts without updating this file and the PRD decisions log.",
       "Store option 'value' codes, not labels.",
@@ -327,7 +327,7 @@
   },
   "partB": {
     "title": "Risk check",
-    "intro": "Part B carries no points. Honest answers do not count against you. A serious risk that you have not addressed can delay a listing.",
+    "intro": "A serious risk that you have not addressed can delay a listing.",
     "fields": [
       {
         "id": "b1_risks",
@@ -1679,8 +1679,8 @@
     }
   },
   "errorMessages": {
-    "_rules": "{label} is the field's own label. Shown inline under the field (PRD 5.3).",
-    "required_text": "{label} cannot be empty.",
+    "_rules": "Shown inline under the field (PRD 5.3). 'required_text' is used for every empty text, number and textarea field, whatever its label.",
+    "required_text": "This field cannot be empty.",
     "required_choice": "Choose an answer.",
     "required_multi": "Tick at least one option.",
     "required_figure": "Enter a figure.",
@@ -1734,8 +1734,13 @@
       "downloadNotice": "Download your report now. You won't be able to come back to this page once you leave it.",
       "preparingPdf": "Preparing your PDF…",
       "pdfError": "We couldn't create your PDF. Please try again.",
-      "reportError": "Your application has been submitted, but we couldn't show your report."
+      "reportError": "Your application has been submitted, but we couldn't show your report.",
+      "reopened": "This page is no longer available. Your application has already been submitted."
     },
-    "_tbcRule": "Applicant-facing pages (landing page, form, review, confirmation) never show [TBC] text. Where a fact is missing, leave out the line or element, or show the sentence without the missing fact. The Gender Spectrum report is the only exception while its text is being written."
+    "_tbcRule": "Applicant-facing pages (landing page, form, review, confirmation) never show [TBC] text. Where a fact is missing, leave out the line or element, or show the sentence without the missing fact. The Gender Spectrum report is the only exception while its text is being written.",
+    "a11y": {
+      "groupRequired": "required",
+      "groupRequiredRule": "Visually hidden, added to the legend of a tick-all-that-apply group. The individual tick boxes are not marked required."
+    }
   }
 }

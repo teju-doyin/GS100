@@ -61,7 +61,7 @@ export function StarStep({ sub, example }: { sub: SubStepUi; example: StarExampl
 function StarAnswer(props: { letter: Letter; label: string; prompt?: string; wordLimit?: number; required: boolean }) {
   const { letter, label, prompt, wordLimit, required } = props;
   const key = KEYS[letter];
-  const { value, set, error } = useAnswer(key, { kind: "textarea", label, wordLimit });
+  const { value, set, error } = useAnswer(key, { kind: "textarea", wordLimit });
   return (
     <div className="flex gap-4">
       <span

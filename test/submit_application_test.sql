@@ -1,6 +1,7 @@
 -- Tests for 20261215120000_submit_application.sql (PRD 4.3, 5.8, 11.1) and
 -- 20261218120000_stand_in_every_category.sql (decisions 40 to 42) and
--- 20261218130000_phone_number.sql (decision 51).
+-- 20261218130000_phone_number.sql (decision 51) and
+-- 20261218140000_submit_response.sql (decision 67).
 -- Prints PASS/FAIL lines. Each case starts from a fresh, fully valid draft
 -- (built from public.form_rules, so it follows docs/form-content.json),
 -- changes one thing, submits as the applicant and checks the outcome.
@@ -98,15 +99,15 @@ begin
   perform pg_temp.check(not exists (select 1 from auth.users where id = pg_temp.uid(1)), 'the anonymous user is deleted');
   perform pg_temp.check(a.declared_at is not null and a.submitted_at is not null, 'declared_at and submitted_at set');
   perform pg_temp.check(a.spectrum_overall = 3 and a.spectrum_highest = 3, 'spectrum stored: overall 3, highest 3');
-  perform pg_temp.check(res -> 'answers' -> 'A' ->> 'a_business_name' = 'Kestrel Test Ltd', 'returns Part A answers');
-  perform pg_temp.check(res -> 'answers' -> 'E' ->> 'e3_amount' = 'over_2m', 'returns Part E answers (the applicant''s own)');
-  perform pg_temp.check(res -> 'answers' -> 'declarations' ->> 'decl_5' = 'true', 'returns the declarations');
-  perform pg_temp.check(jsonb_array_length(res -> 'categories') = 5, 'returns all five categories');
-  perform pg_temp.check(res #>> '{categories,0,evidence,0,url}' = 'https://example.org/C1', 'returns each category''s evidence');
-  perform pg_temp.check(res #>> '{categories,1,star,S}' = 'Situation words.', 'returns the STAR answers');
-  perform pg_temp.check(res #>> '{spectrum,positions,C4}' = '3', 'returns each category''s position');
+  perform pg_temp.check(res ->> 'businessName' = 'Kestrel Test Ltd', 'returns the business name (for the thank-you line and the report)');
+  perform pg_temp.check(res #>> '{spectrum,positions,C4}' = '3' and res #>> '{spectrum,overall}' = '3' and res #>> '{spectrum,highest}' = '3',
+    'returns the spectrum: overall, highest and each category''s position');
   perform pg_temp.check(res ->> 'submittedAt' is not null and res ->> 'declaredAt' is not null, 'returns the submission and declaration times');
-  perform pg_temp.check(not (res -> 'answers' -> 'A') ? 'owner_id' and not res ? 'id', 'returns no ids or internal columns');
+  perform pg_temp.check(
+    (select array_agg(k order by k) from jsonb_object_keys(res) k) = array['businessName', 'declaredAt', 'ok', 'spectrum', 'submittedAt'],
+    'returns only what the confirmation page and report need: no answers, categories, stories, evidence or ids (decision 67)');
+  perform pg_temp.check(position('Situation words.' in res::text) = 0 and position('example.org/C1' in res::text) = 0 and position('over_2m' in res::text) = 0,
+    'no answer text anywhere in the response');
 end $$;
 
 select pg_temp.check((pg_temp.submit(1) ->> 'reason') = 'no_draft', 'a submitted application cannot be submitted again');
@@ -143,8 +144,6 @@ begin
   res := pg_temp.submit(19);
   perform pg_temp.check(res #>> '{spectrum,positions,C4}' = '2' and (res -> 'spectrum' -> 'positions') ?& array['C1','C2','C3','C4','C5'],
     'positions returned for all five categories, a category not entered included');
-  perform pg_temp.check(res #>> '{categories,3,entered}' = 'false' and res #>> '{categories,3,whereYouStand}' = '2',
-    'a category not entered returns entered false with its Where you stand');
 end $$;
 select pg_temp.check(pg_temp.spectrum(17, '{1,2,3,4,2}', '{}') = '2/4', 'mode 2 among five: 1, 2, 3, 4, 2 gives 2');
 select pg_temp.check(public.spectrum_mode('{1,1,2,2,3,3}') = 1, 'three-way tie gives the lowest');

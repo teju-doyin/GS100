@@ -33,6 +33,7 @@ describe("shell copy (decisions 52, 53, 56, 58)", () => {
     expect(shell.submitted.preparingPdf).toBe(ui.confirmation.preparingPdf);
     expect(shell.submitted.pdfFailed).toBe(ui.confirmation.pdfError);
     expect(shell.submitted.reportMissing).toBe(ui.confirmation.reportError);
+    expect(shell.submitted.reopened).toBe(ui.confirmation.reopened);
     expect(shell.tagline).toBe("");
     expect(shell.requiredNote).toBe(form.config.requiredMarker.note);
   });

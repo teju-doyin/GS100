@@ -134,6 +134,8 @@ export const shell = {
     pdfFileName: "gender-spectrum-report.pdf",
     downloadNow: ui.confirmation.downloadNotice,
     reportMissing: ui.confirmation.reportError,
+    /** A reopened or reloaded confirmation page (decision 66). */
+    reopened: ui.confirmation.reopened,
     nextTitle: "What happens next",
     next: (dates: { closing: string | null; listed: string | null; summit: string | null }) => [
       { title: `Calls close${on(dates.closing)}`, body: "Assessment begins once the call closes." },

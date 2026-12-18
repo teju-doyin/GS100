@@ -3,7 +3,8 @@
  * mapped to its message in form-content.json errorMessages. Several codes
  * share a message, and one code can need different messages by field (an
  * empty text box, choice, figure or statement), so the caller says what kind
- * of field it is. {label} is the field's own label, without its code.
+ * of field it is. Every empty text, number or textarea field reads
+ * "This field cannot be empty.", whatever its label (decision 63).
  */
 import form from "@/content/form-public.json";
 import type { ErrorCode } from "@/lib/validation";
@@ -12,8 +13,6 @@ export const errorMessages = form.errorMessages;
 
 /** What the message needs to know about the field. */
 export type ErrorContext = {
-  /** The field's own label, for "{label} cannot be empty." */
-  label?: string;
   /**
    * A field type from form-content.json, or what the input stands for:
    * "figure" (a facts-and-figures cell), "stand" (Where you stand),
@@ -43,7 +42,7 @@ function messageFor(code: ErrorCode, ctx: ErrorContext): string | null {
     if (kind === "evidence") return m.evidence_min;
     if (kind === "multiselect") return m.required_multi;
     if (CHOICE_KINDS.has(kind)) return m.required_choice;
-    return fill(m.required_text, { label: ctx.label ?? "" });
+    return m.required_text;
   };
   switch (code) {
     case "required":
@@ -92,10 +91,9 @@ export function errorMessage(code: ErrorCode | undefined, ctx: ErrorContext = {}
 /** The context of a field from form-content.json. */
 export function fieldContext(field: {
   type: string;
-  label?: string;
   min?: number | null;
   max?: number | string | null;
   wordLimit?: number;
 }): ErrorContext {
-  return { kind: field.type, label: field.label, min: field.min ?? undefined, max: field.max ?? undefined, wordLimit: field.wordLimit };
+  return { kind: field.type, min: field.min ?? undefined, max: field.max ?? undefined, wordLimit: field.wordLimit };
 }

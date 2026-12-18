@@ -145,21 +145,21 @@ export async function saveStep(input: SaveInput): Promise<SaveResult> {
   }
 }
 
-/** What submit_application returns on success: everything the confirmation page needs (PRD 4.3). */
-export type Confirmation = {
+/** What submit_application returns on success (decision 67): no answers, only what the page and report need. */
+type SubmitResponse = {
   submittedAt: string;
   declaredAt: string;
-  answers: Record<"A" | "B" | "D" | "E" | "declarations", Record<string, unknown>>;
-  categories: {
-    code: string;
-    entered: boolean;
-    figures: Record<string, Record<string, number | null>> | null;
-    applies: string[] | null;
-    whereYouStand: number | null;
-    star: Record<"S" | "T" | "A" | "R", string | null>;
-    evidence: { kind: "file" | "link"; fileName: string | null; sizeBytes: number; url: string | null }[];
-  }[];
+  businessName: string | null;
   spectrum: { overall: number; highest: number; positions: Record<string, number> };
+};
+
+/**
+ * What the confirmation page receives (PRD 4.3, decision 67): the business
+ * name for the thank-you line and the filled-in report. Nothing else of the
+ * application reaches the browser after submit.
+ */
+export type Confirmation = {
+  businessName: string;
   /**
    * The applicant's Gender Spectrum report, filled in here on the server
    * (PRD 4.4). null only if it could not be built: the application is
@@ -187,28 +187,23 @@ export async function submitApplication(): Promise<SubmitResult> {
     const db = await createUserClient();
     const { data, error } = await db.rpc("submit_application");
     if (error || !data || typeof data !== "object" || Array.isArray(data)) return { ok: false, reason: "error" };
-    const result = data as { ok: boolean; reason?: string; steps?: number[] } & Partial<Confirmation>;
+    const result = data as { ok: boolean; reason?: string; steps?: number[] } & Partial<SubmitResponse>;
     if (!result.ok) {
       return result.reason === "no_draft"
         ? { ok: false, reason: "no_draft" }
         : { ok: false, reason: "invalid", steps: result.steps ?? [] };
     }
-    const { ok: _ok, ...rest } = result;
-    void _ok;
-    const confirmation = rest as Omit<Confirmation, "report">;
+    const submitted = result as SubmitResponse;
+    const businessName = submitted.businessName ?? "";
     // The anonymous user no longer exists; drop its cookies.
     await db.auth.signOut({ scope: "local" }).catch(() => undefined);
     let report: Report | null = null;
     try {
-      report = reportFor({
-        businessName: String(confirmation.answers.A.a_business_name ?? ""),
-        submittedAt: confirmation.submittedAt,
-        spectrum: confirmation.spectrum,
-      });
+      report = reportFor({ businessName, submittedAt: submitted.submittedAt, spectrum: submitted.spectrum });
     } catch {
       // Already submitted: never fail here. The page says the report is missing.
     }
-    return { ok: true, confirmation: { ...confirmation, report } };
+    return { ok: true, confirmation: { businessName, report } };
   } catch {
     return { ok: false, reason: "error" };
   }

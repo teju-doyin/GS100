@@ -43,11 +43,15 @@ export function Submitted() {
           {confirmation ? (
             <Confirmed c={confirmation} heading={heading} />
           ) : (
-            // Reopened or reloaded: nothing to show but the title. A message
-            // for this case is not written yet, so none is shown (decision 58).
-            <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold text-blue focus:outline-none">
-              {t.title}
-            </h1>
+            // Reopened or reloaded (decision 66): nothing of the application is left to show.
+            <>
+              <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold text-blue focus:outline-none">
+                {t.title}
+              </h1>
+              <p id="confirmation-gone" className="mt-6">
+                {t.reopened}
+              </p>
+            </>
           )}
         </div>
       </main>
@@ -59,7 +63,7 @@ export function Submitted() {
 }
 
 function Confirmed({ c, heading }: { c: Confirmation; heading: React.RefObject<HTMLHeadingElement | null> }) {
-  const business = String(c.answers.A.a_business_name ?? "");
+  const business = c.businessName;
   const [before, name, after] = t.thankYou(business, config.programmeName);
   const listed = keyDate("List announced");
   const next = t.next({

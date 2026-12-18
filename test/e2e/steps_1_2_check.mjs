@@ -15,9 +15,8 @@ const form = JSON.parse(readFileSync(new URL("../../docs/form-content.json", imp
 const A = form.partA.fields;
 const B = form.partB.fields;
 const field = (list, id) => list.flatMap((f) => [f, ...(f.fields ?? [])]).find((f) => f.id === id);
-/** errorMessages from the JSON (decision 50); "{label} cannot be empty." with the field's own label. */
+/** errorMessages from the JSON (decision 50); every empty text, number and textarea field: "This field cannot be empty." (decision 63). */
 const E = form.errorMessages;
-const empty = (label) => E.required_text.replace("{label}", label);
 const yearRange = E.year_range.replace("{currentYear}", String(new Date().getFullYear()));
 
 const page = await openBrowser({ port: 9334 });
@@ -100,9 +99,13 @@ try {
   // --- Inline errors, focus on the first invalid field ----------------------
   await next();
   check((await path()) === "/apply/step/1", "Next with an empty step 1 stays on step 1");
-  check((await errorOf("a_business_name")) === "Business name cannot be empty.", "inline error under the field: \"Business name cannot be empty.\" (errorMessages.required_text)");
+  check((await errorOf("a_business_name")) === "This field cannot be empty.", "inline error under the field: \"This field cannot be empty.\" (errorMessages.required_text, decision 63)");
+  check(
+    (await Promise.all(["a_company_number", "a_website", "a_year_founded", "a_employees_fte", "a_turnover_last12", "a_description", "a_contact_email"].map(errorOf))).every((e) => e === E.required_text),
+    "every empty text, number and textarea field on step 1 reads the same message, whatever its label",
+  );
   check((await errorOf("a_sector")) === E.required_choice, `Sector not chosen: ${E.required_choice}`);
-  check((await errorOf("a_contact_phone")) === "Phone number cannot be empty.", "Phone number cannot be empty.");
+  check((await errorOf("a_contact_phone")) === E.required_text, "an empty Phone number: This field cannot be empty.");
   check((await errorOf("a_eligible")) === E.eligibility, `confirm box not ticked: ${E.eligibility}`);
   check((await errorOf("a_nominated_by")) === null, "optional Nominated by has no error");
   check(
@@ -120,7 +123,7 @@ try {
       (await evaluate("document.getElementById('a_business_name').getAttribute('aria-invalid')")) === null,
     "changing a field clears its error (message and aria-invalid) at once",
   );
-  check((await errorOf("a_company_number")) === empty("Registered company number"), "fields not changed keep their errors");
+  check((await errorOf("a_company_number")) === E.required_text, "fields not changed keep their errors");
   await fill("a_contact_email", "x");
   check((await errorOf("a_contact_email")) === null, "a new invalid value shows no error until Next");
   check(await waitFor(async () => (await cardBorder("a_eligible")) === RED, "eligible red"), "the confirm box has the red error border");
@@ -214,7 +217,7 @@ try {
   await next();
   check((await path()) === "/apply/step/2", "Next with an empty step 2 stays");
   check((await errorOf("b1_risks")) === E.required_multi, `B1: at least one tick: ${E.required_multi}`);
-  check((await errorOf("b2_mitigation")) === empty(field(B, "b2_mitigation").label), "B2 required while risks are ticked or none chosen: {label} cannot be empty.");
+  check((await errorOf("b2_mitigation")) === E.required_text, "B2 required while risks are ticked or none chosen: This field cannot be empty.");
   check((await errorOf("b3_complaint")) === E.required_choice, "B3 required: Choose an answer.");
   check((await activeId()) === "b1_risks-pay_and_progression", "focus on the first option of the first invalid group");
   await shot("step2-errors");
@@ -233,7 +236,7 @@ try {
     "B2's \"required\" error clears when B1 changes to only None identified (requiredUnless depends on B1)",
   );
   await next();
-  check((await errorOf("b3_change")) === empty(field(B, "b3_change").label), "B3 = Yes: the follow-up is required");
+  check((await errorOf("b3_change")) === E.required_text, "B3 = Yes: the follow-up is required");
   await clickLabel("No");
   check(await waitFor(async () => !(await visible("#b3_change")), "hidden for switch"), "B3 = No hides the follow-up and its error");
   await clickLabel("Yes");
@@ -245,8 +248,13 @@ try {
     "B2's marker follows requiredUnless: none while only None identified is ticked",
   );
   check(
-    await evaluate("!!document.querySelector('#b1_risks-legend [data-required-mark]') && [...document.querySelectorAll('#b1_risks input')].every(i => i.getAttribute('aria-required') === 'true')"),
-    "B1 (tick all that apply): marker after the question; each tick box aria-required",
+    await evaluate(`(() => {
+      const legend = document.getElementById('b1_risks-legend');
+      const hidden = [...legend.querySelectorAll('.sr-only')].map(e => e.textContent.trim());
+      return !!legend.querySelector('[data-required-mark]') && hidden.length === 1 && hidden[0] === ${JSON.stringify(form.uiText.a11y.groupRequired)} &&
+        [...document.querySelectorAll('#b1_risks input')].every(i => !i.hasAttribute('aria-required'));
+    })()`),
+    "B1 (tick all that apply): * after the question; \"required\" once as hidden text in the legend; tick boxes not marked required (decision 61)",
   );
   check(
     await evaluate("document.getElementById('b3_complaint').getAttribute('role') === 'radiogroup' && document.getElementById('b3_complaint').getAttribute('aria-required') === 'true'"),

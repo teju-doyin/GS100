@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { toggleOption } from "@/lib/options";
+import form from "@/content/form-public.json";
 import { RequiredMark } from "./Field";
 import { FieldError } from "./FieldError";
 import { INVALID_CARD, OptionCard } from "./OptionCard";
@@ -33,9 +34,10 @@ export type OptionGroupProps = Common &
  * option marked exclusive ("None of these") clears the others (PRD 5.5).
  *
  * Required (decision 52): the asterisk after the legend is hidden from
- * screen readers. A radio group is a radiogroup with aria-required; ARIA has
- * no required state for a group of tick boxes, so each tick box carries
- * aria-required instead.
+ * screen readers. A radio group is a radiogroup with aria-required. ARIA has
+ * no required state for a group of tick boxes, so its legend carries
+ * uiText.a11y.groupRequired as visually hidden text, announced once with the
+ * question; the tick boxes themselves are not marked required (decision 61).
  */
 export function OptionGroup(props: OptionGroupProps) {
   const { id, name, legend, helper, error, options, disabled, required } = props;
@@ -57,6 +59,7 @@ export function OptionGroup(props: OptionGroupProps) {
       <legend id={`${id}-legend`} className="text-base font-medium text-ink">
         {legend}
         <RequiredMark show={!!required} />
+        {required && !radio && <span className="sr-only"> {form.uiText.a11y.groupRequired}</span>}
       </legend>
       {helper && (
         <p id={helperId} className="mt-1 text-sm text-helper">
@@ -78,7 +81,6 @@ export function OptionGroup(props: OptionGroupProps) {
                 label={opt.label}
                 disabled={disabled}
                 className={cardClass}
-                aria-required={required || undefined}
                 checked={props.value.includes(key)}
                 onChange={(e) =>
                   props.onChange(

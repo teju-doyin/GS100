@@ -19,7 +19,7 @@ describe("error messages (PRD 5.3, decision 50)", () => {
     const kinds = ["text", "textarea", "email", "tel", "year", "number", "currency_gbp", "percentage", "figure", "single_select", "multiselect", "stand", "evidence", "eligibility", "declaration"];
     for (const code of ERROR_CODES.filter((c) => c !== "unknown_field")) {
       for (const kind of kinds) {
-        const text = errorMessage(code, { kind, label: "Business name", min: 0, max: 100, wordLimit: 150 });
+        const text = errorMessage(code, { kind, min: 0, max: 100, wordLimit: 150 });
         expect(text, `${code} on ${kind}`).toBeTruthy();
         expect(text).not.toMatch(/[{}]|\[TBC/);
         const template = all.find((t) => t.replace(/\{\w+\}/g, "") && new RegExp(`^${t.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\\?\{\w+\\?\}/g, ".+")}$`).test(text!));
@@ -28,10 +28,12 @@ describe("error messages (PRD 5.3, decision 50)", () => {
     }
   });
 
-  it("an empty text field: '{label} cannot be empty.' with the field's own label", () => {
-    expect(errorMessage("required", fieldContext(field("a_business_name")))).toBe("Business name cannot be empty.");
-    expect(errorMessage("required", fieldContext(field("a_contact_phone")))).toBe("Phone number cannot be empty.");
-    expect(errorMessage("required", { kind: "textarea", label: "Situation" })).toBe("Situation cannot be empty.");
+  it("every empty text, number and textarea field: 'This field cannot be empty.', whatever its label (decision 63)", () => {
+    expect(m.required_text).toBe("This field cannot be empty.");
+    for (const id of ["a_business_name", "a_contact_email", "a_contact_phone", "a_year_founded", "a_employees_fte", "a_turnover_last12", "a_description"]) {
+      expect(errorMessage("required", fieldContext(field(id))), id).toBe(m.required_text);
+    }
+    expect(errorMessage("required", { kind: "textarea" })).toBe(m.required_text);
   });
 
   it("empty choices, tick-all groups, figures, statements and evidence have their own messages", () => {

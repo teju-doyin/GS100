@@ -166,9 +166,10 @@ try {
   await sleep(1500);
   check(
     await waitFor(async () => (await evaluate("document.querySelector('#confirmation h1')?.innerText")) === "Application submitted", "gone") &&
-      (await evaluate("document.getElementById('confirmation').innerText.trim()")) === "Application submitted" &&
+      (await evaluate("document.getElementById('confirmation-gone')?.innerText.trim()")) === FORM.uiText.confirmation.reopened &&
+      !(await evaluate("!!document.getElementById('report') || !!document.getElementById('thank-you')")) &&
       !(await bodyText()).includes("[TBC"),
-    "reloading the confirmation page shows nothing from the application: the title only, no [TBC] text (decision 58)",
+    `reloading the confirmation page shows "${FORM.uiText.confirmation.reopened}" and nothing from the application (decision 66)`,
   );
   check(!(await bodyText()).includes("Test Business Ltd"), "no answers after a reload");
   await page.send("Page.navigate", { url: `${BASE}/apply/step/1` });

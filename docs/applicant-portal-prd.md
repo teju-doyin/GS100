@@ -1,6 +1,6 @@
 # Alitheia UK Gender Smart 100: Applicant Portal PRD
 
-**Version:** 0.6.1 (draft for build)
+**Version:** 0.7 (draft for build)
 **Date:** 18 December 2026
 **Author:** Teju (AI & Digital Innovation, Alitheia Capital)
 **Status:** Draft for build. Items marked **[OPEN]** need a decision before or during development.
@@ -11,6 +11,7 @@
 **Changes in 0.5:** UI corrections (decisions 36 to 38); report says "scoring your application" (decision 39); "Where you stand" asked in every category and the spectrum counts all five (decisions 40 to 42; decisions 10 and 34 updated; sections 4, 4.4, 5.1, 5.2, 5.8, 6.3 and 11.1 updated). `form-content.json` is now version 0.4 and `report-content.json` version 0.3.
 **Changes in 0.6:** decisions 43 to 57 from build testing: layout and scrollbars, "In the last three years" in C1.4 and C2.5, "Phone number", required-question asterisks, error messages and interface wording (now in `form-content.json` 0.5, sections `errorMessages` and `uiText`), Save and continue later message, side panel for not-entered categories, no Clear answer in Part E, simpler confirmation page. Sections 4.2, 4.3, 5.3, 5.7, 6.1, 6.4, 6.5 and 6.10 updated.
 **Changes in 0.6.1:** no [TBC] text on applicant-facing pages, the report excepted (decision 58); declaration 5 without a placeholder (decision 59); new Save and continue later wording (decision 53 updated). `form-content.json` is now version 0.6.
+**Changes in 0.7:** decisions 60 to 67 from build testing (asterisk placement, required tick-all groups, question-style error message, scrolling, reopened confirmation message, smaller submit response). `form-content.json` is now version 0.7.
 
 ---
 
@@ -283,7 +284,7 @@ The deck says businesses complete **one to five categories**, but the Word form 
 - On Review, a failed submit shows a single-line alert: "Some sections need attention. Edit the sections marked in red, then submit again." The affected sections show a red **Needs attention** pill.
 - Error colour **#B42318** [ASSUMPTION: not in the brand tokens].
 - Every rule is enforced on the server as well as in the browser.
-- **Error messages** [DECIDED, decision 50] come from `errorMessages` in `form-content.json`. An empty field reads "{field label} cannot be empty."; specific problems have their own message, for example "Enter a valid email address."
+- **Error messages** [DECIDED, decision 50] come from `errorMessages` in `form-content.json`. An empty field reads "This field cannot be empty." (decision 63); specific problems have their own message, for example "Enter a valid email address."
 - **Required questions** show an asterisk (*) after the question, with "Questions marked * are required." at the top of each step (decision 52).
 - All other interface wording (loading states, notices, the Save and continue later message) comes from `uiText` in `form-content.json` (decision 56). **Applicants never see [TBC] text** (decision 58): where a fact is missing, the line or element is left out, or the sentence is shown without it. The Gender Spectrum report is the only exception while its text is being written.
 
@@ -983,7 +984,7 @@ The deck's original dates, kept for reference only: call opens 7 Dec 2026; call 
 | 47 | The application fills the screen height and the outer page never scrolls; scrollbars are thin and custom, without arrow buttons, half the previous width | DECIDED (18 Dec) |
 | 48 | C1.4 and C2.5 read "In the last three years", to match the 36-month figures (`form-content.json` 0.5) | DECIDED (18 Dec) |
 | 49 | The tagline below the card is empty for now | DECIDED (18 Dec) |
-| 50 | Error messages: "{field label} cannot be empty." for empty fields, with specific messages such as "Enter a valid email address." (`form-content.json` `errorMessages`) | DECIDED (18 Dec) |
+| 50 | Error messages: "This field cannot be empty." for empty fields (updated by decision 63), with specific messages such as "Enter a valid email address." (`form-content.json` `errorMessages`) | DECIDED (18 Dec) |
 | 51 | "Phone" becomes "Phone number", accepting numbers only, with spaces and a leading + allowed | DECIDED (18 Dec) |
 | 52 | Required questions are marked *, with "Questions marked * are required." | DECIDED (18 Dec) |
 | 53 | The Save and continue later message: "Your progress has been saved." then, under "Please note", how to come back (same device and browser, no private window, don't clear browsing data) and that saved progress is deleted after 48 hours without activity. No closing-date line (updated 18 Dec) | DECIDED (18 Dec) |
@@ -993,6 +994,14 @@ The deck's original dates, kept for reference only: call opens 7 Dec 2026; call 
 | 57 | The confirmation page no longer repeats the answers or categories entered; the download notice sits above the report | DECIDED (18 Dec) |
 | 58 | Applicant-facing pages never show [TBC] text: a missing fact's line or element is left out, or its sentence shown without it. The report is the only exception while its text is written | DECIDED (18 Dec) |
 | 59 | Declaration 5 is shown as a plain statement until the governance charter, privacy notice and entry terms exist; then the three names become links | DECIDED (18 Dec) |
+| 60 | "Questions marked * are required." shows only on steps with a required question (Parts A and B, categories, declarations) | DECIDED (18 Dec) |
+| 61 | Tick-all groups (B1, What applies to you) announce "required" once, as visually hidden text in the group's legend; individual tick boxes are not marked required | DECIDED (18 Dec) |
+| 62 | The * on Evidence follows "Choose files to upload"; on declarations it follows each required statement | DECIDED (18 Dec) |
+| 63 | Every empty text, number or textarea field reads "This field cannot be empty.", whatever its label (replaces "{label} cannot be empty.") | DECIDED (18 Dec) |
+| 64 | The page never scrolls on desktop only; on mobile and tablet it scrolls normally | DECIDED (18 Dec) |
+| 65 | Scrollbars are 8px wide | DECIDED (18 Dec) |
+| 66 | A reopened or reloaded confirmation page says "This page is no longer available. Your application has already been submitted." | DECIDED (18 Dec) |
+| 67 | The submit response carries only what the confirmation page and report need, not the full answers | DECIDED (18 Dec) |
 | 35 | Case studies: a different portfolio company for Negative, Aware and Proactive, chosen after research; none for Strategic, for now; the reference number is removed from the report (4.4) | DECIDED (13 Dec) |
 
 ## 14. Open questions
