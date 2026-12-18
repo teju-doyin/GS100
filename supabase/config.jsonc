@@ -75,11 +75,13 @@
     },
 
     "seed": {
-      // If enabled, seeds the database after migrations during a db reset.
-      "enabled": true,
+      // No seed file: the settings row, the evidence bucket and the form rules
+      // all come from migrations, so a fresh hosted project (db push, which
+      // never seeds) matches local. Keep test data out of migrations.
+      "enabled": false,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": ["./seed.sql"]
+      "sql_paths": []
     },
 
     "network_restrictions": {

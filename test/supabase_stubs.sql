@@ -25,3 +25,17 @@ create table storage.objects (
   unique (bucket_id, name)
 );
 grant usage on schema public to anon, authenticated, service_role;
+
+-- Supabase's default privileges for tables that postgres creates in public
+-- (local CLI and hosted projects): no SELECT/INSERT/UPDATE/DELETE, but
+-- TRUNCATE, REFERENCES, TRIGGER and (PostgreSQL 17) MAINTAIN. Mirrored here so
+-- the tests see the same starting point as a real project.
+alter default privileges for role postgres in schema public
+  grant truncate, references, trigger on tables to anon, authenticated, service_role;
+do $$
+begin
+  if current_setting('server_version_num')::int >= 170000 then
+    execute 'alter default privileges for role postgres in schema public
+               grant maintain on tables to anon, authenticated, service_role';
+  end if;
+end $$;

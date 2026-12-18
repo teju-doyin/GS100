@@ -72,6 +72,23 @@ check(
   `no report level text in the browser scripts (${levelTextLong.length} strings)`,
 );
 check(found.size === 0, `no spectrum or review text at all${found.size ? `: ${[...found].map(([f, p]) => `"${f}" in ${p}`).join("; ")}` : ""}`);
+// The Supabase secret key must never reach the browser. supabase-js itself
+// contains the bare prefix "sb_secret_" (it recognises the key format), so
+// look for a prefix followed by key characters. If SUPABASE_SECRET_KEY is in
+// the environment, also look for its exact value.
+const secretShape = /sb_secret_[A-Za-z0-9_-]{8,}/;
+const secretValue = process.env.SUPABASE_SECRET_KEY?.trim() || null;
+const leaks = scripts.filter((p) => {
+  const text = readFileSync(p, "utf8");
+  return secretShape.test(text) || (secretValue !== null && text.includes(secretValue));
+});
+check(leaks.length === 0, `no Supabase secret key in the browser scripts${leaks.length ? `: ${leaks.join("; ")}` : ""}`);
+check(
+  !Object.keys(process.env).some((k) => k.startsWith("NEXT_PUBLIC_") && /SECRET|SERVICE_ROLE/.test(k)),
+  "no NEXT_PUBLIC_ variable is named like a secret",
+);
+if (secretValue === null) console.log("INFO  SUPABASE_SECRET_KEY not set here: checked the key shape only");
+
 // The check itself would pass on an empty search: prove it can see form text.
 check(
   scripts.some((p) => readFileSync(p, "utf8").includes(form.starExample.S)),

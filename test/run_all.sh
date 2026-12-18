@@ -15,9 +15,10 @@ $P -d postgres -c "create database $DB" >/dev/null
 
 $P -d $DB -f test/supabase_stubs.sql
 for f in supabase/migrations/*.sql; do $P -d $DB -f "$f"; done
-$P -d $DB -c "grant all on all tables in schema public to service_role" >/dev/null
+# No extra grants here: roles get exactly what the migrations grant, as on
+# a hosted project. test/grants_test.sql checks those privileges.
 
-for t in test/evidence_limits_test.sql test/save_and_resume_test.sql test/application_answers_test.sql \
+for t in test/grants_test.sql test/evidence_limits_test.sql test/save_and_resume_test.sql test/application_answers_test.sql \
          test/one_draft_per_applicant_test.sql test/last_step_test.sql \
          test/step_progress_test.sql test/submit_application_test.sql; do
   echo "== $t"
