@@ -407,7 +407,7 @@
       },
       {
         "id": "b3_change",
-        "label": "If yes, what did you change?",
+        "label": "What did you change?",
         "helper": "Not more than 100 words.",
         "type": "textarea",
         "wordLimit": 100,
@@ -1565,7 +1565,7 @@
       {
         "id": "e3_amount",
         "code": "E3",
-        "label": "If yes, how much?",
+        "label": "How much?",
         "helper": "Choose one.",
         "type": "single_select",
         "required": false,

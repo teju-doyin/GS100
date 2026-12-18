@@ -89,7 +89,7 @@ try {
   check(c5Text.includes(`Statement ${C5_STAND}: ${c5Stand}`) && !c5Text.includes("1 item") && !/S \d/.test(c5Text), "a category not entered shows its Where you stand answer only (decision 40)");
   check((await cardText(8)).includes(FORM.partD.fields[0].label) && (await cardText(8)).includes("We also run a returners programme."), "Part D: the JSON question and the answer");
   const e = await cardText(9);
-  check(e.includes("E1 Do you want to join") && e.includes("E3 If yes, how much?") && e.includes("£200,000 to £2 million"), "Part E: JSON questions with the chosen labels");
+  check(e.includes("E1 Do you want to join") && e.includes("E3 How much?") && e.includes("£200,000 to £2 million"), "Part E: JSON questions with the chosen labels");
   check(
     (await evaluate("document.querySelectorAll('[data-review-step=\"10\"] input[type=checkbox]').length")) === 7 &&
       !(await evaluate("document.getElementById('review-decl_3').checked")) && (await evaluate("document.getElementById('review-decl_1').checked")),
