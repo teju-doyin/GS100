@@ -1,14 +1,14 @@
 "use client";
 
-import { shell } from "@/content/shell";
 import { useShell } from "../../_shell/ShellProvider";
 import type { CategoryUi } from "./types";
 
 /**
- * "Are you entering this category?" (PRD 5.2, screen 07): Yes, enter it /
- * No, skip it. Default Yes. A radio pair styled as a segmented control, so
- * arrow keys and screen readers treat it as one choice. No applies at once
- * and collapses the category; it can be re-entered any time.
+ * "Are you entering this category?" (PRD 5.2, screen 07): "Yes, enter it" /
+ * "No, don't enter it" (labels from the JSON). Default Yes. A radio pair
+ * styled as a segmented control, so arrow keys and screen readers treat it
+ * as one choice. No applies at once: the category then asks "Where you
+ * stand" only (decision 42); it can be entered again any time.
  */
 export function EntrySwitch({ step, entry }: { step: number; entry: CategoryUi["entry"] }) {
   const { notEntered, setEntered } = useShell();
@@ -54,8 +54,8 @@ export function EntrySwitch({ step, entry }: { step: number; entry: CategoryUi["
         aria-describedby={entry.helper ? helperId : undefined}
         className="flex w-fit gap-1 rounded-xl bg-cream p-1"
       >
-        {option(true, shell.category.entry.yes)}
-        {option(false, shell.category.entry.no)}
+        {option(true, entry.yesLabel)}
+        {option(false, entry.noLabel)}
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
 // Accessibility check of the whole portal (PRD 9.1, WCAG 2.2 AA):
 //   - axe-core's WCAG 2.0 to 2.2 A and AA rules on every page and state:
 //     landing (desktop, mobile), each step and sub-step, errors, the
-//     not-entering panel, the saved toast, the mobile step list, Review with
-//     its alert, the confirmation page with the report, the expired notice.
+//     not-entered step (Where you stand only), the saved toast, the mobile
+//     step list dialog, Review with its alert, the confirmation page with
+//     the report, the expired notice.
 //     axe best-practice findings are printed as NOTE lines, not failures.
 //   - the Start page with JavaScript off (its form is the way in then)
 //   - "Skip to main content": the first Tab stop, visible when focused,
@@ -159,13 +160,13 @@ async function newDraft() {
   return draft;
 }
 
-/** A complete draft (C5 skipped, Part D and E blank); decl_3 left unticked when `failing`. */
+/** A complete draft (C5 not entered, with its Where you stand; Part D and E blank); decl_3 left unticked when `failing`. */
 function seedComplete(draft, { failing = false } = {}) {
   sql(`update public.applications set ${VALID_A_AND_B_SQL},
        decl_1 = true, decl_2 = true, decl_3 = ${!failing}, decl_4 = true, decl_5 = true where id = '${draft}'`);
   for (const [i, c] of FORM.categories.entries()) {
     if (c.code === "C5") {
-      sql(`insert into public.application_categories (application_id, category, entered) values ('${draft}', 'C5', false)`);
+      sql(`insert into public.application_categories (application_id, category, entered, where_you_stand) values ('${draft}', 'C5', false, 2)`);
       continue;
     }
     const applies = c.subSteps.find((s) => s.key === "applies").fields[0].options.find((o) => !o.exclusive).value;
@@ -267,7 +268,7 @@ try {
     ["/apply/step/4/stand", "C2 where you stand"],
     ["/apply/step/4/star", "C2 your story"],
     ["/apply/step/4/evidence", "C2 evidence"],
-    ["/apply/step/7", "step 7 (not entering)"],
+    ["/apply/step/7", "step 7 (not entered: Where you stand only)"],
     ["/apply/step/8", "step 8 (Part D)"],
     ["/apply/step/9", "step 9 (Part E)"],
     ["/apply/step/10", "step 10 (declarations)"],

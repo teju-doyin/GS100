@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   builtSubSteps,
+  categoryPasses,
   isCategoryBuilt,
   passingSubSteps,
   pickRendered,
   RENDERED,
   renderedKeys,
+  requiredSubSteps,
   validateRendered,
 } from "./rendered";
 import { validCategory, validFigures } from "./test-fixtures";
@@ -167,6 +169,16 @@ describe("RENDERED: category C2 (step 4) is built, sub-step by sub-step", () => 
     expect(validateRendered({ step: 4, sub: "star" }, { star_situation: long, star_task: "t", star_action: "a", star_result: "r" })).toEqual({ star_situation: "word_limit" });
     expect(validateRendered({ step: 4, sub: "evidence" }, { evidence_count: 0 })).toEqual({ evidence_count: "min_items" });
     expect(validateRendered({ step: 4, sub: "evidence" }, { evidence_count: 1 })).toEqual({});
+  });
+
+  it("requiredSubSteps and categoryPasses: entered, every sub-step; not entered, Where you stand only (decision 40)", () => {
+    expect(requiredSubSteps("C2", true)).toEqual(["facts", "applies", "stand", "star", "evidence"]);
+    expect(requiredSubSteps("C2", false)).toEqual(["stand"]);
+    expect(categoryPasses("C2", false, ["stand"])).toBe(true);
+    expect(categoryPasses("C2", false, [])).toBe(false);
+    expect(categoryPasses("C2", false, ["facts", "applies", "star", "evidence"])).toBe(false);
+    expect(categoryPasses("C2", true, ["stand"])).toBe(false);
+    expect(categoryPasses("C2", true, ["facts", "applies", "stand", "star", "evidence"])).toBe(true);
   });
 
   it("passingSubSteps: the built sub-steps whose saved answers pass", () => {

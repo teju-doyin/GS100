@@ -1,13 +1,14 @@
 # Alitheia UK Gender Smart 100: Applicant Portal PRD
 
-**Version:** 0.4 (draft for build)
-**Date:** 13 December 2026
+**Version:** 0.5 (draft for build)
+**Date:** 17 December 2026
 **Author:** Teju (AI & Digital Innovation, Alitheia Capital)
 **Status:** Draft for build. Items marked **[OPEN]** need a decision before or during development.
 **Prototype:** https://claude.ai/artifact/BQKRpfofVFEMs4h5S8xdWm (page "Applicant portal")
 **Changes in 0.2:** added section 9.5 (search, sharing and discoverability); decisions 13 to 19; open questions 17 to 20; the dates in section 12 are no longer the working dates.
 **Changes in 0.3:** decisions of 8 to 11 December (11 confirmed, 20 to 31): stack; PDF-only evidence; STAR Result prompts say 36 months; save and resume with an anonymous session; buttons Back, Next, Save and continue later; answers locked after submission; no confirmation email or reference number; Part E in its own table; Gender Spectrum report generated on submission (new section 4.4, now in scope); 8 March 2027 confirmed for the list announcement. Sections 1, 3 to 9, 11, 12 and 14 updated to match. `form-content.json` is now version 0.3.
 **Changes in 0.4:** report template with conditional text by spectrum level (section 4.4 rewritten); new `docs/report-content.json`; decisions 32 to 35; open questions 25 to 27.
+**Changes in 0.5:** UI corrections (decisions 36 to 38); report says "scoring your application" (decision 39); "Where you stand" asked in every category and the spectrum counts all five (decisions 40 to 42; decisions 10 and 34 updated; sections 4, 4.4, 5.1, 5.2, 5.8, 6.3 and 11.1 updated). `form-content.json` is now version 0.4 and `report-content.json` version 0.3.
 
 ---
 
@@ -106,8 +107,8 @@ Landing page (no side panel)
         1  Business information      (Part A)
         2  Risk check                (Part B)
         3  Entrepreneurship and ownership  (C1) ┐
-        4  Leadership                      (C2) │ each: enter or skip;
-        5  Employment                      (C3) │ if entered, 5 sub-steps
+        4  Leadership                      (C2) │ each: enter or not; entered: 5 sub-steps;
+        5  Employment                      (C3) │ not entered: Where you stand only
         6  Products and services           (C4) │
         7  Supply and value chain          (C5) ┘
         8  Anything else             (Part D, optional)
@@ -208,8 +209,8 @@ Every applicant gets the same two-page layout (the project lead's design, Gender
 1. **Filled in from the applicant's answers** (same rule for every level):
    - business name and submission date
    - the four-step spectrum bar, with "You are here" on the overall position
-   - one row per category: level label, a bar filled to that level, and "You chose: …" quoting the chosen statement word for word from `form-content.json`; a skipped category shows "Not entered"
-   - the **"Your strongest category"** badge on **every** entered category that has the highest position (decision 34)
+   - one row per category: level label, a bar filled to that level, and "You chose: …" quoting the chosen statement word for word from `form-content.json`. All five categories are shown, entered or not, with no "Not entered" label (decision 41)
+   - the **"Your strongest category"** badge on **every** category, entered or not, that has the highest position (decisions 34 and 41)
 2. **Chosen by the overall position** (four versions, `levels.1` to `levels.4`):
 
    | Part | Gender Negative | Gender Aware | Gender Proactive | Gender Strategic |
@@ -246,7 +247,7 @@ Every applicant gets the same two-page layout (the project lead's design, Gender
 - **Next** validates the current page or sub-step. If it is valid, it saves silently and moves on. If not, it shows inline errors and scrolls to and focuses the first invalid field.
 - **A failed save never blocks the applicant** [DECIDED]. Answers stay on the page, the app retries, and a small "Not saved yet" notice appears **[TBC: wording]**.
 - **Back** moves to the previous sub-step or step without validating. Back from step 1 returns to the landing page.
-- **Category sub-steps** (only when the category is entered):
+- **Category sub-steps** (all five when the category is entered; only Where you stand when it is not, see 5.2):
   1. Facts and figures
   2. What applies to you
   3. Where you stand
@@ -258,17 +259,18 @@ Every applicant gets the same two-page layout (the project lead's design, Gender
 - **Step status rules:**
   - **Complete:** visited and every required field is valid.
   - **Needs attention:** has errors and the applicant has tried to continue past it, or tried to submit.
-  - **Not entered:** a category the applicant chose to skip.
+  - **Not entered:** a category the applicant chose not to enter. Its "Where you stand" answer is still required.
 
 ### 5.2 Category entry [DECIDED]
 
 The deck says businesses complete **one to five categories**, but the Word form has no question for choosing them. Each category therefore opens with:
 
 > **Are you entering this category?** Businesses complete one to five categories.
-> [Yes, enter it] [No, skip it]
+> [Yes, enter it] [No, don't enter it]
 
 - The default is **Yes**.
-- Choosing **No** collapses the category to a short "You are not entering this category" panel. It isn't validated or scored, and it can be re-entered any time before submission.
+- Choosing **No** shows the note "You're not entering this category, but we ask every business where it stands." followed by that category's **Where you stand** question only (decision 42). The other sub-steps are hidden, not validated and not scored. The category can be entered again any time before submission.
+- **"Where you stand" is required in all five categories, entered or not** [DECIDED, decision 40].
 - Submission requires **at least one** entered category.
 
 ### 5.3 Validation [DECIDED]
@@ -334,7 +336,7 @@ In every tick-all-that-apply group, the "None of these" or "None identified" opt
 - Header counts: "{n} of 5 categories entered", "{n} of {total} sections ready".
 - Copy: "Check your answers. You cannot change them after you submit."
 - **Answers are locked after submission** [DECIDED].
-- **Submit** succeeds only if every section is valid, at least one category is entered, every entered category has at least one evidence item, and all five required declarations are ticked. The submit function checks all of this on the server, records the declaration timestamp, calculates and stores the spectrum (11.1), and returns everything the confirmation page and report need.
+- **Submit** succeeds only if every section is valid, at least one category is entered, every category (entered or not) has a "Where you stand" answer, every entered category has at least one evidence item, and all five required declarations are ticked. The submit function checks all of this on the server, records the declaration timestamp, calculates and stores the spectrum (11.1), and returns everything the confirmation page and report need.
 
 ---
 
@@ -390,7 +392,7 @@ Every entered category has five sub-steps:
 |---|---|---|
 | 1. Facts and figures | Rows of figures, each with **two columns: "36 months ago" and "Now"** [DECIDED, replaces the Word doc's "12 months ago"]. Helper: "Numbers and percentages, 36 months ago and now." Both columns are required for every applicant, for now [DECIDED]. | Required rows: both columns. Optional rows (marked "(optional)"): may be blank. Numbers ≥ 0, percentages ≤ 100. "Of whom women" can't exceed its total in the same column. Gender pay gap may be negative. |
 | 2. What applies to you | Multi-select. "None of these" is exclusive. | ≥ 1 tick |
-| 3. Where you stand | Single choice from 4 numbered statements (1 to 4). Spectrum labels are **not** shown to applicants [DECIDED], to avoid biasing answers. | One selected |
+| 3. Where you stand | Single choice from 4 numbered statements (1 to 4). Spectrum labels are **not** shown to applicants [DECIDED], to avoid biasing answers. Asked in every category, entered or not (5.2). | One selected, in every category |
 | 4. Your story | Instruction line, then Situation, Task, Action and Result, each with its prompt and a textarea. Result prompts say "36 months ago" [DECIDED], to match the figures. An expandable "See an example STAR story" shows the deck's illustrative Leadership example (below). | Each step required, ≤ 100 words |
 | 5. Evidence | Per-category note, plus the upload area, link field, gauge and list (see 5.6) | ≥ 1 item, ≤ 3 items, ≤ 10 MB, PDF only |
 
@@ -883,9 +885,9 @@ The portal must capture data in a form the dashboard can use.
 ### 11.1 Gender spectrum (automatic)
 
 - **Mapping** [DECIDED]: "Where you stand" option 1 = Gender Negative, 2 = Gender Aware, 3 = Gender Proactive, 4 = Gender Strategic, for every category.
-- **Overall position** [DECIDED]: the **mode** of the "Where you stand" values across **entered** categories only.
+- **Overall position** [DECIDED, changed 17 Dec]: the **mode** of the "Where you stand" values across **all five** categories, entered or not (decision 40). Every applicant is placed on the same five areas.
 - **Ties** [DECIDED]: ties can occur, for example 2, 2, 4, 4, 1 across five categories, or any two different values across two categories. The **lower** position wins.
-- The **highest** category position is also highlighted, for the report.
+- The **highest** category position, across all five categories, is also highlighted, for the report.
 - **Calculated once** [DECIDED]: the submit function calculates the result and stores it with the application. The applicant's report (4.4) and the reviewer dashboard both read the stored result.
 
 ### 11.2 Scoring
@@ -934,7 +936,7 @@ The deck's original dates, kept for reference only: call opens 7 Dec 2026; call 
 | 7 | Mobile: stacked logos, All steps far right, arrow-only Back, "Next" label | DECIDED |
 | 8 | Applicants choose which categories to enter (one to five), using an enter/skip switch | DECIDED |
 | 9 | Spectrum labels hidden from applicants on "Where you stand" | ASSUMPTION |
-| 10 | Spectrum = mode of "Where you stand" across entered categories | DECIDED |
+| 10 | Spectrum = mode of "Where you stand" across all five categories, entered or not (was: entered categories only; changed by decision 40) | DECIDED (17 Dec) |
 | 11 | Tie-break: lower position | DECIDED (11 Dec) |
 | 12 | Category score /16, overall = best three /48 (not /80) | PROPOSED |
 | 13 | Standalone .co.uk domain, not a subdomain of Alitheia's site; Alitheia named as organiser where relevant (9.5.1, 9.5.8) | DECIDED |
@@ -958,7 +960,14 @@ The deck's original dates, kept for reference only: call opens 7 Dec 2026; call 
 | 31 | The confirmation page keeps "What happens next": the report is not the end of the process. The list announcement on 8 March 2027 is a working date (4.3, 12) | DECIDED (11 Dec) |
 | 32 | The report is one template with conditional text: parts filled from the answers, parts chosen by the overall position (four versions), parts shared. All report text lives in `docs/report-content.json` (4.4) | DECIDED (13 Dec) |
 | 33 | Gender Strategic report: page 2 becomes "Staying Gender Strategic" (4.4) | DECIDED (13 Dec) |
-| 34 | "Your strongest category" badge goes on every entered category that shares the highest position (4.4) | DECIDED (13 Dec) |
+| 34 | "Your strongest category" badge goes on every category that shares the highest position (4.4); since decision 41, entered or not | DECIDED (13 Dec, updated 17 Dec) |
+| 36 | Typography reduced by one step (e.g. headings 3xl to 2xl); the white card is wider, with less blue margin | DECIDED (17 Dec) |
+| 37 | Desktop: side panel fixed on the left, only the main content scrolls. Pointer cursor on every clickable control. Mobile and tablet: the step list opens over a dimmed, blurred backdrop with a transition | DECIDED (17 Dec) |
+| 38 | Facts and figures accept numbers only: a decimal point is allowed, and a minus sign only where negative values are allowed (C3.3) | DECIDED (17 Dec) |
+| 39 | Report: "Reviewers are now scoring your application" (was "your stories"; `report-content.json` 0.2) | DECIDED (17 Dec) |
+| 40 | "Where you stand" is asked in all five categories, entered or not, and the overall position counts all five (5.2, 11.1) | DECIDED (17 Dec) |
+| 41 | The report shows all five categories with the statement chosen, with no "Not entered" label; the strongest-category badge applies across all five (4.4; `report-content.json` 0.3) | DECIDED (17 Dec) |
+| 42 | Not-entered wording: buttons "Yes, enter it" and "No, don't enter it"; note "You're not entering this category, but we ask every business where it stands." (5.2; `form-content.json` 0.4) | DECIDED (17 Dec) |
 | 35 | Case studies: a different portfolio company for Negative, Aware and Proactive, chosen after research; none for Strategic, for now; the reference number is removed from the report (4.4) | DECIDED (13 Dec) |
 
 ## 14. Open questions

@@ -22,7 +22,15 @@ describe("reviewStatuses / reviewCounts (PRD 5.8)", () => {
 
   it("counts: categories entered of 5, sections ready (anything but Needs attention) of 10", () => {
     const s = reviewStatuses({ notEntered: [6, 7], valid: (n) => n !== 2, blank: (n) => n === 9 });
-    expect(reviewCounts(s)).toEqual({ categoriesEntered: 3, categoriesTotal: 5, sectionsReady: 9, sectionsTotal: 10 });
+    expect(reviewCounts(s, [6, 7])).toEqual({ categoriesEntered: 3, categoriesTotal: 5, sectionsReady: 9, sectionsTotal: 10 });
+  });
+
+  it("a category not entered needs attention until its Where you stand is answered (decision 40)", () => {
+    const s = reviewStatuses({ notEntered: [6, 7], valid: (n) => n !== 7, blank: () => false });
+    expect(s[6]).toBe("not_entered");
+    expect(s[7]).toBe("needs_attention");
+    // Still not entered for the count.
+    expect(reviewCounts(s, [6, 7]).categoriesEntered).toBe(3);
   });
 });
 
@@ -51,10 +59,15 @@ describe("stepStatuses (PRD 5.1)", () => {
     expect(s[5]).toBe("none");
   });
 
-  it("not entered applies to skipped categories only", () => {
-    const s = stepStatuses({ visited: [], attention: [4], notEntered: [4, 8], valid: () => false });
+  it("not entered applies to categories not entered, once Where you stand is answered (decision 40)", () => {
+    const s = stepStatuses({ visited: [], attention: [], notEntered: [4, 8], valid: () => true });
     expect(s[4]).toBe("not_entered");
     expect(s[8]).toBe("none"); // not a category
+  });
+
+  it("a category not entered without its Where you stand answer follows the usual rules", () => {
+    expect(stepStatuses({ visited: [4], attention: [4], notEntered: [4], valid: () => false })[4]).toBe("needs_attention");
+    expect(stepStatuses({ visited: [4], attention: [], notEntered: [4], valid: () => false })[4]).toBe("none");
   });
 });
 

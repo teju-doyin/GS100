@@ -25,8 +25,10 @@ const pill = async (step, label) => (await cardText(step)).includes(label);
 const choose = (inputId) => evaluate(`document.getElementById(${JSON.stringify(inputId)}).closest('label').click()`);
 const label = (fields, id, value) => fields.flatMap((f) => f.fields ?? [f]).find((f) => f.id === id).options.find((o) => o.value === value).label;
 
-// C1 to C4 entered at 2, 2, 4, 4 (a tie: the lower, 2, wins); C5 skipped.
+// C1 to C4 entered at 2, 2, 4, 4; C5 not entered, at 1 (decision 40: it counts).
+// 2, 2, 4, 4, 1 is a tie: the lower, 2, wins.
 const POSITIONS = { C1: 2, C2: 2, C3: 4, C4: 4 };
+const C5_STAND = 1;
 
 try {
   await viewport(1280, 1100);
@@ -41,7 +43,7 @@ try {
        decl_1 = true, decl_2 = true, decl_3 = false, decl_4 = true, decl_5 = true where id = '${draft}'`);
   for (const c of FORM.categories) {
     if (!(c.code in POSITIONS)) {
-      sql(`insert into public.application_categories (application_id, category, entered) values ('${draft}', '${c.code}', false)`);
+      sql(`insert into public.application_categories (application_id, category, entered, where_you_stand) values ('${draft}', '${c.code}', false, ${C5_STAND})`);
       continue;
     }
     const applies = c.subSteps.find((s) => s.key === "applies").fields[0].options.find((o) => !o.exclusive).value;
@@ -81,7 +83,10 @@ try {
   check(c1Text.includes(`Statement 2: ${stand2}`), "C1 summary: Where you stand as \"Statement 2: …\" (statement text, no spectrum label)");
   check(c1Text.includes("S 3 · T 3 · A 3 · R 3") && c1Text.includes("1 item"), "C1 summary: story word counts and 1 item of evidence");
   check(!/Gender (Negative|Aware|Proactive|Strategic)/.test(await bodyText()), "no spectrum labels on Review");
-  check((await cardText(7)).trim().split("\n").filter(Boolean).length <= 4, "a skipped category shows no answer summary");
+  const c5 = FORM.categories[4];
+  const c5Stand = c5.subSteps.find((x) => x.key === "stand").fields[0].options.find((o) => o.value === C5_STAND).label;
+  const c5Text = await cardText(7);
+  check(c5Text.includes(`Statement ${C5_STAND}: ${c5Stand}`) && !c5Text.includes("1 item") && !/S \d/.test(c5Text), "a category not entered shows its Where you stand answer only (decision 40)");
   check((await cardText(8)).includes(FORM.partD.fields[0].label) && (await cardText(8)).includes("We also run a returners programme."), "Part D: the JSON question and the answer");
   const e = await cardText(9);
   check(e.includes("E1 Do you want to join") && e.includes("E3 If yes, how much?") && e.includes("£200,000 to £2 million"), "Part E: JSON questions with the chosen labels");
@@ -136,11 +141,11 @@ try {
   );
   const conf = (sel) => evaluate(`document.querySelector(${JSON.stringify(sel)})?.innerText ?? ''`);
   check((await conf("#thank-you")).includes("Test Business Ltd"), "shows the returned answers: the business name");
-  check((await conf("#report-headline")).endsWith("Gender Aware."), "returned spectrum: 2, 2, 4, 4 gives overall Gender Aware (ties to the lower)");
+  check((await conf("#report-headline")).endsWith("Gender Aware."), "returned spectrum: 2, 2, 4, 4 and C5 (not entered) 1 give overall Gender Aware (ties to the lower)");
   check(
     JSON.stringify(await evaluate("[...document.querySelectorAll('#report [data-badge]')].map(b => b.closest('[data-category]').dataset.category)")) === JSON.stringify(["C3", "C4"]) &&
-      (await conf("#report [data-category=\"C5\"] [data-level-label]")) === "Not entered",
-    "highest 4: C3 and C4 badged; C5 not entered",
+      (await conf("#report [data-category=\"C5\"] [data-level-label]")) === "Gender Negative",
+    "highest 4: C3 and C4 badged; C5, not entered, shows its own level (Gender Negative)",
   );
   check(await evaluate("document.getElementById('answers-decl_3')?.checked === true"), "declarations returned: decl_3 ticked");
   check(app("status || '|' || coalesce(owner_id::text, 'null') || '|' || spectrum_overall || '|' || spectrum_highest || '|' || (declared_at is not null)") === "submitted|null|2|4|true",

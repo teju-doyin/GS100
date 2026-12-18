@@ -8,8 +8,10 @@
  *   - level text chosen by the stored overall position, and only that
  *     level's text is included
  *   - the next-steps title: the level's own title when set, else the common one
- *   - "Your strongest category" on every entered category at the stored
- *     highest position
+ *   - one row for each of the five categories, entered or not, quoting the
+ *     statement chosen (decision 41: no "Not entered" label)
+ *   - "Your strongest category" on every category at the stored highest
+ *     position, entered or not
  *   - the case study left out when the level has none
  *
  * Positions are the stored result (submit_application); nothing here
@@ -25,12 +27,10 @@ export type ReportLevel = { value: number; label: string };
 export type ReportRow = {
   code: string;
   title: string;
-  /** null: not entered. */
-  level: number | null;
-  /** The level label, or the "Not entered" text. */
+  level: number;
   levelLabel: string;
-  /** "You chose: "…"", or null when not entered. */
-  youChose: string | null;
+  /** "You chose: "…"". */
+  youChose: string;
   /** The badge text on the strongest categories, else null. */
   strongestBadge: string | null;
 };
@@ -89,7 +89,7 @@ export type ReportContent = {
     title: string;
     submittedLine: string;
     position: { eyebrow: string; headline: string; youAreHere: string };
-    categories: { title: string; intro: string; youChose: string; notEntered: string; strongestBadge: string };
+    categories: { title: string; intro: string; youChose: string; strongestBadge: string };
     nextStepsTitle: string;
     caseStudy: {
       eyebrow: string;
@@ -164,11 +164,10 @@ export function buildReport(
   };
   const f = (t: string, extra: Record<string, string> = {}) => fill(t, { ...vars, ...extra });
 
+  // Every category has a stored position: submit requires Where you stand in all five (decision 40).
   const rows: ReportRow[] = form.categories.map((cat) => {
     const pos = positions[cat.code];
-    if (typeof pos !== "number") {
-      return { code: cat.code, title: cat.title, level: null, levelLabel: c.categories.notEntered, youChose: null, strongestBadge: null };
-    }
+    if (typeof pos !== "number") throw new Error(`No stored position for ${cat.code}`);
     const options = cat.subSteps.find((s) => s.key === "stand")?.fields[0]?.options ?? [];
     const statement = options.find((o) => o.value === pos)?.label;
     if (!statement) throw new Error(`${cat.code} has no statement ${pos}`);

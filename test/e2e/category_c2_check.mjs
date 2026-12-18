@@ -73,7 +73,7 @@ try {
   const t = await bodyText();
   check(t.includes(C2.entry.label) && t.includes(C2.entry.helper), "\"Are you entering this category?\" with its helper, from the JSON");
   check(await checked("c2_entered-yes"), "the switch defaults to Yes, enter it (PRD 5.2)");
-  check(t.includes("Yes, enter it") && t.includes("No, skip it"), "switch options: Yes, enter it / No, skip it");
+  check(C2.entry.yesLabel === "Yes, enter it" && C2.entry.noLabel === "No, don't enter it" && t.includes(C2.entry.yesLabel) && t.includes(C2.entry.noLabel), "switch options from the JSON: Yes, enter it / No, don't enter it");
   check(await evaluate("document.querySelectorAll('[data-segment]').length === 5"), "five-segment sub-step progress");
   check(!(await segment("facts")).includes("bg-gold"), "no segment is gold before anything is complete");
   const facts = sub("facts");
@@ -242,20 +242,44 @@ try {
     "C2 shows Complete in the side panel",
   );
 
-  // --- Skip and re-enter -------------------------------------------------------
+  // --- Not entered: Where you stand only, still required (decisions 40 to 42) ----
+  const standSub = sub("stand");
+  const panelHas = (text) => evaluate(`[...document.querySelectorAll('nav[aria-label="Application steps"] a[href="/apply/step/4"]')][0]?.innerText.includes(${JSON.stringify(text)})`);
   await goto(`${BASE}/apply/step/${STEP}/facts`);
-  await clickLabel("No, skip it");
-  check(await waitFor(async () => (await bodyText()).includes("You are not entering this category"), "skipped"), "No, skip it collapses the category at once");
-  check(!(await evaluate("!!document.querySelector('[data-segment]')")), "no sub-steps while skipped");
-  check(await waitFor(() => cat("entered") === "f", "db skipped"), "saved: entered = false");
+  await clickLabel(C2.entry.noLabel);
+  check(await waitFor(async () => (await bodyText()).includes(C2.entry.notEnteredNote), "note"), "No, don't enter it shows the note from the JSON at once");
+  const document_text = await bodyText();
+  check(!(await evaluate("!!document.querySelector('[data-segment]')")) && !(await evaluate("!!document.getElementById('figures.C2.1.now')")), "no sub-step progress and no other sub-step while not entered");
   check(
-    await waitFor(() => evaluate(`[...document.querySelectorAll('nav[aria-label="Application steps"] a[href="/apply/step/4"]')][0]?.innerText.includes('Not entered')`), "not entered"),
-    "side panel: Not entered",
+    (await bodyText()).includes(standSub.title) && standSub.fields[0].options.every((o) => document_text.includes(o.label)),
+    "Where you stand is asked: the four statements",
   );
+  check(await checked("where_you_stand-2"), "the answer chosen while entered is kept");
+  check(await waitFor(() => cat("entered") === "f", "db not entered"), "saved: entered = false");
+  check(await waitFor(() => panelHas("Not entered"), "not entered"), "side panel: Not entered (Where you stand answered)");
+  await shot("c2-not-entered");
+
+  // Without an answer: Next stops on it, as anywhere else.
+  sql(`update public.application_categories set where_you_stand = null where application_id = '${draft}' and category = 'C2'`);
+  await goto(`${BASE}/apply/step/${STEP}`);
+  await waitFor(async () => (await bodyText()).includes(C2.entry.notEnteredNote), "reloaded");
+  check(await checked("c2_entered-no"), "still not entered after a reload");
+  check(!(await panelHas("Not entered")), "side panel: no Not entered label while Where you stand is unanswered");
+  await next();
+  check((await path()) === `/apply/step/${STEP}` && (await errorOf("where_you_stand")) === msg("required"), "Next without an answer: required, stays on the step");
+  check(await waitFor(() => panelHas("Needs attention"), "attention"), "side panel: Needs attention");
+  await evaluate("document.getElementById('where_you_stand-4').closest('label').click()");
+  await next();
+  check(await waitFor(async () => (await path()) === "/apply/step/5/facts", "step 5"), "with an answer, Next moves on to the next category");
+  check(await waitFor(() => cat("where_you_stand") === "4", "db stand 4"), "saved: where_you_stand = 4");
+  check(await waitFor(() => panelHas("Not entered"), "not entered again"), "side panel: Not entered again");
+  await clickButton("Back");
+  check(await waitFor(async () => (await path()) === `/apply/step/${STEP}`, "back to 4"), "Back from step 5 returns to the not-entered category");
+  check(await waitFor(async () => (await bodyText()).includes(C2.entry.notEnteredNote), "note again"), "it still asks Where you stand only");
+
   await goto(`${BASE}/apply/step/${STEP}/facts`);
-  check((await checked("c2_entered-no")) && (await bodyText()).includes("You are not entering this category"), "still skipped after a reload");
-  await shot("c2-skipped");
-  await clickLabel("Yes, enter it");
+  await waitFor(async () => (await bodyText()).includes(C2.entry.notEnteredNote), "note on /facts");
+  await clickLabel(C2.entry.yesLabel);
   check(await waitFor(() => evaluate(`document.getElementById(${JSON.stringify(cell("C2.1", "now"))})?.value === '10'`), "re-entered"), "Yes, enter it brings the category back with its answers");
   check(await waitFor(() => cat("entered") === "t", "db entered"), "saved: entered = true");
 

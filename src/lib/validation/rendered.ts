@@ -115,6 +115,20 @@ export function builtSubSteps(code: CategoryCode, rendered: Rendered = RENDERED)
   return (Object.keys(rendered.categories[code]) as SubKey[]).filter((k) => rendered.categories[code][k]);
 }
 
+/**
+ * The sub-steps a category must pass: every built one when entered; only
+ * "Where you stand" when not (decision 40: asked in every category).
+ */
+export function requiredSubSteps(code: CategoryCode, entered: boolean, rendered: Rendered = RENDERED): SubKey[] {
+  const built = builtSubSteps(code, rendered);
+  return entered ? built : built.filter((k) => k === "stand");
+}
+
+/** Whether a category passes, given its passing sub-steps (passingSubSteps). */
+export function categoryPasses(code: CategoryCode, entered: boolean, passing: readonly SubKey[], rendered: Rendered = RENDERED): boolean {
+  return requiredSubSteps(code, entered, rendered).every((k) => passing.includes(k));
+}
+
 /** The field definitions of a section step (Part A, B, D, E, declarations); [] otherwise. */
 export function sectionFieldsOf(loc: Location): Field[] {
   const def = stepDef(loc.step);

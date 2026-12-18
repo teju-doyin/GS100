@@ -24,8 +24,8 @@ import {
 import { useShell } from "../_shell/ShellProvider";
 
 export function ReviewStep() {
-  const { review, submitState } = useShell();
-  const counts = reviewCounts(review);
+  const { review, submitState, notEntered } = useShell();
+  const counts = reviewCounts(review, notEntered);
   const r = shell.review;
   return (
     <div className="mt-6">
@@ -61,7 +61,8 @@ export function ReviewStep() {
 function Card({ step, status }: { step: StepDef; status: ReviewStatus }) {
   const { leaveTo, untouched } = useShell();
   const isUntouched = untouched.includes(step.n) && status !== "not_entered";
-  const showSummary = !isUntouched && (status === "complete" || status === "needs_attention");
+  // A category not entered shows its Where you stand answer (decision 40).
+  const showSummary = !isUntouched && (status === "complete" || status === "needs_attention" || status === "not_entered");
   return (
     <SectionCard
       step={step}
@@ -88,7 +89,7 @@ function Card({ step, status }: { step: StepDef; status: ReviewStatus }) {
 }
 
 function Summary({ step }: { step: StepDef }) {
-  const { values, evidence } = useShell();
+  const { values, evidence, notEntered } = useShell();
   const v = values({ step: step.n, sub: null });
   if (step.category) {
     const at = (key: SubKey) => values({ step: step.n, sub: key });
@@ -96,6 +97,7 @@ function Summary({ step }: { step: StepDef }) {
     return (
       <CategorySummary
         code={step.category}
+        standOnly={notEntered.includes(step.n)}
         a={{
           stand: at("stand").where_you_stand,
           applies: at("applies").applies,

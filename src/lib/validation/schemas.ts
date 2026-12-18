@@ -119,13 +119,17 @@ function subStepSchemas(code: CategoryCode) {
   };
 }
 
-/** A whole category. Not entered (PRD 5.2): nothing else is validated. */
+/**
+ * A whole category. "Where you stand" is required in every category, entered
+ * or not (decision 40); a category not entered (PRD 5.2) is checked on that
+ * answer only.
+ */
 function categorySchema(code: CategoryCode) {
   categoryDef(code); // fail fast if the JSON lost a category
   return record.superRefine((v, ctx) => {
     const report = reporter(ctx, []);
     if (typeof v.entered !== "boolean") return report("invalid", ["entered"]);
-    if (!v.entered) return;
+    if (!v.entered) return checkCategoryPart(code, "stand", v, report);
     checkFigures(code, v.figures, report);
     checkCategoryPart(code, "applies", v, report);
     checkCategoryPart(code, "stand", v, report);

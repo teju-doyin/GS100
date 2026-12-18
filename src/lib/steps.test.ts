@@ -93,6 +93,15 @@ describe("nextLocation / prevLocation", () => {
     expect(nextLocation({ step: 4, sub: null }, skipped)).toEqual({ step: 5, sub: "facts" });
     expect(prevLocation({ step: 5, sub: "facts" }, skipped)).toEqual({ step: 4, sub: null });
   });
+
+  it("a category not entered asks Where you stand only: Next and Back leave the step (decision 42)", () => {
+    const skipped = (s: number) => s !== 4;
+    expect(nextLocation({ step: 4, sub: "stand" }, skipped)).toEqual({ step: 5, sub: "facts" });
+    expect(prevLocation({ step: 4, sub: "stand" }, skipped)).toEqual({ step: 3, sub: "evidence" });
+    // Entered: the usual sub-steps either side.
+    expect(nextLocation({ step: 4, sub: "stand" })).toEqual({ step: 4, sub: "star" });
+    expect(prevLocation({ step: 4, sub: "stand" })).toEqual({ step: 4, sub: "applies" });
+  });
   it("Back from a category's first sub-step goes to the previous step's last part", () => {
     expect(prevLocation({ step: 4, sub: "facts" })).toEqual({ step: 3, sub: "evidence" });
     expect(prevLocation({ step: 3, sub: "facts" })).toEqual({ step: 2, sub: null });

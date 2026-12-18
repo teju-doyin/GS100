@@ -1,9 +1,9 @@
 {
   "meta": {
     "name": "Alitheia UK Gender Smart 100 application form",
-    "version": "0.3",
-    "updated": "2026-12-11",
-    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only. Version 0.3 (11 Dec 2026, decisions of the project lead): no closing date until the new dates are set (the days-left counter stays hidden); the list announcement on 8 March 2027 is the only confirmed key date; tie-break is the lower position; the Gender Spectrum report is generated on submission.",
+    "version": "0.4",
+    "updated": "2026-12-17",
+    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only. Version 0.3 (11 Dec 2026, decisions of the project lead): no closing date until the new dates are set (the days-left counter stays hidden); the list announcement on 8 March 2027 is the only confirmed key date; tie-break is the lower position; the Gender Spectrum report is generated on submission. Version 0.4 (17 Dec 2026, decisions of the project lead): 'Where you stand' is asked in every category, entered or not, and the spectrum counts all five categories; the not-entered choice reads 'No, don't enter it' with a short note.",
     "rules": [
       "Do not reword labels, options or prompts without updating this file and the PRD decisions log.",
       "Store option 'value' codes, not labels.",
@@ -64,9 +64,9 @@
         "description": "Gender is core to operations and decisions"
       }
     ],
-    "method": "mode of where_you_stand across entered categories",
+    "method": "mode of where_you_stand across all five categories, entered or not",
     "tieBreak": "lower",
-    "alsoReport": "highest category position",
+    "alsoReport": "highest category position, across all five categories",
     "report": {
       "generatedOn": "submission",
       "delivery": "Shown on the confirmation page, with a Download PDF button. No email.",
@@ -427,7 +427,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {
@@ -634,7 +639,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {
@@ -857,7 +867,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {
@@ -1076,7 +1091,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {
@@ -1270,7 +1290,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {

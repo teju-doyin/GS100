@@ -92,8 +92,9 @@ export function ShellProvider({ data, children }: { data: ShellData; children: R
 
   const location = useMemo<Location | null>(() => {
     const loc = parseLocation(pathname);
-    // A skipped category has no sub-steps: it shows its "not entering" panel.
-    return loc && notEntered.includes(loc.step) ? { step: loc.step, sub: null } : loc;
+    // A category not entered asks "Where you stand" only (decisions 40, 42),
+    // whatever its URL: its answers are saved, checked and shown as that sub-step's.
+    return loc && notEntered.includes(loc.step) ? { step: loc.step, sub: "stand" } : loc;
   }, [pathname, notEntered]);
 
   const isEntered = useCallback((step: number) => !notEntered.includes(step), [notEntered]);

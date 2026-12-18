@@ -65,7 +65,8 @@ export function validCategory(code: CategoryCode) {
   };
 }
 
-export const notEntered = () => ({ entered: false });
+/** A category not entered: Where you stand is still answered (decision 40). */
+export const notEntered = (stand = 2) => ({ entered: false, where_you_stand: stand });
 
 export function validApplication() {
   return {

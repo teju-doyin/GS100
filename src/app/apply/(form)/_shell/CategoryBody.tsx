@@ -17,8 +17,8 @@ import { Placeholder } from "./Placeholder";
 /**
  * A category step (PRD 5.2, 6.3): "Are you entering this category?" on its
  * first sub-step, the five-segment sub-step progress (PRD 5.1), then the
- * current sub-step. A skipped category shows the switch and the "not
- * entering" panel instead.
+ * current sub-step. A category not entered shows the switch, the
+ * not-entered note and "Where you stand" only (decisions 40, 42).
  *
  * Segments: blue = current; gold = complete, meaning the saved answers of
  * that sub-step pass its rules (worked out on the server, see data.ts).
@@ -41,10 +41,23 @@ export function CategoryBody({
   const titles = Object.fromEntries(category.subSteps.map((s) => [s.key, s.title])) as Record<SubKey, string>;
 
   if (notEntered.includes(step)) {
+    // Not entered (decisions 40, 42): the note, then "Where you stand" only,
+    // still required. No sub-step progress: it is the only question.
+    const stand = category.subSteps.find((s) => s.key === "stand");
     return (
       <>
         {built && <EntrySwitch step={step} entry={category.entry} />}
-        <div className="mt-6 rounded-lg bg-cream p-6 text-ink">{shell.category.notEntering}</div>
+        <p id="not-entered-note" className="mt-6 rounded-lg bg-cream px-6 py-4 text-ink">
+          {category.entry.notEnteredNote}
+        </p>
+        {stand && RENDERED.categories[code].stand ? (
+          <>
+            <h2 className="mt-8 text-lg font-semibold text-ink">{stand.title}</h2>
+            <StandStep sub={stand} />
+          </>
+        ) : (
+          <Placeholder />
+        )}
       </>
     );
   }

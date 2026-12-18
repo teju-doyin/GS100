@@ -1,9 +1,9 @@
 {
   "meta": {
     "name": "Alitheia UK Gender Smart 100 Gender Spectrum report content",
-    "version": "0.1",
-    "updated": "2026-12-13",
-    "source": "Text taken from the project lead's report design (Gender_Spectrum_report_page_1.png and _page_2.png, Gender Proactive sample). Other levels are placeholders until the text is written. See PRD section 4.4.",
+    "version": "0.3",
+    "updated": "2026-12-17",
+    "source": "Text taken from the project lead's report design (Gender_Spectrum_report_page_1.png and _page_2.png, Gender Proactive sample). Other levels are placeholders until the text is written. See PRD section 4.4. Version 0.2 (17 Dec 2026, decision of the project lead): 'Reviewers are now scoring your stories' changed to 'Reviewers are now scoring your application'. Version 0.3 (17 Dec 2026, decisions of the project lead): the position counts all five categories, entered or not; every category shows the statement chosen, with no 'Not entered' label.",
     "rules": [
       "One template for every applicant. Text in 'common' is the same for everyone; text in 'levels' is chosen by the applicant's overall position (1 to 4).",
       "Do not reword any text in code. Change it here first and note it in the PRD decisions log.",
@@ -42,7 +42,6 @@
       "title": "Your position in each category",
       "intro": "Based on the statement you chose under \"Where you stand\". Your overall position is the one you chose most often.",
       "youChose": "You chose: \"{statement}\"",
-      "notEntered": "Not entered",
       "strongestBadge": "Your strongest category"
     },
     "nextStepsTitle": "Steps to move to the next level",
@@ -58,8 +57,8 @@
     "about": {
       "title": "About this report",
       "bullets": [
-        "Your position comes from the statements you chose under \"Where you stand\" in each category you entered. It is the position you chose most often.",
-        "Reviewers are now scoring your stories. This report does not include those scores, and it does not decide whether you are listed.",
+        "Your position comes from the statements you chose under \"Where you stand\" in all five categories. It is the position you chose most often.",
+        "Reviewers are now scoring your application. This report does not include those scores, and it does not decide whether you are listed.",
         "The list is announced on {listAnnouncementDate}. Being listed is not a commitment by Alitheia to invest.",
         "Questions: {contactEmail}"
       ]
@@ -150,9 +149,10 @@
     }
   },
   "rules": {
-    "overallPosition": "Mode of 'Where you stand' across entered categories; ties go to the lower position (form-content.json spectrum).",
-    "strongestCategory": "Badge every entered category that has the highest position. If several share it, all get the badge.",
+    "overallPosition": "Mode of 'Where you stand' across all five categories, entered or not; ties go to the lower position (form-content.json spectrum).",
+    "strongestCategory": "Badge every category, entered or not, that has the highest position. If several share it, all get the badge.",
     "nextStepsTitle": "Use levels[n].nextSteps.title when set; otherwise common.nextStepsTitle.",
-    "caseStudy": "Show the case study for the applicant's overall position. If it is null (Gender Strategic), leave the section out."
+    "caseStudy": "Show the case study for the applicant's overall position. If it is null (Gender Strategic), leave the section out.",
+    "categoryRows": "Show all five categories with the statement chosen. No 'Not entered' label."
   }
 }

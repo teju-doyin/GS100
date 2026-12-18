@@ -3,7 +3,7 @@ import { createUserClient } from "@/lib/supabase/server";
 import { percentComplete, reviewStatuses, stepStatuses, type ReviewStatus, type StepStatus } from "@/lib/progress";
 import { isEmpty } from "@/lib/validation/rules";
 import { locationKey, STEPS, SUB_KEYS, type Location, type SubKey } from "@/lib/steps";
-import { builtSubSteps, passingSubSteps, pickRendered, renderedKeys, validateRendered } from "@/lib/validation/rendered";
+import { categoryPasses, passingSubSteps, pickRendered, renderedKeys, validateRendered } from "@/lib/validation/rendered";
 import type { CategoryCode } from "@/lib/validation";
 
 /** One evidence item as the applicant sees it (PRD 5.6). */
@@ -104,7 +104,8 @@ export async function loadShell(): Promise<ShellData | null> {
     const def = STEPS[n - 1];
     if (def.key === "review") return true;
     if (def.key === "E") return passes({ step: n, sub: null }, (cpp ?? {}) as Row);
-    if (def.category) return subDone[n].length === builtSubSteps(def.category).length;
+    // Not entered: Where you stand only (decision 40).
+    if (def.category) return categoryPasses(def.category, !notEntered.includes(n), subDone[n]);
     return passes({ step: n, sub: null }, app as Row);
   };
 

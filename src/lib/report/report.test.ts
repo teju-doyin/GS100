@@ -10,10 +10,11 @@ const sources = {
   listAnnouncementDate: "8 March 2027",
 };
 
+/** Positions for all five categories (decision 40): the ones given, the rest at the overall position. */
 const input = (positions: Record<string, number>, overall: number, highest: number): ReportInput => ({
   businessName: "Test Business Ltd",
   submittedAt: "2027-01-14T10:00:00+00:00",
-  spectrum: { overall, highest, positions },
+  spectrum: { overall, highest, positions: { C1: overall, C2: overall, C3: overall, C4: overall, C5: overall, ...positions } },
 });
 
 const statement = (code: string, n: number) =>
@@ -101,13 +102,28 @@ describe("buildReport", () => {
     expect(r.categories.rows[2].strongestBadge).toBe(content.common.categories.strongestBadge);
   });
 
-  it("quotes the chosen statement word for word; not entered rows say so", () => {
-    const r = buildReport(input({ C2: 3, C4: 1 }, 1, 3), sources);
+  it("all five categories, entered or not, quote the chosen statement word for word; no Not entered label (decision 41)", () => {
+    const r = buildReport(input({ C1: 1, C2: 3, C3: 1, C4: 1, C5: 2 }, 1, 3), sources);
+    expect(r.categories.rows.map((x) => x.code)).toEqual(["C1", "C2", "C3", "C4", "C5"]);
     const [c1, c2, , c4] = r.categories.rows;
+    expect(c1.youChose).toBe(`You chose: "${statement("C1", 1)}"`);
     expect(c2.youChose).toBe(`You chose: "${statement("C2", 3)}"`);
     expect(c4.youChose).toBe(`You chose: "${statement("C4", 1)}"`);
-    expect(c1).toMatchObject({ level: null, levelLabel: content.common.categories.notEntered, youChose: null, strongestBadge: null });
+    expect(r.categories.rows.every((x) => typeof x.level === "number" && x.levelLabel && x.youChose)).toBe(true);
+    expect(JSON.stringify(r)).not.toContain("Not entered");
     expect(r.categories.rows.filter((x) => x.strongestBadge).map((x) => x.code)).toEqual(["C2"]);
+  });
+
+  it("a missing position is an error, never a guess", () => {
+    const bad = input({}, 2, 2);
+    delete bad.spectrum.positions.C3;
+    expect(() => buildReport(bad, sources)).toThrow("C3");
+  });
+
+  it('says "Reviewers are now scoring your application" (report-content.json 0.2)', () => {
+    const r = buildReport(input({}, 3, 3), sources);
+    expect(r.about.bullets).toContain("Reviewers are now scoring your application. This report does not include those scores, and it does not decide whether you are listed.");
+    expect(JSON.stringify(r)).not.toContain("scoring your stories");
   });
 
   it("fills business name, date, programme name, list date and contact; [TBC] stays as-is", () => {

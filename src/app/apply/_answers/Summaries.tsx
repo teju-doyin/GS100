@@ -111,17 +111,20 @@ export function PartBSummary({ v }: { v: Values }) {
   );
 }
 
-export function CategorySummary({ code, a }: { code: string; a: CategoryAnswers }) {
+/** standOnly: a category not entered, which answers Where you stand only (decision 40). */
+export function CategorySummary({ code, a, standOnly = false }: { code: string; a: CategoryAnswers; standOnly?: boolean }) {
   const s = shell.review.summary;
   const def = form.categories.find((c) => c.code === code)!;
   const sub = (key: string) => def.subSteps.find((x) => x.key === key)!.fields as AnyField[];
   const standLabel = optionLabel(sub("stand")[0], a.stand);
   const appliesText = Array.isArray(a.applies) ? a.applies.map((x) => optionLabel(sub("applies")[0], x)).filter(Boolean).join("; ") : "";
   const story = (["S", "T", "A", "R"] as const).map((l) => `${l} ${countWords(typeof a.star[l] === "string" ? a.star[l] : "")}`).join(" · ");
+  const stand: [string, ReactNode] = [s.whereYouStand, typeof a.stand === "number" && standLabel ? s.statement(a.stand, standLabel) : null];
+  if (standOnly) return <Items items={[stand]} />;
   return (
     <Items
       items={[
-        [s.whereYouStand, typeof a.stand === "number" && standLabel ? s.statement(a.stand, standLabel) : null],
+        stand,
         [s.whatApplies, appliesText || null],
         [s.story, story],
         [s.evidence, s.items(a.evidenceCount)],

@@ -142,7 +142,7 @@ function Confirmed({ c, heading }: { c: Confirmation; heading: React.RefObject<H
   );
 }
 
-/** One section's answers, read-only. Pills only where the section has no answers. */
+/** One section's answers, read-only. Pills where the section has no answers, and on a category not entered. */
 function AnswerCard({ step, c }: { step: StepDef; c: Confirmation }) {
   const a = c.answers;
   let status: SectionStatus | null = null;
@@ -150,10 +150,12 @@ function AnswerCard({ step, c }: { step: StepDef; c: Confirmation }) {
   if (step.category) {
     const cat = c.categories.find((x) => x.code === step.category);
     if (!cat?.entered) status = "not_entered";
-    else
+    // Not entered: its Where you stand answer only (decision 40).
+    if (cat)
       body = (
         <CategorySummary
           code={step.category}
+          standOnly={!cat.entered}
           a={{ stand: cat.whereYouStand, applies: cat.applies, star: cat.star, evidenceCount: cat.evidence.length }}
         />
       );

@@ -1,4 +1,5 @@
--- Tests for 20261215120000_submit_application.sql (PRD 4.3, 5.8, 11.1).
+-- Tests for 20261215120000_submit_application.sql (PRD 4.3, 5.8, 11.1) and
+-- 20261218120000_stand_in_every_category.sql (decisions 40 to 42).
 -- Prints PASS/FAIL lines. Each case starts from a fresh, fully valid draft
 -- (built from public.form_rules, so it follows docs/form-content.json),
 -- changes one thing, submits as the applicant and checks the outcome.
@@ -102,7 +103,7 @@ begin
   perform pg_temp.check(jsonb_array_length(res -> 'categories') = 5, 'returns all five categories');
   perform pg_temp.check(res #>> '{categories,0,evidence,0,url}' = 'https://example.org/C1', 'returns each category''s evidence');
   perform pg_temp.check(res #>> '{categories,1,star,S}' = 'Situation words.', 'returns the STAR answers');
-  perform pg_temp.check(res #>> '{spectrum,positions,C4}' = '3', 'returns each entered category''s position');
+  perform pg_temp.check(res #>> '{spectrum,positions,C4}' = '3', 'returns each category''s position');
   perform pg_temp.check(res ->> 'submittedAt' is not null and res ->> 'declaredAt' is not null, 'returns the submission and declaration times');
   perform pg_temp.check(not (res -> 'answers' -> 'A') ? 'owner_id' and not res ? 'id', 'returns no ids or internal columns');
 end $$;
@@ -110,7 +111,8 @@ end $$;
 select pg_temp.check((pg_temp.submit(1) ->> 'reason') = 'no_draft', 'a submitted application cannot be submitted again');
 
 -- =============================================================================
--- Spectrum (PRD 11.1): mode over entered categories, ties to the lower
+-- Spectrum (PRD 11.1, decision 40): mode over all five categories, entered
+-- or not, ties to the lower
 -- =============================================================================
 create or replace function pg_temp.spectrum(n int, positions int[], skipped text[] default '{}') returns text language plpgsql as $$
 declare res jsonb;
@@ -125,12 +127,24 @@ begin
 end $$;
 
 select pg_temp.check(pg_temp.spectrum(10, '{2,2,4,4,1}') = '2/4', 'ties: 2, 2, 4, 4, 1 gives 2 (the lower of 2 and 4); highest 4');
-select pg_temp.check(pg_temp.spectrum(11, '{3,1,4,4,4}', '{C3,C4,C5}') = '1/3', 'ties: two entered, 3 and 1, gives 1; highest 3');
+select pg_temp.check(pg_temp.spectrum(11, '{3,1,4,4,4}', '{C3,C4,C5}') = '4/4', 'categories not entered count too: 3, 1, 4, 4, 4 gives 4 (C3 to C5 not entered)');
 select pg_temp.check(pg_temp.spectrum(12, '{4,4,4,4,4}') = '4/4', 'all 4: overall 4');
 select pg_temp.check(pg_temp.spectrum(13, '{1,2,3,4,4}') = '4/4', 'a clear mode wins over lower values: 1, 2, 3, 4, 4 gives 4');
 select pg_temp.check(pg_temp.spectrum(14, '{1,2,3,4,1}') = '1/4', 'mode 1: 1, 2, 3, 4, 1 gives 1');
-select pg_temp.check(pg_temp.spectrum(15, '{2,1,1,1,1}', '{C2,C3,C4,C5}') = '2/2', 'one entered category: its position');
-select pg_temp.check(pg_temp.spectrum(16, '{3,3,1,1,4}', '{C3,C4}') = '3/4', 'skipped categories are left out: 3, 3, 4 gives 3');
+select pg_temp.check(pg_temp.spectrum(15, '{2,1,1,1,1}', '{C2,C3,C4,C5}') = '1/2', 'one entered category: still all five count, 2, 1, 1, 1, 1 gives 1; highest 2');
+select pg_temp.check(pg_temp.spectrum(16, '{3,3,1,1,4}', '{C3,C4}') = '1/4', 'not entered counts: 3, 3, 1, 1, 4 ties 3 and 1, gives 1; highest 4');
+select pg_temp.check(pg_temp.spectrum(18, '{1,1,1,1,4}', '{C5}') = '1/4', 'the highest can be a category not entered: 4 in C5 (not entered)');
+do $$
+declare res jsonb;
+begin
+  perform pg_temp.new_draft(19);
+  update public.application_categories set entered = false, where_you_stand = 2 where application_id = pg_temp.aid(19) and category = 'C4';
+  res := pg_temp.submit(19);
+  perform pg_temp.check(res #>> '{spectrum,positions,C4}' = '2' and (res -> 'spectrum' -> 'positions') ?& array['C1','C2','C3','C4','C5'],
+    'positions returned for all five categories, a category not entered included');
+  perform pg_temp.check(res #>> '{categories,3,entered}' = 'false' and res #>> '{categories,3,whereYouStand}' = '2',
+    'a category not entered returns entered false with its Where you stand');
+end $$;
 select pg_temp.check(pg_temp.spectrum(17, '{1,2,3,4,2}', '{}') = '2/4', 'mode 2 among five: 1, 2, 3, 4, 2 gives 2');
 select pg_temp.check(public.spectrum_mode('{1,1,2,2,3,3}') = 1, 'three-way tie gives the lowest');
 
@@ -261,10 +275,18 @@ select pg_temp.check((pg_temp.try(614, format($$update public.application_catego
 select pg_temp.check(pg_temp.has(pg_temp.try(615, $$delete from public.evidence_items where application_id = :app and category = 'C3'$$), 5, 'evidence_count', 'min_items'),
   'an entered category without evidence: min_items');
 
--- Entry (PRD 5.2)
-select pg_temp.check((pg_temp.try(620, $$update public.application_categories set entered = false, where_you_stand = null, applies = '{}', figures = '{}' where application_id = :app and category <> 'C2';
+-- Entry (PRD 5.2) and Where you stand in every category (decision 40)
+select pg_temp.check((pg_temp.try(620, $$update public.application_categories set entered = false, applies = '{}', figures = '{}', star_task = null where application_id = :app and category <> 'C2';
                                        delete from public.evidence_items where application_id = :app and category <> 'C2'$$) ->> 'ok')::boolean,
-  'one entered category is enough; skipped ones are not checked');
+  'one entered category is enough; the others are checked on Where you stand only');
+do $$
+declare res jsonb := pg_temp.try(623, $q$update public.application_categories set entered = false, where_you_stand = null, figures = '{}' where application_id = :app and category in ('C3', 'C5')$q$);
+begin
+  perform pg_temp.check(pg_temp.has(res, 5, 'where_you_stand', 'required') and pg_temp.has(res, 7, 'where_you_stand', 'required'),
+    'a category not entered without Where you stand: required, under its own step');
+  perform pg_temp.check(jsonb_array_length(res -> 'errors') = 2, 'and nothing else of it is checked (its figures are empty)');
+  perform pg_temp.check((select attention_steps from public.applications where id = pg_temp.aid(623)) = '{5,7}', 'those steps show Needs attention');
+end $$;
 select pg_temp.check(pg_temp.has(pg_temp.try(621, $$update public.application_categories set entered = false where application_id = :app$$), 11, 'categories', 'categories_count'),
   'no category entered: categories_count');
 do $$

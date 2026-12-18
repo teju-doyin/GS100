@@ -24,7 +24,7 @@ import type { TablesUpdate } from "@/lib/supabase/types";
 import { attentionAfterNext, withVisited } from "@/lib/progress";
 import { draftWrites } from "@/lib/draft-writes";
 import { stepDef, SUB_KEYS, TOTAL_STEPS } from "@/lib/steps";
-import { builtSubSteps, passingSubSteps, validateRendered, type Errors } from "@/lib/validation/rendered";
+import { categoryPasses, passingSubSteps, validateRendered, type Errors } from "@/lib/validation/rendered";
 import type { Report } from "@/lib/report/report";
 import { reportFor } from "@/lib/report/server";
 
@@ -122,7 +122,8 @@ export async function saveStep(input: SaveInput): Promise<SaveResult> {
       ]);
       if (rowError || usageError) return { ok: false, retry: true };
       const row = { ...(saved ?? {}), evidence_count: usage?.item_count ?? 0 };
-      stillFailing = passingSubSteps(step, row).length < builtSubSteps(category).length;
+      // Not entered: only Where you stand counts (decision 40).
+      stillFailing = !categoryPasses(category, saved?.entered !== false, passingSubSteps(step, row));
     }
 
     // The entry switch is not leaving the step: no visited or attention change.

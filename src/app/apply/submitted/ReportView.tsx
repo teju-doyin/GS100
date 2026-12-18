@@ -136,18 +136,18 @@ export function ReportView({ report, actions }: { report: Report; actions?: Reac
             <li key={row.code} data-category={row.code} className="border-b border-off-white py-4">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="w-7 text-sm font-bold text-blue">{row.code}</span>
-                <span className={`text-base font-semibold ${row.level ? "text-ink" : "text-helper"}`}>{row.title}</span>
+                <span className="text-base font-semibold text-ink">{row.title}</span>
                 {row.strongestBadge && (
                   <span data-badge className="bg-white-soft px-2 py-1 text-xs font-bold tracking-[0.1em] text-blue uppercase">
                     {row.strongestBadge}
                   </span>
                 )}
-                <span data-level-label className={`ml-auto font-semibold ${row.level ? "text-blue" : "text-helper"}`}>
+                <span data-level-label className="ml-auto font-semibold text-blue">
                   {row.levelLabel}
                 </span>
               </div>
-              {row.level && <Bar level={row.level} />}
-              {row.youChose && <p className="mt-2 text-ink">{row.youChose}</p>}
+              <Bar level={row.level} />
+              <p className="mt-2 text-ink">{row.youChose}</p>
             </li>
           ))}
         </ul>

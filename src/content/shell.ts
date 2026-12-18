@@ -67,10 +67,12 @@ export const shell = {
 
   placeholder: "[Placeholder: step content not built yet]",
 
-  /** Categories (PRD 5.2, 6.3). The question and its helper come from each category's "entry" in the JSON. */
+  /**
+   * Categories (PRD 5.2, 6.3). "Are you entering this category?", its
+   * helper, the Yes and No labels and the not-entered note come from each
+   * category's "entry" in the JSON (form-content.json 0.4).
+   */
   category: {
-    entry: { yes: "Yes, enter it", no: "No, skip it" }, // PRD 5.2
-    notEntering: "You are not entering this category", // PRD 5.2
     starExample: "See an example STAR story", // PRD 6.3
     optionalRow: "(optional)", // PRD 6.3: optional facts rows are marked "(optional)"
   },

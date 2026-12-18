@@ -231,18 +231,16 @@ export function ReportDocument({ report, siteOrigin }: { report: Report; siteOri
             <View key={row.code} style={s.row} wrap={false}>
               <View style={s.rowTop}>
                 <Text style={s.code}>{row.code}</Text>
-                <Text style={{ ...s.catTitle, color: row.level ? C.ink : C.helper }}>{row.title}</Text>
+                <Text style={{ ...s.catTitle, color: C.ink }}>{row.title}</Text>
                 {row.strongestBadge && <Text style={s.badge}>{row.strongestBadge}</Text>}
-                <Text style={{ ...s.levelLabel, color: row.level ? C.blue : C.helper }}>{row.levelLabel}</Text>
+                <Text style={{ ...s.levelLabel, color: C.blue }}>{row.levelLabel}</Text>
               </View>
-              {row.level !== null && (
-                <View style={s.bar}>
-                  {[1, 2, 3, 4].map((n) => (
-                    <View key={n} style={{ ...s.seg, marginLeft: n > 1 ? 1.5 : 0, backgroundColor: n <= row.level! ? C.blue : C.line }} />
-                  ))}
-                </View>
-              )}
-              {row.youChose && <Text style={s.chose}>{row.youChose}</Text>}
+              <View style={s.bar}>
+                {[1, 2, 3, 4].map((n) => (
+                  <View key={n} style={{ ...s.seg, marginLeft: n > 1 ? 1.5 : 0, backgroundColor: n <= row.level ? C.blue : C.line }} />
+                ))}
+              </View>
+              <Text style={s.chose}>{row.youChose}</Text>
             </View>
           ))}
         </View>

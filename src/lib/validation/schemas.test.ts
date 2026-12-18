@@ -371,9 +371,12 @@ describe("evidence (PRD 5.6)", () => {
 
 // ---------------------------------------------------------------------------
 describe("category entry (PRD 5.2)", () => {
-  it.each(CATEGORY_CODES.map((c) => [c]))("%s not entered: nothing else is validated", (c) => {
+  it.each(CATEGORY_CODES.map((c) => [c]))("%s not entered: Where you stand only is validated (decision 40)", (c) => {
     expect(errorsOf(categorySchemas[c], notEntered())).toEqual({});
-    expect(errorsOf(categorySchemas[c], { entered: false, figures: "junk", applies: ["x"] })).toEqual({});
+    expect(errorsOf(categorySchemas[c], { ...notEntered(), figures: "junk", applies: ["x"], evidence_count: 0 })).toEqual({});
+    expect(errorsOf(categorySchemas[c], { entered: false })).toEqual({ where_you_stand: "required" });
+    expect(errorsOf(categorySchemas[c], { entered: false, where_you_stand: null })).toEqual({ where_you_stand: "required" });
+    expect(errorsOf(categorySchemas[c], { entered: false, where_you_stand: 5 })).toEqual({ where_you_stand: "invalid_option" });
   });
 
   it("entered must be true or false", () => {
@@ -441,6 +444,12 @@ describe("submission (PRD 5.8)", () => {
     const app = validApplication();
     for (const c of CATEGORY_CODES.slice(1)) app.categories[c] = notEntered();
     expect(errorsOf(submissionSchema, app)).toEqual({});
+  });
+
+  it("a category not entered still needs Where you stand (decision 40)", () => {
+    const app = validApplication();
+    app.categories.C3 = { entered: false } as ReturnType<typeof notEntered>;
+    expect(errorsOf(submissionSchema, app)).toEqual({ "categories.C3.where_you_stand": "required" });
   });
 
   it("an invalid section blocks submission, reported under its step", () => {

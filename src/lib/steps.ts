@@ -6,8 +6,8 @@
  *   /apply/step/3/facts ...           a category's five sub-steps (PRD 5.1)
  *   /apply/review                     step 11, Review and submit
  *
- * /apply/step/3 (no sub-step) shows a category's first sub-step, or its
- * "not entering" panel when the applicant skipped it.
+ * /apply/step/3 (no sub-step) shows a category's first sub-step, or, when
+ * the applicant chose not to enter it, its "Where you stand" question only.
  */
 import form from "@/content/form-public.json";
 import type { CategoryCode } from "@/lib/validation";
@@ -103,9 +103,13 @@ function arrive(step: number, isEntered: IsEntered): Location {
   return { step, sub: stepDef(step).category && isEntered(step) ? "facts" : null };
 }
 
-/** Next: the next sub-step, or the next step. null after Review. */
+/**
+ * Next: the next sub-step, or the next step. null after Review. A category
+ * not entered shows "Where you stand" only (decision 42), so it has no next
+ * sub-step.
+ */
 export function nextLocation(loc: Location, isEntered: IsEntered = allEntered): Location | null {
-  if (loc.sub) {
+  if (loc.sub && isEntered(loc.step)) {
     const i = SUB_KEYS.indexOf(loc.sub);
     if (i < SUB_KEYS.length - 1) return { step: loc.step, sub: SUB_KEYS[i + 1] };
   }
@@ -115,7 +119,7 @@ export function nextLocation(loc: Location, isEntered: IsEntered = allEntered): 
 
 /** Back: the previous sub-step, or the previous step's last part. null on step 1 (back to the landing page). */
 export function prevLocation(loc: Location, isEntered: IsEntered = allEntered): Location | null {
-  if (loc.sub) {
+  if (loc.sub && isEntered(loc.step)) {
     const i = SUB_KEYS.indexOf(loc.sub);
     if (i > 0) return { step: loc.step, sub: SUB_KEYS[i - 1] };
   }

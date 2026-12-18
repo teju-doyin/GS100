@@ -1,7 +1,9 @@
 /**
  * Step statuses and percent complete (PRD 4.2, 5.1) [DECIDED 2026-12-13].
  *
- *   not_entered      a category the applicant chose to skip
+ *   not_entered      a category the applicant chose not to enter, with its
+ *                    "Where you stand" answered (decision 40); until then
+ *                    it follows the rules below like any other step
  *   needs_attention  Next was pressed on it with errors (attention_steps)
  *                    and it still has errors; never just for opening a step
  *                    from the side panel and leaving it
@@ -27,7 +29,7 @@ export type ProgressInput = {
 export function stepStatuses({ visited, attention, notEntered, valid }: ProgressInput): Record<number, StepStatus> {
   const out: Record<number, StepStatus> = {};
   for (const { n, category } of STEPS) {
-    if (category && notEntered.includes(n)) out[n] = "not_entered";
+    if (category && notEntered.includes(n) && valid(n)) out[n] = "not_entered";
     else if (attention.includes(n) && !valid(n)) out[n] = "needs_attention";
     else if (visited.includes(n) && valid(n)) out[n] = "complete";
     else out[n] = "none";
@@ -37,7 +39,8 @@ export function stepStatuses({ visited, attention, notEntered, valid }: Progress
 
 /**
  * Review and submit cards (PRD 5.8), one per step 1 to 10:
- *   not_entered      a category the applicant chose to skip
+ *   not_entered      a category the applicant chose not to enter, with its
+ *                    "Where you stand" answered (decision 40)
  *   optional_blank   Part D or E with nothing answered
  *   complete         its answers pass every rule
  *   needs_attention  anything else: submitting would fail on it
@@ -59,7 +62,7 @@ export function reviewStatuses({
   const out: Record<number, ReviewStatus> = {};
   for (const { n, category, optional } of STEPS) {
     if (n > LAST_FORM_STEP) continue;
-    if (category && notEntered.includes(n)) out[n] = "not_entered";
+    if (category && notEntered.includes(n)) out[n] = valid(n) ? "not_entered" : "needs_attention";
     else if (optional && blank(n)) out[n] = "optional_blank";
     else out[n] = valid(n) ? "complete" : "needs_attention";
   }
@@ -67,11 +70,11 @@ export function reviewStatuses({
 }
 
 /** Header counts on Review: categories entered, and sections that would not stop a submit. */
-export function reviewCounts(statuses: Record<number, ReviewStatus>) {
+export function reviewCounts(statuses: Record<number, ReviewStatus>, notEntered: readonly number[]) {
   const categories = STEPS.filter((s) => s.category);
   const steps = Object.keys(statuses).map(Number);
   return {
-    categoriesEntered: categories.filter((s) => statuses[s.n] !== "not_entered").length,
+    categoriesEntered: categories.filter((s) => !notEntered.includes(s.n)).length,
     categoriesTotal: categories.length,
     sectionsReady: steps.filter((n) => statuses[n] !== "needs_attention").length,
     sectionsTotal: steps.length,

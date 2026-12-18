@@ -15,7 +15,7 @@ import { StepView } from "../../_shell/StepView";
  */
 export const instant = false;
 
-/** Steps 1 to 10. A category without a sub-step shows its first sub-step (or its "not entering" panel). */
+/** Steps 1 to 10. A category without a sub-step shows its first sub-step (or, not entered, "Where you stand" only). */
 export function generateStaticParams() {
   return Array.from({ length: LAST_FORM_STEP }, (_, i) => ({ step: String(i + 1) }));
 }

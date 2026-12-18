@@ -6,7 +6,8 @@ export type CategoryUi = {
   code: string;
   title: string;
   intro: string;
-  entry: { id: string; label: string; helper?: string };
+  /** "Are you entering this category?" (PRD 5.2; form-content.json 0.4). */
+  entry: { id: string; label: string; helper?: string; yesLabel: string; noLabel: string; notEnteredNote: string };
   subSteps: SubStepUi[];
 };
 
