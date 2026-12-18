@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { indexingOn } from "./src/lib/indexing";
 
 /**
  * Search indexing (PRD 9.5.2): only the landing page, /apply, is indexed.
@@ -6,11 +7,12 @@ import type { NextConfig } from "next";
  * X-Robots-Tag: noindex. Not done in robots.txt, because crawlers must be
  * able to fetch a page to see its noindex.
  *
- * Vercel preview and development deployments are noindex everywhere,
- * /apply included. VERCEL_ENV is unset when running locally.
+ * Unless SITE_INDEXING is "on" (src/lib/indexing.ts), every page is
+ * noindex, /apply included. Vercel preview and development deployments are
+ * noindex everywhere even when it is on. VERCEL_ENV is unset locally.
  */
 const vercelEnv = process.env.VERCEL_ENV;
-const noindexEverything = vercelEnv !== undefined && vercelEnv !== "production";
+const noindexEverything = !indexingOn() || (vercelEnv !== undefined && vercelEnv !== "production");
 
 const NOINDEX = { key: "X-Robots-Tag", value: "noindex, nofollow" };
 

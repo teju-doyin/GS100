@@ -6,6 +6,7 @@
  * Copy: src/content/landing.ts. Dates and counts: config.
  */
 import type { Metadata } from "next";
+import { indexingOn } from "@/lib/indexing";
 import { landing, SHOW_ASSESSMENT } from "@/content/landing";
 import { siteUrl } from "@/lib/config";
 import { Header } from "./_landing/Header";
@@ -26,8 +27,10 @@ const PATH = "/apply";
 
 // PRD 9.5.4. Canonical and og:url need the domain, which is [TBC]: left out until NEXT_PUBLIC_SITE_URL is set.
 // og:image / share image: [TBC] (PRD 9.5.4, depends on the hero image).
+// Not indexed unless SITE_INDEXING is "on" (src/lib/indexing.ts); the header comes from next.config.ts.
 export const metadata: Metadata = {
   ...(siteUrl && { metadataBase: siteUrl, alternates: { canonical: PATH } }),
+  ...(!indexingOn() && { robots: { index: false, follow: false } }),
   title: { absolute: landing.meta.title },
   description: landing.meta.description,
   openGraph: {

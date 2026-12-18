@@ -3,8 +3,10 @@
 //   - "/" redirects to /apply with a 302 (9.5.1)
 //   - robots.txt allows crawling, blocks nothing, and names the sitemap when
 //     the canonical URL is set; sitemap.xml lists /apply only (9.5.2)
-//   - /apply is indexable; every other page and route says noindex, by
-//     header and (pages) meta tag; the confirmation page is no-store (9.5.2)
+//   - /apply is indexable only when SITE_INDEXING=on (set it for this script
+//     too); otherwise /apply is noindex and the sitemap is empty. Every other
+//     page and route says noindex, by header and (pages) meta tag; the
+//     confirmation page is no-store (9.5.2)
 //   - /apply metadata from config: title, description, Open Graph, Twitter,
 //     lang en-GB, canonical when the site URL is set, JSON-LD (9.5.4, 9.5.5)
 //   - the key facts are in the server HTML (9.5.3)
@@ -27,7 +29,15 @@ try {
 
   const apply = await get("/apply");
   const html = await apply.text();
-  check(apply.status === 200 && !noindexHeader(apply) && !/<meta[^>]*name="robots"[^>]*noindex/.test(html), "/apply: 200, indexable (no noindex header or meta)");
+  // SITE_INDEXING must be the value the server was built with.
+  const indexing = process.env.SITE_INDEXING?.trim() === "on";
+  const applyNoindexMeta = /<meta[^>]*name="robots"[^>]*noindex/.test(html);
+  if (indexing) {
+    check(apply.status === 200 && !noindexHeader(apply) && !applyNoindexMeta, "SITE_INDEXING=on: /apply 200, indexable (no noindex header or meta)");
+  } else {
+    console.log("NOTE  SITE_INDEXING is not \"on\": every page, /apply included, must be noindex");
+    check(apply.status === 200 && noindexHeader(apply) && applyNoindexMeta, "SITE_INDEXING not on: /apply 200 with noindex header and meta");
+  }
   check(/<html[^>]*lang="en-GB"/.test(html), "/apply: <html lang=\"en-GB\">, no hreflang");
   check(!/hreflang/.test(html), "/apply: no hreflang tags");
   const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1]);
@@ -60,7 +70,8 @@ try {
     check(canonical === `${site}/apply`, `/apply: canonical ${canonical}`);
     check(decode(meta(html, "property", "og:url")) === canonical, "/apply: og:url is the canonical URL");
     check(sitemapLine === `${site}/sitemap.xml`, `robots.txt names the sitemap (${sitemapLine})`);
-    check(locs.length === 1 && locs[0] === `${site}/apply`, `sitemap.xml lists /apply only (${locs.join(", ")})`);
+    if (indexing) check(locs.length === 1 && locs[0] === `${site}/apply`, `sitemap.xml lists /apply only (${locs.join(", ")})`);
+    else check(locs.length === 0, `SITE_INDEXING not on: sitemap.xml is empty (${locs.join(", ")})`);
   } else {
     console.log("NOTE  NEXT_PUBLIC_SITE_URL is not set ([TBC] domain): no canonical, og:url or Sitemap line, and an empty sitemap");
     check(!meta(html, "property", "og:url") && sitemapLine === null && locs.length === 0, "no site URL: no og:url, no Sitemap line, empty sitemap (no invented domain)");
