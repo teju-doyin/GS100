@@ -1,9 +1,9 @@
 {
   "meta": {
     "name": "Alitheia UK Gender Smart 100 application form",
-    "version": "0.2",
-    "updated": "2026-12-08",
-    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only.",
+    "version": "0.7.1",
+    "updated": "2026-12-18",
+    "source": "Wording is verbatim from 'UK100 Application questions' (Word). Facts-and-figures columns changed to '36 months ago' and 'Now' by decision of the project lead. See docs/applicant-portal-prd.md. Version 0.2 (8 Dec 2026, decisions of the project lead): STAR Result prompts say '36 months ago' instead of '12 months ago', to match the facts-and-figures columns; evidence is PDF only. Version 0.3 (11 Dec 2026, decisions of the project lead): no closing date until the new dates are set (the days-left counter stays hidden); the list announcement on 8 March 2027 is the only confirmed key date; tie-break is the lower position; the Gender Spectrum report is generated on submission. Version 0.4 (17 Dec 2026, decisions of the project lead): 'Where you stand' is asked in every category, entered or not, and the spectrum counts all five categories; the not-entered choice reads 'No, don't enter it' with a short note. Version 0.5 (18 Dec 2026, decisions of the project lead): 'In the last year' becomes 'In the last three years' in C1.4 and C2.5, to match the 36-month figures; 'Phone' becomes 'Phone number'; error messages and interface wording added (sections 'errorMessages' and 'uiText'); required questions marked with an asterisk. Version 0.6 (18 Dec 2026, decisions of the project lead): applicant-facing pages show no [TBC] text (the report excepted); declaration 5 shows no placeholder until the document links exist; new Save and continue later wording. Version 0.7 (18 Dec 2026): 'required_question' error for fields whose label is a question; message for a reopened confirmation page; visually hidden 'required' text for tick-all groups. Version 0.7.1 (18 Dec 2026): every empty text, number or textarea field reads 'This field cannot be empty.'",
     "rules": [
       "Do not reword labels, options or prompts without updating this file and the PRD decisions log.",
       "Store option 'value' codes, not labels.",
@@ -16,24 +16,12 @@
     "programmeNameFallback": "Alitheia UK Gender Forward 100",
     "listSize": 100,
     "pilotListSize": 50,
-    "closingDate": "2027-02-01",
+    "closingDate": null,
     "contactEmail": "[TBC]",
     "keyDates": [
       {
-        "date": "2026-12-07",
-        "label": "Call opens"
-      },
-      {
-        "date": "2027-02-01",
-        "label": "Call closes and assessment begins"
-      },
-      {
         "date": "2027-03-08",
         "label": "List announced on International Women's Day"
-      },
-      {
-        "date": "2027-04-15",
-        "label": "Alitheia Gender Smart Business Summit, London"
       }
     ],
     "evidence": {
@@ -42,10 +30,16 @@
       "maxItems": 3,
       "maxTotalBytes": 10485760,
       "gaugeWarnAt": 0.8,
-      "acceptedTypes": ["application/pdf"]
+      "acceptedTypes": [
+        "application/pdf"
+      ]
     },
     "minCategoriesEntered": 1,
-    "maxCategoriesEntered": 5
+    "maxCategoriesEntered": 5,
+    "requiredMarker": {
+      "symbol": "*",
+      "note": "Questions marked * are required."
+    }
   },
   "spectrum": {
     "levels": [
@@ -74,9 +68,17 @@
         "description": "Gender is core to operations and decisions"
       }
     ],
-    "method": "mode of where_you_stand across entered categories",
-    "tieBreak": "lower [OPEN: confirm]",
-    "alsoReport": "highest category position"
+    "method": "mode of where_you_stand across all five categories, entered or not",
+    "tieBreak": "lower",
+    "alsoReport": "highest category position, across all five categories",
+    "report": {
+      "generatedOn": "submission",
+      "delivery": "Shown on the confirmation page, with a Download PDF button. No email.",
+      "basis": "The applicant's own 'Where you stand' answers. The report says so.",
+      "storedResult": "Calculated once by the submit function and stored with the application; the report and the reviewer dashboard read the stored result.",
+      "design": "[TBC: project lead's report design, to be added to docs/design/report/]",
+      "copy": "[TBC: comes with the report design]"
+    }
   },
   "steps": [
     {
@@ -208,7 +210,10 @@
         "required": true,
         "min": 0,
         "softWarning": {
-          "outside": [5, 250],
+          "outside": [
+            5,
+            250
+          ],
           "message": "The list is open to businesses with 5 to 250 employees."
         }
       },
@@ -246,7 +251,7 @@
       {
         "id": "a_contact",
         "label": "Main contact",
-        "helper": "Name, role, email, phone.",
+        "helper": "Name, role, email, phone number.",
         "type": "group",
         "required": true,
         "fields": [
@@ -270,9 +275,10 @@
           },
           {
             "id": "a_contact_phone",
-            "label": "Phone",
+            "label": "Phone number",
             "type": "tel",
-            "required": true
+            "required": true,
+            "inputRule": "Numbers only. Spaces and a leading + (for example +44) are allowed."
           }
         ]
       },
@@ -321,7 +327,7 @@
   },
   "partB": {
     "title": "Risk check",
-    "intro": "Part B carries no points. Honest answers do not count against you. A serious risk that you have not addressed can delay a listing.",
+    "intro": "A serious risk that you have not addressed can delay a listing.",
     "fields": [
       {
         "id": "b1_risks",
@@ -376,7 +382,9 @@
         "required": true,
         "requiredUnless": {
           "field": "b1_risks",
-          "equalsOnly": ["none_identified"]
+          "equalsOnly": [
+            "none_identified"
+          ]
         },
         "note": "requiredUnless is an assumption; see PRD."
       },
@@ -399,7 +407,7 @@
       },
       {
         "id": "b3_change",
-        "label": "If yes, what did you change?",
+        "label": "What did you change?",
         "helper": "Not more than 100 words.",
         "type": "textarea",
         "wordLimit": 100,
@@ -424,7 +432,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {
@@ -448,7 +461,10 @@
               "label": "Share of the business owned by women (%)",
               "type": "percentage",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "max": 100
             },
@@ -458,7 +474,10 @@
               "label": "Number of founders or co-founders",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -467,7 +486,10 @@
               "label": "Of whom women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c1_fig_2"
             }
@@ -480,7 +502,7 @@
             {
               "id": "c1_applies",
               "code": "C1.4",
-              "label": "In the last year, did you do any of these? Tick all that apply.",
+              "label": "In the last three years, did you do any of these? Tick all that apply.",
               "type": "multiselect",
               "required": true,
               "minSelected": 1,
@@ -622,7 +644,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {
@@ -646,7 +673,10 @@
               "label": "Number of people in senior management",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -655,7 +685,10 @@
               "label": "Of whom women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c2_fig_1"
             },
@@ -665,7 +698,10 @@
               "label": "Number of people on your board or equivalent",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -674,7 +710,10 @@
               "label": "Of whom women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c2_fig_3"
             }
@@ -687,7 +726,7 @@
             {
               "id": "c2_applies",
               "code": "C2.5",
-              "label": "In the last year, did you do any of these? Tick all that apply.",
+              "label": "In the last three years, did you do any of these? Tick all that apply.",
               "type": "multiselect",
               "required": true,
               "minSelected": 1,
@@ -833,7 +872,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {
@@ -857,7 +901,10 @@
               "label": "Number of people working in the business, including part-time and contract staff",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -866,7 +913,10 @@
               "label": "Of whom women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c3_fig_1"
             },
@@ -876,7 +926,10 @@
               "label": "Gender pay gap (%), if you calculate it",
               "type": "percentage",
               "required": false,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": null,
               "max": 100
             }
@@ -1043,7 +1096,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {
@@ -1067,7 +1125,10 @@
               "label": "Number of customers or users",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -1076,7 +1137,10 @@
               "label": "Share who are women or girls (%)",
               "type": "percentage",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "max": 100
             }
@@ -1231,7 +1295,12 @@
         "type": "boolean",
         "default": true,
         "label": "Are you entering this category?",
-        "helper": "Businesses complete one to five categories."
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
       },
       "subSteps": [
         {
@@ -1255,7 +1324,10 @@
               "label": "Number of suppliers, distributors and contractors",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0
             },
             {
@@ -1264,7 +1336,10 @@
               "label": "Of whom owned or led by women (number)",
               "type": "number",
               "required": true,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "lte": "c5_fig_1"
             },
@@ -1274,7 +1349,10 @@
               "label": "Share of spend with women-owned or women-led businesses (%), if you track it",
               "type": "percentage",
               "required": false,
-              "columns": ["ago_36m", "now"],
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
               "min": 0,
               "max": 100
             }
@@ -1487,7 +1565,7 @@
       {
         "id": "e3_amount",
         "code": "E3",
-        "label": "If yes, how much?",
+        "label": "How much?",
         "helper": "Choose one.",
         "type": "single_select",
         "required": false,
@@ -1540,10 +1618,12 @@
         {
           "id": "decl_5",
           "label": "I have read the governance charter, privacy notice and entry terms.",
-          "required": true
+          "required": true,
+          "links": null,
+          "linksRule": "When links to the governance charter, privacy notice and entry terms exist, turn the three names into links. Until then show the statement only, with no placeholder."
         }
       ],
-      "note": "decl_5 needs links to the governance charter, privacy notice and entry terms [TBC]."
+      "note": "decl_5's three documents become links once they exist; no placeholder is shown meanwhile."
     },
     "optional": {
       "label": "Optional.",
@@ -1596,6 +1676,71 @@
         "2": "A modest verified change, or a high position held under pressure",
         "4": "A substantial verified change, sustained or reaching beyond the business, with a plan to continue"
       }
+    }
+  },
+  "errorMessages": {
+    "_rules": "Shown inline under the field (PRD 5.3). 'required_text' is used for every empty text, number and textarea field, whatever its label.",
+    "required_text": "This field cannot be empty.",
+    "required_choice": "Choose an answer.",
+    "required_multi": "Tick at least one option.",
+    "required_figure": "Enter a figure.",
+    "required_stand": "Choose the statement that best describes your business.",
+    "eligibility": "Confirm that your business meets every eligibility condition.",
+    "declaration": "Tick this statement to submit your application.",
+    "email": "Enter a valid email address.",
+    "phone": "Enter a valid phone number, using numbers only.",
+    "link": "Enter a valid link starting with http:// or https://.",
+    "number": "Enter numbers only.",
+    "min": "Enter {min} or more.",
+    "max": "Enter {max} or less.",
+    "year_range": "Enter a year between 1800 and {currentYear}.",
+    "word_limit": "Use {limit} words or fewer.",
+    "lte": "This cannot be more than the total.",
+    "evidence_min": "Attach at least one item.",
+    "categories_min": "Enter at least one category.",
+    "submit_failed": "Some sections need attention. Edit the sections marked in red, then submit again."
+  },
+  "uiText": {
+    "tagline": "",
+    "saving": {
+      "notSaved": "Not saved yet. We'll keep trying.",
+      "saveLaterTitle": "Progress saved",
+      "saveLaterBody": [
+        "Your progress has been saved.",
+        {
+          "heading": "Please note"
+        },
+        "To continue where you left off, come back to this page on the same device and in the same browser.",
+        "Don't use a private or incognito window, and don't clear your browsing data, or your saved progress will be lost.",
+        "Saved progress is deleted after 48 hours without any activity."
+      ],
+      "close": "Close"
+    },
+    "start": {
+      "unavailable": "Applications are temporarily unavailable. Please try again in a few minutes."
+    },
+    "expired": {
+      "message": "Your draft has expired because it wasn't used for 48 hours.",
+      "button": "Start a new application"
+    },
+    "review": {
+      "untouchedCategory": "Choose whether to enter this category."
+    },
+    "submit": {
+      "submitting": "Submitting…",
+      "error": "We couldn't submit your application. Please try again."
+    },
+    "confirmation": {
+      "downloadNotice": "Download your report now. You won't be able to come back to this page once you leave it.",
+      "preparingPdf": "Preparing your PDF…",
+      "pdfError": "We couldn't create your PDF. Please try again.",
+      "reportError": "Your application has been submitted, but we couldn't show your report.",
+      "reopened": "This page is no longer available. Your application has already been submitted."
+    },
+    "_tbcRule": "Applicant-facing pages (landing page, form, review, confirmation) never show [TBC] text. Where a fact is missing, leave out the line or element, or show the sentence without the missing fact. The Gender Spectrum report is the only exception while its text is being written.",
+    "a11y": {
+      "groupRequired": "required",
+      "groupRequiredRule": "Visually hidden, added to the legend of a tick-all-that-apply group. The individual tick boxes are not marked required."
     }
   }
 }

@@ -155,7 +155,10 @@ do $$ declare before_n int; after_n int; begin
   select count(*) into after_n from public.evidence_items;
   raise notice '%  delete after submit removed % rows', case when before_n = after_n then 'PASS' else 'FAIL' end, before_n - after_n;
 end $$;
--- Even the service role (bypasses RLS) is stopped by the trigger
+-- Even a role that bypasses RLS is stopped by the trigger. service_role has
+-- no DELETE grant in the migrations; give it one inside this transaction
+-- (rolled back below) so the trigger, not the missing grant, is what's tested.
+grant delete on public.evidence_items to service_role;
 do $$ begin
   set local role service_role;
   delete from public.evidence_items;
@@ -163,7 +166,11 @@ do $$ begin
   raise notice 'FAIL  service role deleted evidence after submit';
 exception when others then
   reset role;
-  raise notice 'PASS  service role blocked after submit -> %', sqlerrm;
+  if sqlerrm ilike '%after the application is submitted%' then
+    raise notice 'PASS  service role blocked after submit -> %', sqlerrm;
+  else
+    raise notice 'FAIL  service role blocked for the wrong reason -> %', sqlerrm;
+  end if;
 end $$;
 rollback;
 

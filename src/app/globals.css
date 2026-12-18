@@ -1,26 +1,140 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Brand tokens (PRD 10.1). Each is a CSS variable and a Tailwind utility,
+ * e.g. var(--color-blue), bg-blue, text-blue, border-blue.
+ */
+@theme {
+  --color-blue: #284b63;        /* primary: headings, primary buttons, selected states, progress */
+  --color-gold: #bb9438;        /* accent ONLY: lines, markers, icons. Never text (fails contrast). */
+  --color-ink: #353535;         /* body text (BLACK) */
+  --color-off-white: #d9d9d9;   /* borders and dividers */
+  --color-page: #ffffff;        /* form card, landing page */
+  --color-cream: #ede8dc;       /* side panel, info strips, skipped panel */
+  --color-white-soft: #e8eff4;  /* selected option fill, info boxes */
+
+  /* ASSUMPTION: not in brand tokens (PRD 10.1); brand owner to confirm. */
+  --color-error: #b42318;
+  /* ASSUMPTION: not in brand tokens (PRD 10.1); brand owner to confirm. */
+  --color-helper: #5c5c5c;
+  /* ASSUMPTION: not in brand tokens (PRD 10.1); brand owner to confirm. */
+  --color-input-border: #8a8a8a;
+
+  /* Application shell breakpoint (PRD 8): below 860 px the page is full-bleed
+     and the side panel becomes a top bar. Use as shell:… */
+  --breakpoint-shell: 53.75rem;
+
+  /* Body text in the applicant portal (decision 36): 15 px, one notch under
+     text-base, with helper text (text-sm, 14 px) still smaller. Form inputs
+     keep text-base: below 16 px iPhones zoom in on focus. */
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
 }
 
+/* Poppins is self-hosted by next/font (layout.tsx), exposed as --font-poppins. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Pointer cursor on everything clickable (decision 37). Tailwind 4 leaves
+   buttons on the default cursor; links and option cards already show it. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  input:is([type="checkbox"], [type="radio"], [type="file"]):not(:disabled),
+  label:has(> input:not(:disabled)) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Mobile and tablet step list (decision 37): a modal <dialog> that slides in
+ * from the left over a dark, slightly blurred backdrop, and slides out again
+ * on close. allow-discrete keeps it in the top layer until the slide ends.
+ * Browsers without @starting-style simply open and close it at once.
+ */
+.steps-drawer {
+  translate: -100% 0;
+  transition:
+    translate 250ms ease,
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+}
+.steps-drawer[open] {
+  translate: 0 0;
+}
+.steps-drawer::backdrop {
+  background-color: rgb(53 53 53 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color 250ms ease,
+    backdrop-filter 250ms ease,
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+}
+.steps-drawer[open]::backdrop {
+  background-color: rgb(53 53 53 / 0.6);
+  backdrop-filter: blur(3px);
+}
+@starting-style {
+  .steps-drawer[open] {
+    translate: -100% 0;
+  }
+  .steps-drawer[open]::backdrop {
+    background-color: rgb(53 53 53 / 0);
+    backdrop-filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .steps-drawer,
+  .steps-drawer::backdrop {
+    transition: none;
+  }
+}
+
+/* Visible keyboard focus everywhere (WCAG 2.2 AA, PRD 9.1). */
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+/*
+ * Thin scrollbars on the main area, the side panel and the step list
+ * (decision 47): 8 px, half the usual 16, with no arrow buttons. Chromium
+ * and Safari use the ::-webkit-scrollbar styles; Firefox, which has no
+ * arrow buttons, uses scrollbar-width. (Chromium ignores ::-webkit-scrollbar
+ * once scrollbar-width is set, so that is only set where it is needed.)
+ */
+.thin-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.thin-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: var(--color-input-border);
+}
+.thin-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-helper);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-input-border) transparent;
+  }
 }

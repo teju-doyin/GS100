@@ -1,0 +1,1624 @@
+{
+  "meta": {
+    "name": "Alitheia UK Gender Smart 100 application form",
+    "version": "0.7.1",
+    "generatedFrom": "docs/form-content.json"
+  },
+  "config": {
+    "programmeName": "Alitheia UK Gender Smart 100",
+    "programmeNameFallback": "Alitheia UK Gender Forward 100",
+    "listSize": 100,
+    "pilotListSize": 50,
+    "closingDate": null,
+    "contactEmail": "[TBC]",
+    "keyDates": [
+      {
+        "date": "2027-03-08",
+        "label": "List announced on International Women's Day"
+      }
+    ],
+    "evidence": {
+      "perCategory": true,
+      "minItems": 1,
+      "maxItems": 3,
+      "maxTotalBytes": 10485760,
+      "gaugeWarnAt": 0.8,
+      "acceptedTypes": [
+        "application/pdf"
+      ]
+    },
+    "minCategoriesEntered": 1,
+    "maxCategoriesEntered": 5,
+    "requiredMarker": {
+      "symbol": "*",
+      "note": "Questions marked * are required."
+    }
+  },
+  "steps": [
+    {
+      "key": "A",
+      "label": "Business information",
+      "part": "Part A"
+    },
+    {
+      "key": "B",
+      "label": "Risk check",
+      "part": "Part B"
+    },
+    {
+      "key": "C1",
+      "label": "Entrepreneurship and ownership",
+      "part": "C1",
+      "category": true
+    },
+    {
+      "key": "C2",
+      "label": "Leadership",
+      "part": "C2",
+      "category": true
+    },
+    {
+      "key": "C3",
+      "label": "Employment",
+      "part": "C3",
+      "category": true
+    },
+    {
+      "key": "C4",
+      "label": "Products and services",
+      "part": "C4",
+      "category": true
+    },
+    {
+      "key": "C5",
+      "label": "Supply and value chain",
+      "part": "C5",
+      "category": true
+    },
+    {
+      "key": "D",
+      "label": "Anything else",
+      "part": "Part D",
+      "optional": true
+    },
+    {
+      "key": "E",
+      "label": "Capital Pathways Programme",
+      "part": "Part E",
+      "optional": true
+    },
+    {
+      "key": "declarations",
+      "label": "Declarations and consent"
+    },
+    {
+      "key": "review",
+      "label": "Review and submit"
+    }
+  ],
+  "partA": {
+    "title": "About your business",
+    "intro": "Part A is not scored. We use it to check eligibility.",
+    "fields": [
+      {
+        "id": "a_business_name",
+        "label": "Business name",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "a_company_number",
+        "label": "Registered company number",
+        "type": "text",
+        "required": true,
+        "placeholder": "e.g. 01234567"
+      },
+      {
+        "id": "a_website",
+        "label": "Website",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "a_year_founded",
+        "label": "Year founded",
+        "type": "year",
+        "required": true,
+        "min": 1800,
+        "max": "current_year"
+      },
+      {
+        "id": "a_sector",
+        "label": "Sector",
+        "helper": "Choose one.",
+        "type": "single_select",
+        "required": true,
+        "options": [
+          {
+            "value": "clean_energy_and_climate",
+            "label": "Clean energy and climate"
+          },
+          {
+            "value": "digital_and_technology",
+            "label": "Digital and technology"
+          },
+          {
+            "value": "consumer_goods",
+            "label": "Consumer goods"
+          },
+          {
+            "value": "essential_goods_and_services",
+            "label": "Essential goods and services"
+          },
+          {
+            "value": "other",
+            "label": "Other"
+          }
+        ]
+      },
+      {
+        "id": "a_employees_fte",
+        "label": "Employees now",
+        "helper": "Number, full-time equivalent.",
+        "type": "number",
+        "required": true,
+        "min": 0,
+        "softWarning": {
+          "outside": [
+            5,
+            250
+          ],
+          "message": "The list is open to businesses with 5 to 250 employees."
+        }
+      },
+      {
+        "id": "a_turnover",
+        "label": "Turnover in the last 12 months and the 12 months before",
+        "helper": "Two figures in pounds.",
+        "type": "group",
+        "required": true,
+        "fields": [
+          {
+            "id": "a_turnover_last12",
+            "label": "Last 12 months",
+            "type": "currency_gbp",
+            "required": true,
+            "min": 0
+          },
+          {
+            "id": "a_turnover_prev12",
+            "label": "The 12 months before",
+            "type": "currency_gbp",
+            "required": true,
+            "min": 0
+          }
+        ]
+      },
+      {
+        "id": "a_description",
+        "label": "Describe your business",
+        "helper": "Not more than 50 words.",
+        "type": "textarea",
+        "required": true,
+        "wordLimit": 50
+      },
+      {
+        "id": "a_contact",
+        "label": "Main contact",
+        "helper": "Name, role, email, phone number.",
+        "type": "group",
+        "required": true,
+        "fields": [
+          {
+            "id": "a_contact_name",
+            "label": "Name",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "a_contact_role",
+            "label": "Role",
+            "type": "text",
+            "required": true
+          },
+          {
+            "id": "a_contact_email",
+            "label": "Email",
+            "type": "email",
+            "required": true
+          },
+          {
+            "id": "a_contact_phone",
+            "label": "Phone number",
+            "type": "tel",
+            "required": true,
+            "inputRule": "Numbers only. Spaces and a leading + (for example +44) are allowed."
+          }
+        ]
+      },
+      {
+        "id": "a_nominated_by",
+        "label": "Nominated by",
+        "helper": "Name of the person or organisation, if any.",
+        "type": "text",
+        "required": false
+      },
+      {
+        "id": "a_eligible",
+        "heading": "Confirm you are eligible",
+        "label": "We meet every eligibility condition listed in the table above.",
+        "type": "checkbox",
+        "required": true,
+        "eligibilityTable": [
+          {
+            "test": "Location and age",
+            "standard": "UK-registered and trading, for 12 months or more"
+          },
+          {
+            "test": "Size",
+            "standard": "5 to 250 employees"
+          },
+          {
+            "test": "Financial limits",
+            "standard": "Any two of: turnover of £54m or less, balance sheet of £27m or less, 250 employees or fewer"
+          },
+          {
+            "test": "Independence",
+            "standard": "Not majority-owned by a large group"
+          },
+          {
+            "test": "Sector and ownership",
+            "standard": "Any. A woman founder is not required"
+          },
+          {
+            "test": "Action",
+            "standard": "At least one intervention in the last three years, with a result"
+          }
+        ],
+        "note": "Table taken from concept deck Appendix E; the Word form refers to it but does not contain it."
+      }
+    ]
+  },
+  "partB": {
+    "title": "Risk check",
+    "intro": "A serious risk that you have not addressed can delay a listing.",
+    "fields": [
+      {
+        "id": "b1_risks",
+        "code": "B1",
+        "label": "Where could your business create risk for women? Tick all that apply.",
+        "type": "multiselect",
+        "required": true,
+        "minSelected": 1,
+        "options": [
+          {
+            "value": "pay_and_progression",
+            "label": "Pay and progression"
+          },
+          {
+            "value": "health_safety_or_harassment",
+            "label": "Health, safety or harassment"
+          },
+          {
+            "value": "working_hours_or_insecure_contracts",
+            "label": "Working hours or insecure contracts"
+          },
+          {
+            "value": "product_safety_pricing_or_marketing",
+            "label": "Product safety, pricing or marketing"
+          },
+          {
+            "value": "data_or_algorithmic_bias",
+            "label": "Data or algorithmic bias"
+          },
+          {
+            "value": "labour_conditions_in_our_supply_chain",
+            "label": "Labour conditions in our supply chain"
+          },
+          {
+            "value": "other",
+            "label": "Other"
+          },
+          {
+            "value": "none_identified",
+            "label": "None identified",
+            "exclusive": true
+          }
+        ]
+      },
+      {
+        "id": "b2_mitigation",
+        "code": "B2",
+        "label": "How do you reduce these risks?",
+        "helper": "Not more than 100 words.",
+        "type": "textarea",
+        "wordLimit": 100,
+        "required": true,
+        "requiredUnless": {
+          "field": "b1_risks",
+          "equalsOnly": [
+            "none_identified"
+          ]
+        },
+        "note": "requiredUnless is an assumption; see PRD."
+      },
+      {
+        "id": "b3_complaint",
+        "code": "B3",
+        "label": "In the last three years, have you had a complaint or claim about discrimination or harassment of women?",
+        "type": "single_select",
+        "required": true,
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No"
+          }
+        ]
+      },
+      {
+        "id": "b3_change",
+        "label": "What did you change?",
+        "helper": "Not more than 100 words.",
+        "type": "textarea",
+        "wordLimit": 100,
+        "showWhen": {
+          "field": "b3_complaint",
+          "equals": "yes"
+        },
+        "requiredWhen": {
+          "field": "b3_complaint",
+          "equals": "yes"
+        }
+      }
+    ]
+  },
+  "categories": [
+    {
+      "code": "C1",
+      "title": "Entrepreneurship and ownership",
+      "intro": "This category looks at who owns and who founded your business, and what you have done to protect or widen women’s ownership.",
+      "entry": {
+        "id": "c1_entered",
+        "type": "boolean",
+        "default": true,
+        "label": "Are you entering this category?",
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
+      },
+      "subSteps": [
+        {
+          "key": "facts",
+          "title": "Facts and figures",
+          "helper": "Numbers and percentages, 36 months ago and now.",
+          "columns": [
+            {
+              "key": "ago_36m",
+              "label": "36 months ago"
+            },
+            {
+              "key": "now",
+              "label": "Now"
+            }
+          ],
+          "fields": [
+            {
+              "id": "c1_fig_1",
+              "code": "C1.1",
+              "label": "Share of the business owned by women (%)",
+              "type": "percentage",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0,
+              "max": 100
+            },
+            {
+              "id": "c1_fig_2",
+              "code": "C1.2",
+              "label": "Number of founders or co-founders",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0
+            },
+            {
+              "id": "c1_fig_3",
+              "code": "C1.3",
+              "label": "Of whom women (number)",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0,
+              "lte": "c1_fig_2"
+            }
+          ]
+        },
+        {
+          "key": "applies",
+          "title": "What applies to you",
+          "fields": [
+            {
+              "id": "c1_applies",
+              "code": "C1.4",
+              "label": "In the last three years, did you do any of these? Tick all that apply.",
+              "type": "multiselect",
+              "required": true,
+              "minSelected": 1,
+              "options": [
+                {
+                  "value": "gave_equity_or_options_to_women",
+                  "label": "Gave equity or options to women"
+                },
+                {
+                  "value": "changed_founder_or_shareholder_agreements_to_pro",
+                  "label": "Changed founder or shareholder agreements to protect women’s stakes"
+                },
+                {
+                  "value": "brought_in_a_woman_co_founder_or_investor",
+                  "label": "Brought in a woman co-founder or investor"
+                },
+                {
+                  "value": "opened_an_ownership_scheme_to_all_staff",
+                  "label": "Opened an ownership scheme to all staff"
+                },
+                {
+                  "value": "none_of_these",
+                  "label": "None of these",
+                  "exclusive": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "stand",
+          "title": "Where you stand",
+          "fields": [
+            {
+              "id": "c1_where_you_stand",
+              "code": "C1.5",
+              "label": "Choose the one statement that best describes your business today.",
+              "type": "single_select",
+              "required": true,
+              "options": [
+                {
+                  "value": 1,
+                  "label": "Our ownership or founding arrangements make it harder for women to hold a stake."
+                },
+                {
+                  "value": 2,
+                  "label": "Women hold little or no ownership. We have recognised this and started to act."
+                },
+                {
+                  "value": 3,
+                  "label": "Women hold a substantial share of ownership, or lead the founding team."
+                },
+                {
+                  "value": 4,
+                  "label": "Women hold a substantial share of ownership, and we have deliberate arrangements to protect and widen it."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "star",
+          "title": "Your story",
+          "instruction": "Use the STAR method. Not more than 100 words for each step.",
+          "code": "C1.6",
+          "fields": [
+            {
+              "id": "c1_star_s",
+              "letter": "S",
+              "label": "Situation",
+              "prompt": "What made it hard for women to hold ownership in your business?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c1_star_t",
+              "letter": "T",
+              "label": "Task",
+              "prompt": "What did you set out to do about women’s ownership? Who owned the goal?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c1_star_a",
+              "letter": "A",
+              "label": "Action",
+              "prompt": "What did you do to increase or maintain women’s ownership? Name the equity, agreement, investor terms or scheme you used.",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c1_star_r",
+              "letter": "R",
+              "label": "Result",
+              "prompt": "What changed between 36 months ago and now? How do you know? What will you do next?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            }
+          ]
+        },
+        {
+          "key": "evidence",
+          "title": "Evidence",
+          "note": "Attach at least one item.",
+          "fields": [
+            {
+              "id": "c1_evidence",
+              "type": "evidence",
+              "required": true,
+              "minItems": 1,
+              "maxItems": 3,
+              "maxTotalBytes": 10485760,
+              "linksCountAsItems": true,
+              "linkBytes": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "C2",
+      "title": "Leadership",
+      "intro": "This category looks at women in senior management and on your board. Senior management means the people who report to the chief executive or lead a function.",
+      "entry": {
+        "id": "c2_entered",
+        "type": "boolean",
+        "default": true,
+        "label": "Are you entering this category?",
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
+      },
+      "subSteps": [
+        {
+          "key": "facts",
+          "title": "Facts and figures",
+          "helper": "Numbers and percentages, 36 months ago and now.",
+          "columns": [
+            {
+              "key": "ago_36m",
+              "label": "36 months ago"
+            },
+            {
+              "key": "now",
+              "label": "Now"
+            }
+          ],
+          "fields": [
+            {
+              "id": "c2_fig_1",
+              "code": "C2.1",
+              "label": "Number of people in senior management",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0
+            },
+            {
+              "id": "c2_fig_2",
+              "code": "C2.2",
+              "label": "Of whom women (number)",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0,
+              "lte": "c2_fig_1"
+            },
+            {
+              "id": "c2_fig_3",
+              "code": "C2.3",
+              "label": "Number of people on your board or equivalent",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0
+            },
+            {
+              "id": "c2_fig_4",
+              "code": "C2.4",
+              "label": "Of whom women (number)",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0,
+              "lte": "c2_fig_3"
+            }
+          ]
+        },
+        {
+          "key": "applies",
+          "title": "What applies to you",
+          "fields": [
+            {
+              "id": "c2_applies",
+              "code": "C2.5",
+              "label": "In the last three years, did you do any of these? Tick all that apply.",
+              "type": "multiselect",
+              "required": true,
+              "minSelected": 1,
+              "options": [
+                {
+                  "value": "published_promotion_criteria",
+                  "label": "Published promotion criteria"
+                },
+                {
+                  "value": "started_sponsorship_or_mentoring_for_women",
+                  "label": "Started sponsorship or mentoring for women"
+                },
+                {
+                  "value": "ran_a_leadership_development_programme",
+                  "label": "Ran a leadership development programme"
+                },
+                {
+                  "value": "used_targeted_recruitment_or_mixed_shortlists",
+                  "label": "Used targeted recruitment or mixed shortlists"
+                },
+                {
+                  "value": "appointed_women_to_the_board_or_an_advisory_body",
+                  "label": "Appointed women to the board or an advisory body"
+                },
+                {
+                  "value": "none_of_these",
+                  "label": "None of these",
+                  "exclusive": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "stand",
+          "title": "Where you stand",
+          "fields": [
+            {
+              "id": "c2_where_you_stand",
+              "code": "C2.6",
+              "label": "Choose the one statement that best describes your business today.",
+              "type": "single_select",
+              "required": true,
+              "options": [
+                {
+                  "value": 1,
+                  "label": "Women are held back from senior roles in our business."
+                },
+                {
+                  "value": 2,
+                  "label": "We have few or no women in senior roles. We have recognised this and started to act."
+                },
+                {
+                  "value": 3,
+                  "label": "Women hold a significant share of our senior management or board seats."
+                },
+                {
+                  "value": 4,
+                  "label": "Women hold a significant share of senior roles, and we have targets, a pipeline and an owner."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "star",
+          "title": "Your story",
+          "instruction": "Use the STAR method. Not more than 100 words for each step.",
+          "code": "C2.7",
+          "fields": [
+            {
+              "id": "c2_star_s",
+              "letter": "S",
+              "label": "Situation",
+              "prompt": "What made it hard to bring women into senior management or onto your board?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c2_star_t",
+              "letter": "T",
+              "label": "Task",
+              "prompt": "What did you set out to change? Who owned the goal?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c2_star_a",
+              "letter": "A",
+              "label": "Action",
+              "prompt": "What did you do? Name the programme, initiative or mandate you carried out.",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c2_star_r",
+              "letter": "R",
+              "label": "Result",
+              "prompt": "What changed between 36 months ago and now? How do you know? What will you do next?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            }
+          ]
+        },
+        {
+          "key": "evidence",
+          "title": "Evidence",
+          "note": "Attach at least one item.",
+          "fields": [
+            {
+              "id": "c2_evidence",
+              "type": "evidence",
+              "required": true,
+              "minItems": 1,
+              "maxItems": 3,
+              "maxTotalBytes": 10485760,
+              "linksCountAsItems": true,
+              "linkBytes": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "C3",
+      "title": "Employment",
+      "intro": "This category looks at women in your workforce and at the quality of their employment beyond what the law requires. If you have used a framework such as the UN Women’s Empowerment Principles Gender Gap Analysis Tool, tell us in your story.",
+      "entry": {
+        "id": "c3_entered",
+        "type": "boolean",
+        "default": true,
+        "label": "Are you entering this category?",
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
+      },
+      "subSteps": [
+        {
+          "key": "facts",
+          "title": "Facts and figures",
+          "helper": "Numbers and percentages, 36 months ago and now.",
+          "columns": [
+            {
+              "key": "ago_36m",
+              "label": "36 months ago"
+            },
+            {
+              "key": "now",
+              "label": "Now"
+            }
+          ],
+          "fields": [
+            {
+              "id": "c3_fig_1",
+              "code": "C3.1",
+              "label": "Number of people working in the business, including part-time and contract staff",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0
+            },
+            {
+              "id": "c3_fig_2",
+              "code": "C3.2",
+              "label": "Of whom women (number)",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0,
+              "lte": "c3_fig_1"
+            },
+            {
+              "id": "c3_fig_3",
+              "code": "C3.3",
+              "label": "Gender pay gap (%), if you calculate it",
+              "type": "percentage",
+              "required": false,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": null,
+              "max": 100
+            }
+          ]
+        },
+        {
+          "key": "applies",
+          "title": "What applies to you",
+          "fields": [
+            {
+              "id": "c3_applies",
+              "code": "C3.4",
+              "label": "Which of these do you track? Tick all that apply.",
+              "type": "multiselect",
+              "required": true,
+              "minSelected": 1,
+              "options": [
+                {
+                  "value": "gender_pay_gap_or_a_pay_equity_review",
+                  "label": "Gender pay gap or a pay equity review"
+                },
+                {
+                  "value": "promotion_rates_by_gender",
+                  "label": "Promotion rates by gender"
+                },
+                {
+                  "value": "retention_by_gender",
+                  "label": "Retention by gender"
+                },
+                {
+                  "value": "take_up_of_flexible_or_hybrid_working",
+                  "label": "Take-up of flexible or hybrid working"
+                },
+                {
+                  "value": "parental_or_caring_leave_beyond_the_statutory_mi",
+                  "label": "Parental or caring leave beyond the statutory minimum"
+                },
+                {
+                  "value": "access_to_training_by_gender",
+                  "label": "Access to training by gender"
+                },
+                {
+                  "value": "reporting_of_harassment_or_safety_concerns",
+                  "label": "Reporting of harassment or safety concerns"
+                },
+                {
+                  "value": "none_of_these",
+                  "label": "None of these",
+                  "exclusive": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "stand",
+          "title": "Where you stand",
+          "fields": [
+            {
+              "id": "c3_where_you_stand",
+              "code": "C3.5",
+              "label": "Choose the one statement that best describes your business today.",
+              "type": "single_select",
+              "required": true,
+              "options": [
+                {
+                  "value": 1,
+                  "label": "Some of our practices disadvantage women in pay, progression or conditions."
+                },
+                {
+                  "value": 2,
+                  "label": "We have recognised gaps for women in our workforce and have started to act."
+                },
+                {
+                  "value": 3,
+                  "label": "Women make up a significant share of our workforce, and we go beyond the legal minimum on at least one measure of quality."
+                },
+                {
+                  "value": 4,
+                  "label": "Women make up a significant share of our workforce, and we set targets and report on several measures of quality."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "star",
+          "title": "Your story",
+          "instruction": "Use the STAR method. Not more than 100 words for each step.",
+          "code": "C3.6",
+          "fields": [
+            {
+              "id": "c3_star_s",
+              "letter": "S",
+              "label": "Situation",
+              "prompt": "What made it hard to hire, keep or progress women in a business of your size and sector?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c3_star_t",
+              "letter": "T",
+              "label": "Task",
+              "prompt": "What did you set out to change in women’s employment? Who owned the goal?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c3_star_a",
+              "letter": "A",
+              "label": "Action",
+              "prompt": "What did you do? Name the programme, initiative or policy you carried out, such as recruitment, pay, flexible working, safety, progression or training.",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c3_star_r",
+              "letter": "R",
+              "label": "Result",
+              "prompt": "What changed between 36 months ago and now? How do you know? What will you do next?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            }
+          ]
+        },
+        {
+          "key": "evidence",
+          "title": "Evidence",
+          "note": "Attach at least one item.",
+          "fields": [
+            {
+              "id": "c3_evidence",
+              "type": "evidence",
+              "required": true,
+              "minItems": 1,
+              "maxItems": 3,
+              "maxTotalBytes": 10485760,
+              "linksCountAsItems": true,
+              "linkBytes": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "C4",
+      "title": "Products and services",
+      "intro": "This category looks at whether what you make or sell improves the well-being of women and girls or advances gender equity.",
+      "entry": {
+        "id": "c4_entered",
+        "type": "boolean",
+        "default": true,
+        "label": "Are you entering this category?",
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
+      },
+      "subSteps": [
+        {
+          "key": "facts",
+          "title": "Facts and figures",
+          "helper": "Numbers and percentages, 36 months ago and now.",
+          "columns": [
+            {
+              "key": "ago_36m",
+              "label": "36 months ago"
+            },
+            {
+              "key": "now",
+              "label": "Now"
+            }
+          ],
+          "fields": [
+            {
+              "id": "c4_fig_1",
+              "code": "C4.1",
+              "label": "Number of customers or users",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0
+            },
+            {
+              "id": "c4_fig_2",
+              "code": "C4.2",
+              "label": "Share who are women or girls (%)",
+              "type": "percentage",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0,
+              "max": 100
+            }
+          ]
+        },
+        {
+          "key": "applies",
+          "title": "What applies to you",
+          "fields": [
+            {
+              "id": "c4_applies",
+              "code": "C4.3",
+              "label": "Which of these describe your products or services? Tick all that apply.",
+              "type": "multiselect",
+              "required": true,
+              "minSelected": 1,
+              "options": [
+                {
+                  "value": "designed_for_women_or_girls",
+                  "label": "Designed for women or girls"
+                },
+                {
+                  "value": "improve_their_health_safety_income_or_time",
+                  "label": "Improve their health, safety, income or time"
+                },
+                {
+                  "value": "lower_the_cost_of_or_other_barriers_to_access_fo",
+                  "label": "Lower the cost of, or other barriers to, access for women"
+                },
+                {
+                  "value": "used_mainly_by_women",
+                  "label": "Used mainly by women"
+                },
+                {
+                  "value": "none_of_these",
+                  "label": "None of these",
+                  "exclusive": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "stand",
+          "title": "Where you stand",
+          "fields": [
+            {
+              "id": "c4_where_you_stand",
+              "code": "C4.4",
+              "label": "Choose the one statement that best describes your business today.",
+              "type": "single_select",
+              "required": true,
+              "options": [
+                {
+                  "value": 1,
+                  "label": "Some of our products, pricing or marketing disadvantage women or put them at risk."
+                },
+                {
+                  "value": 2,
+                  "label": "Women use our products, but we have not designed for their needs. We have started to act."
+                },
+                {
+                  "value": 3,
+                  "label": "Our products or services improve the well-being of women or girls, or advance gender equity."
+                },
+                {
+                  "value": 4,
+                  "label": "Our products or services improve women’s well-being or advance gender equity, and we measure the results and use them to improve."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "star",
+          "title": "Your story",
+          "instruction": "Use the STAR method. Not more than 100 words for each step.",
+          "code": "C4.5",
+          "fields": [
+            {
+              "id": "c4_star_s",
+              "letter": "S",
+              "label": "Situation",
+              "prompt": "What need or barrier facing women or girls does your product address, or what made it hard to reach them?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c4_star_t",
+              "letter": "T",
+              "label": "Task",
+              "prompt": "What did you set out to change through your products or services? Who owned the goal?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c4_star_a",
+              "letter": "A",
+              "label": "Action",
+              "prompt": "What did you do? Name the design change, research, pricing, distribution or marketing you carried out.",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c4_star_r",
+              "letter": "R",
+              "label": "Result",
+              "prompt": "What changed in reach and in outcomes for women and girls between 36 months ago and now? How do you know? What will you do next?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            }
+          ]
+        },
+        {
+          "key": "evidence",
+          "title": "Evidence",
+          "note": "Attach at least one item. Images or links to your products help.",
+          "fields": [
+            {
+              "id": "c4_evidence",
+              "type": "evidence",
+              "required": true,
+              "minItems": 1,
+              "maxItems": 3,
+              "maxTotalBytes": 10485760,
+              "linksCountAsItems": true,
+              "linkBytes": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "C5",
+      "title": "Supply and value chain",
+      "intro": "This category looks at women in your supply and value chain: the suppliers, distributors and contractors you work with.",
+      "entry": {
+        "id": "c5_entered",
+        "type": "boolean",
+        "default": true,
+        "label": "Are you entering this category?",
+        "helper": "Businesses complete one to five categories.",
+        "yesLabel": "Yes, enter it",
+        "noLabel": "No, don't enter it",
+        "notEnteredNote": "You're not entering this category, but we ask every business where it stands.",
+        "notEnteredShows": "stand",
+        "notEnteredRule": "When not entered, only the 'Where you stand' sub-step is shown and it is still required. Other sub-steps are not validated or scored."
+      },
+      "subSteps": [
+        {
+          "key": "facts",
+          "title": "Facts and figures",
+          "helper": "Numbers and percentages, 36 months ago and now.",
+          "columns": [
+            {
+              "key": "ago_36m",
+              "label": "36 months ago"
+            },
+            {
+              "key": "now",
+              "label": "Now"
+            }
+          ],
+          "fields": [
+            {
+              "id": "c5_fig_1",
+              "code": "C5.1",
+              "label": "Number of suppliers, distributors and contractors",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0
+            },
+            {
+              "id": "c5_fig_2",
+              "code": "C5.2",
+              "label": "Of whom owned or led by women (number)",
+              "type": "number",
+              "required": true,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0,
+              "lte": "c5_fig_1"
+            },
+            {
+              "id": "c5_fig_3",
+              "code": "C5.3",
+              "label": "Share of spend with women-owned or women-led businesses (%), if you track it",
+              "type": "percentage",
+              "required": false,
+              "columns": [
+                "ago_36m",
+                "now"
+              ],
+              "min": 0,
+              "max": 100
+            }
+          ]
+        },
+        {
+          "key": "applies",
+          "title": "What applies to you",
+          "fields": [
+            {
+              "id": "c5_applies",
+              "code": "C5.4",
+              "label": "Which of these do you do, beyond legal requirements? Tick all that apply.",
+              "type": "multiselect",
+              "required": true,
+              "minSelected": 1,
+              "options": [
+                {
+                  "value": "faster_payment_terms_for_women_owned_suppliers",
+                  "label": "Faster payment terms for women-owned suppliers"
+                },
+                {
+                  "value": "supplier_development_or_capacity_building",
+                  "label": "Supplier development or capacity building"
+                },
+                {
+                  "value": "inclusive_tendering",
+                  "label": "Inclusive tendering"
+                },
+                {
+                  "value": "collect_supplier_diversity_data",
+                  "label": "Collect supplier diversity data"
+                },
+                {
+                  "value": "a_supplier_code_of_conduct_that_covers_gender",
+                  "label": "A supplier code of conduct that covers gender"
+                },
+                {
+                  "value": "none_of_these",
+                  "label": "None of these",
+                  "exclusive": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "stand",
+          "title": "Where you stand",
+          "fields": [
+            {
+              "id": "c5_where_you_stand",
+              "code": "C5.5",
+              "label": "Choose the one statement that best describes your business today.",
+              "type": "single_select",
+              "required": true,
+              "options": [
+                {
+                  "value": 1,
+                  "label": "Some of our sourcing or distribution practices exclude women."
+                },
+                {
+                  "value": 2,
+                  "label": "We have recognised a gap for women in our supply chain and have started to act."
+                },
+                {
+                  "value": 3,
+                  "label": "We have a commitment to women in our supply chain and at least one measure beyond compliance."
+                },
+                {
+                  "value": 4,
+                  "label": "We have a commitment, targets and several measures, and we report progress."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "star",
+          "title": "Your story",
+          "instruction": "Use the STAR method. Not more than 100 words for each step.",
+          "code": "C5.6",
+          "fields": [
+            {
+              "id": "c5_star_s",
+              "letter": "S",
+              "label": "Situation",
+              "prompt": "What made it hard to include women-owned or women-led businesses in your supply chain?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c5_star_t",
+              "letter": "T",
+              "label": "Task",
+              "prompt": "What did you set out to change? Who owned the goal?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c5_star_a",
+              "letter": "A",
+              "label": "Action",
+              "prompt": "What did you do? Name the sourcing, payment, tendering, supplier support or standards you carried out.",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            },
+            {
+              "id": "c5_star_r",
+              "letter": "R",
+              "label": "Result",
+              "prompt": "What changed between 36 months ago and now? How do you know? What will you do next?",
+              "type": "textarea",
+              "required": true,
+              "wordLimit": 100
+            }
+          ]
+        },
+        {
+          "key": "evidence",
+          "title": "Evidence",
+          "note": "Attach at least one item.",
+          "fields": [
+            {
+              "id": "c5_evidence",
+              "type": "evidence",
+              "required": true,
+              "minItems": 1,
+              "maxItems": 3,
+              "maxTotalBytes": 10485760,
+              "linksCountAsItems": true,
+              "linkBytes": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "partD": {
+    "title": "Anything else",
+    "optional": true,
+    "fields": [
+      {
+        "id": "d_anything_else",
+        "label": "Is there anything else you want the judges to know?",
+        "helper": "Not more than 100 words.",
+        "type": "textarea",
+        "required": false,
+        "wordLimit": 100
+      }
+    ]
+  },
+  "partE": {
+    "title": "Capital Pathways Programme",
+    "optional": true,
+    "restricted": true,
+    "intro": "The Capital Pathways Programme is Alitheia's investment readiness programme for founders. It is designed to address the barriers founders face in reaching capital.",
+    "info": "Joining has no effect on your listing. Alitheia's investment team sees your answers only after the list is final.",
+    "fields": [
+      {
+        "id": "e1_join_cpp",
+        "code": "E1",
+        "label": "Do you want to join the Capital Pathways Programme?",
+        "type": "single_select",
+        "required": false,
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No"
+          }
+        ]
+      },
+      {
+        "id": "e2_seek_capital",
+        "code": "E2",
+        "label": "Do you expect to seek outside capital in the next 12 months?",
+        "type": "single_select",
+        "required": false,
+        "options": [
+          {
+            "value": "yes",
+            "label": "Yes"
+          },
+          {
+            "value": "no",
+            "label": "No"
+          },
+          {
+            "value": "not_sure",
+            "label": "Not sure"
+          }
+        ]
+      },
+      {
+        "id": "e3_amount",
+        "code": "E3",
+        "label": "How much?",
+        "helper": "Choose one.",
+        "type": "single_select",
+        "required": false,
+        "showWhen": {
+          "field": "e2_seek_capital",
+          "equals": "yes"
+        },
+        "options": [
+          {
+            "value": "under_200k",
+            "label": "Under £200,000"
+          },
+          {
+            "value": "200k_to_2m",
+            "label": "£200,000 to £2 million"
+          },
+          {
+            "value": "over_2m",
+            "label": "Over £2 million"
+          }
+        ]
+      }
+    ]
+  },
+  "declarations": {
+    "title": "Declarations and consent",
+    "required": {
+      "label": "Tick each statement to submit.",
+      "items": [
+        {
+          "id": "decl_1",
+          "label": "The information is true, and I have authority to apply for this business.",
+          "required": true
+        },
+        {
+          "id": "decl_2",
+          "label": "I have permission to share the evidence I attach, with personal data removed.",
+          "required": true
+        },
+        {
+          "id": "decl_3",
+          "label": "I understand that being listed is not a commitment by Alitheia to invest.",
+          "required": true
+        },
+        {
+          "id": "decl_4",
+          "label": "If we are listed, Alitheia may publish our business name and a short description.",
+          "required": true
+        },
+        {
+          "id": "decl_5",
+          "label": "I have read the governance charter, privacy notice and entry terms.",
+          "required": true,
+          "links": null,
+          "linksRule": "When links to the governance charter, privacy notice and entry terms exist, turn the three names into links. Until then show the statement only, with no placeholder."
+        }
+      ],
+      "note": "decl_5's three documents become links once they exist; no placeholder is shown meanwhile."
+    },
+    "optional": {
+      "label": "Optional.",
+      "items": [
+        {
+          "id": "decl_case_study",
+          "label": "We are willing to be considered for a case study in the Alitheia UK Gendersmart 100 Report. We will give separate written consent before anything is published.",
+          "required": false
+        },
+        {
+          "id": "decl_updates",
+          "label": "We would like updates about the Alitheia UK Gendersmart 100.",
+          "required": false
+        }
+      ]
+    }
+  },
+  "starExample": {
+    "category": "C2",
+    "note": "Illustrative example for the Leadership category.",
+    "S": "We are a 22-person engineering firm. All six senior roles were held by men, and promotion relied on informal sponsorship.",
+    "T": "In January 2026 our founders set a goal of two women in senior roles by December. Our operations director owned it.",
+    "A": "We published promotion criteria, added a panel review for every promotion and paired five women with sponsors.",
+    "R": "By December 2026 two women held senior roles, up from none. Promotion applications from women rose from one to four."
+  },
+  "errorMessages": {
+    "required_text": "This field cannot be empty.",
+    "required_choice": "Choose an answer.",
+    "required_multi": "Tick at least one option.",
+    "required_figure": "Enter a figure.",
+    "required_stand": "Choose the statement that best describes your business.",
+    "eligibility": "Confirm that your business meets every eligibility condition.",
+    "declaration": "Tick this statement to submit your application.",
+    "email": "Enter a valid email address.",
+    "phone": "Enter a valid phone number, using numbers only.",
+    "link": "Enter a valid link starting with http:// or https://.",
+    "number": "Enter numbers only.",
+    "min": "Enter {min} or more.",
+    "max": "Enter {max} or less.",
+    "year_range": "Enter a year between 1800 and {currentYear}.",
+    "word_limit": "Use {limit} words or fewer.",
+    "lte": "This cannot be more than the total.",
+    "evidence_min": "Attach at least one item.",
+    "categories_min": "Enter at least one category.",
+    "submit_failed": "Some sections need attention. Edit the sections marked in red, then submit again."
+  },
+  "uiText": {
+    "tagline": "",
+    "saving": {
+      "notSaved": "Not saved yet. We'll keep trying.",
+      "saveLaterTitle": "Progress saved",
+      "saveLaterBody": [
+        "Your progress has been saved.",
+        {
+          "heading": "Please note"
+        },
+        "To continue where you left off, come back to this page on the same device and in the same browser.",
+        "Don't use a private or incognito window, and don't clear your browsing data, or your saved progress will be lost.",
+        "Saved progress is deleted after 48 hours without any activity."
+      ],
+      "close": "Close"
+    },
+    "start": {
+      "unavailable": "Applications are temporarily unavailable. Please try again in a few minutes."
+    },
+    "expired": {
+      "message": "Your draft has expired because it wasn't used for 48 hours.",
+      "button": "Start a new application"
+    },
+    "review": {
+      "untouchedCategory": "Choose whether to enter this category."
+    },
+    "submit": {
+      "submitting": "Submitting…",
+      "error": "We couldn't submit your application. Please try again."
+    },
+    "confirmation": {
+      "downloadNotice": "Download your report now. You won't be able to come back to this page once you leave it.",
+      "preparingPdf": "Preparing your PDF…",
+      "pdfError": "We couldn't create your PDF. Please try again.",
+      "reportError": "Your application has been submitted, but we couldn't show your report.",
+      "reopened": "This page is no longer available. Your application has already been submitted."
+    },
+    "a11y": {
+      "groupRequired": "required",
+      "groupRequiredRule": "Visually hidden, added to the legend of a tick-all-that-apply group. The individual tick boxes are not marked required."
+    }
+  }
+}

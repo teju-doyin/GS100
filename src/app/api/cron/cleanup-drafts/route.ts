@@ -16,8 +16,6 @@
 import type { NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const dynamic = "force-dynamic";
-
 const BUCKET = "evidence";
 const BATCH = 100;
 const MAX_BATCHES = 50; // stay well inside the function time limit; the rest waits for tomorrow
