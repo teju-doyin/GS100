@@ -15,6 +15,7 @@
 import {
   BASE,
   UUID,
+  sleep,
   check,
   dbNow,
   deleteDraftsSince,
@@ -27,7 +28,16 @@ import {
 } from "./lib/browser.mjs";
 
 const page = await openBrowser();
-const { evaluate, waitFor, path, bodyText, visible, clickSel, clickButton, shot, viewport, goto, consoleErrors, dialogs } = page;
+const { evaluate, waitFor, path, bodyText, visible, clickSel, clickButton, shot, viewport, goto, send, consoleErrors, dialogs } = page;
+
+/** Every visible button, option card, drop-down, summary and step link shows the pointer cursor (decision 37). */
+async function pointers(where) {
+  const r = await evaluate(`(() => {
+    const els = [...document.querySelectorAll('button:not(:disabled), label:has(> input:not(:disabled)), select:not(:disabled), summary, a[href]')].filter(e => e.offsetParent !== null);
+    return { n: els.length, bad: els.filter(e => getComputedStyle(e).cursor !== 'pointer').map(e => e.tagName + ' ' + (e.innerText || '').trim().slice(0, 25)) };
+  })()`);
+  check(r.n > 0 && r.bad.length === 0, `${where}: pointer cursor on all ${r.n} clickable elements${r.bad.length ? `; not on: ${r.bad.join(" | ")}` : ""}`);
+}
 
 const started = dbNow();
 const newestDraft = () => newestSince(started);
@@ -50,6 +60,29 @@ try {
   check(t1.includes("Save and continue later"), "Save and continue later shown (setting on)");
   await shot("desktop-step1");
 
+  // Layout (decisions 36, 37): narrow blue margin, type one step smaller, only the main area scrolls.
+  const layout = await evaluate(`(() => {
+    const main = document.getElementById('main-content'), card = main.parentElement, outer = card.parentElement;
+    return {
+      pad: getComputedStyle(outer).paddingTop + ' ' + getComputedStyle(outer).paddingLeft,
+      cardW: Math.round(card.getBoundingClientRect().width),
+      h1: getComputedStyle(document.querySelector('main h1')).fontSize,
+      body: getComputedStyle(main).fontSize,
+    };
+  })()`);
+  check(layout.pad === "16px 16px" && layout.cardW === 1280 - 32, `desktop: 16 px blue margin, the card ${layout.cardW} px wide at 1280 px (${layout.pad})`);
+  check(layout.h1 === "24px" && layout.body === "15px", `desktop: step heading 24 px (was 30), body text 15 px (was 16): ${layout.h1}, ${layout.body}`);
+  const fixedPanel = await evaluate(`(() => {
+    const main = document.getElementById('main-content'), aside = document.querySelector('aside');
+    const before = aside.getBoundingClientRect().top;
+    main.scrollTop = 400;
+    const r = { scrolled: main.scrollTop > 0, same: aside.getBoundingClientRect().top === before, win: window.scrollY === 0, page: document.scrollingElement.scrollHeight <= innerHeight + 1 };
+    main.scrollTop = 0;
+    return r;
+  })()`);
+  check(fixedPanel.scrolled && fixedPanel.same && fixedPanel.win && fixedPanel.page, `desktop: only the main area scrolls; the side panel stays fixed (${JSON.stringify(fixedPanel)})`);
+  await pointers("step 1");
+
   // Steps 1 and 2 answered (their forms are checked by steps_1_2_check.mjs).
   sql(`update public.applications set ${VALID_A_AND_B_SQL} where id = '${draft}'`);
   // C1's facts answered too, so Next moves through its sub-steps (categories_check.mjs checks the forms).
@@ -57,9 +90,11 @@ try {
   await goto(`${BASE}/apply/step/1`);
   check(await waitFor(async () => (await evaluate("document.getElementById('a_business_name')?.value")) === "Test Business Ltd", "saved answers shown"), "a resumed draft shows its saved answers");
 
-  // 2. Next: saves silently, updates last_step, moves on
+  // 2. Next: saves silently, updates last_step, moves on (from the bottom of the page)
+  await evaluate("document.getElementById('main-content').scrollTop = 99999");
   await clickButton("Next");
   check(await waitFor(async () => (await path()) === "/apply/step/2", "step 2"), "Next moves to step 2");
+  check(await waitFor(() => evaluate("document.getElementById('main-content').scrollTop === 0"), "top", 5000), "desktop: the next step starts at the top of the main area");
   check(await waitFor(() => draftRow() === "2|{1}", "db 2|{1}"), "Next saved: last_step = 2, step 1 visited");
   check(await waitFor(async () => (await bodyText()).includes("10% complete"), "10%"), "progress updates to 10% after the save");
   check(await evaluate(`[...document.querySelectorAll('nav[aria-label="Application steps"] a')][0].innerText.includes('Complete')`), "step 1 shows Complete (check icon with text)");
@@ -71,6 +106,7 @@ try {
   check(t3.toUpperCase().includes("CATEGORY 1 OF 5 · C1"), "eyebrow Category 1 of 5 · C1");
   check(t3.includes("Step 1 of 5"), "sub-step counter Step 1 of 5");
   await shot("desktop-category");
+  await pointers("category facts");
   await clickButton("Next");
   check(await waitFor(async () => (await path()) === "/apply/step/3/applies", "3/applies"), "Next moves through sub-steps");
   await clickButton("Back");
@@ -147,16 +183,44 @@ try {
   await goto(`${BASE}/apply/step/4/star`);
   await waitFor(async () => (await bodyText()).includes("Step 4 of 11"), "mobile loaded");
   check(!(await visible("aside")), "mobile: side panel hidden");
-  check(await visible('button[aria-controls="mobile-steps"]'), "mobile: All steps button");
+  check(await visible('button[aria-controls="mobile-steps-dialog"]'), "mobile: All steps button");
   check(await evaluate(`[...document.querySelectorAll('button[aria-label="Back"]')].some(b => b.offsetParent && b.innerText.trim() === '')`), "mobile: Back is an icon with aria-label=\"Back\"");
   await shot("mobile-category");
+  await pointers("mobile your story");
+
+  // The step list (decision 37): a modal dialog over a dark, slightly blurred backdrop, with a transition.
+  const isOpen = () => evaluate("document.getElementById('mobile-steps-dialog')?.open === true");
   await clickButton("All steps");
-  check(await waitFor(() => visible("#mobile-steps"), "open"), "mobile: All steps opens the step list");
-  check(await evaluate("[...document.querySelectorAll('button')].some(b => b.innerText.trim() === 'Close' && b.offsetParent)"), "mobile: button reads Close while open");
+  check(await waitFor(isOpen, "open"), "mobile: All steps opens the step list");
+  check(await waitFor(() => visible("#mobile-steps"), "visible"), "mobile: the step list is shown");
+  await sleep(400); // the slide-in
+  const drawer = await evaluate(`(() => {
+    const d = document.getElementById('mobile-steps-dialog'), b = getComputedStyle(d, '::backdrop');
+    return { modal: d.matches(':modal'), bg: b.backgroundColor, blur: b.backdropFilter, slide: getComputedStyle(d).transitionDuration, left: Math.round(d.getBoundingClientRect().left) };
+  })()`);
+  check(drawer.modal, "mobile: the step list is modal (the page behind is inert)");
+  check(drawer.bg === "rgba(53, 53, 53, 0.6)" && drawer.blur === "blur(3px)", `mobile: dark, slightly blurred backdrop (${drawer.bg}, ${drawer.blur})`);
+  check(drawer.slide.split(", ").every((d) => d === "0.25s") && drawer.left === 0, `mobile: it slides in from the left with a transition (${drawer.slide})`);
+  check(await evaluate("[...document.querySelectorAll('#mobile-steps button')].some(b => b.innerText.trim() === 'Close' && b.offsetParent)"), "mobile: the list has a Close button");
   await shot("mobile-steps-open");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  check(await waitFor(async () => !(await isOpen()), "escape"), "mobile: Escape closes the step list");
+  check(await waitFor(() => evaluate("document.activeElement?.getAttribute('aria-controls') === 'mobile-steps-dialog'"), "focus back", 3000), "mobile: focus goes back to All steps");
+  await clickButton("All steps");
+  await waitFor(isOpen, "reopen");
+  await sleep(400);
+  for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x: 380, y: 400, button: "left", clickCount: 1 });
+  check(await waitFor(async () => !(await isOpen()), "backdrop click"), "mobile: a click on the backdrop closes the step list");
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  const reduced = await evaluate("getComputedStyle(document.getElementById('mobile-steps-dialog')).transitionDuration");
+  await send("Emulation.setEmulatedMedia", { features: [] });
+  check(reduced.split(", ").every((d) => d === "0s"), `mobile: no transition with prefers-reduced-motion (${reduced})`);
+  await clickButton("All steps");
+  await waitFor(isOpen, "open again");
   await clickSel('#mobile-steps a[href="/apply/step/5"]');
-  check(await waitFor(async () => (await path()) === "/apply/step/5", "5"), "mobile: choosing a step opens it and closes the list");
-  check(!(await visible("#mobile-steps")), "mobile: list closed after choosing");
+  check(await waitFor(async () => (await path()) === "/apply/step/5", "5"), `mobile: choosing a step opens it (${await path()})`);
+  check(await waitFor(async () => !(await isOpen()) && !(await visible("#mobile-steps")), "closed"), "mobile: the list closes after choosing");
 
   check(consoleErrors.length === 0, `no errors in the browser console${consoleErrors.length ? `: ${consoleErrors[0]}` : ""}`);
   check(dialogs.length === 0, `no unexpected browser dialogs${dialogs.length ? `: ${dialogs.join("; ")}` : ""}`);

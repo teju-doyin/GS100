@@ -58,7 +58,7 @@ function StarAnswer({ letter, label, prompt, wordLimit }: { letter: Letter; labe
     <div className="flex gap-4">
       <span
         aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue text-lg font-semibold text-white"
+        className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-blue text-base font-semibold text-white"
       >
         {letter}
       </span>

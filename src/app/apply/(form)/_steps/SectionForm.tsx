@@ -248,7 +248,7 @@ function GroupField({ field }: { field: UiField }) {
   const helperId = `${field.id}-helper`;
   return (
     <fieldset aria-describedby={field.helper ? helperId : undefined}>
-      <legend className="text-base font-medium text-ink">{field.label}</legend>
+      <legend className="text-body font-medium text-ink">{field.label}</legend>
       {field.helper && (
         <p id={helperId} className="mt-1 text-sm text-helper">
           {field.helper}
@@ -271,7 +271,7 @@ function ConfirmAnswer({ field }: { field: UiField }) {
   return (
     <section aria-labelledby={field.heading ? headingId : undefined}>
       {field.heading && (
-        <h2 id={headingId} className="text-lg font-semibold text-ink">
+        <h2 id={headingId} className="text-base font-semibold text-ink">
           {field.heading}
         </h2>
       )}

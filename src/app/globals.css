@@ -23,6 +23,12 @@
   /* Application shell breakpoint (PRD 8): below 860 px the page is full-bleed
      and the side panel becomes a top bar. Use as shell:… */
   --breakpoint-shell: 53.75rem;
+
+  /* Body text in the applicant portal (decision 36): 15 px, one notch under
+     text-base, with helper text (text-sm, 14 px) still smaller. Form inputs
+     keep text-base: below 16 px iPhones zoom in on focus. */
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
 }
 
 /* Poppins is self-hosted by next/font (layout.tsx), exposed as --font-poppins. */
@@ -34,6 +40,64 @@ body {
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+/* Pointer cursor on everything clickable (decision 37). Tailwind 4 leaves
+   buttons on the default cursor; links and option cards already show it. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select:not(:disabled),
+  input:is([type="checkbox"], [type="radio"], [type="file"]):not(:disabled),
+  label:has(> input:not(:disabled)) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Mobile and tablet step list (decision 37): a modal <dialog> that slides in
+ * from the left over a dark, slightly blurred backdrop, and slides out again
+ * on close. allow-discrete keeps it in the top layer until the slide ends.
+ * Browsers without @starting-style simply open and close it at once.
+ */
+.steps-drawer {
+  translate: -100% 0;
+  transition:
+    translate 250ms ease,
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+}
+.steps-drawer[open] {
+  translate: 0 0;
+}
+.steps-drawer::backdrop {
+  background-color: rgb(53 53 53 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color 250ms ease,
+    backdrop-filter 250ms ease,
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+}
+.steps-drawer[open]::backdrop {
+  background-color: rgb(53 53 53 / 0.6);
+  backdrop-filter: blur(3px);
+}
+@starting-style {
+  .steps-drawer[open] {
+    translate: -100% 0;
+  }
+  .steps-drawer[open]::backdrop {
+    background-color: rgb(53 53 53 / 0);
+    backdrop-filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .steps-drawer,
+  .steps-drawer::backdrop {
+    transition: none;
+  }
 }
 
 /* Visible keyboard focus everywhere (WCAG 2.2 AA, PRD 9.1). */

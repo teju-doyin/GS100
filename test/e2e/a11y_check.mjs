@@ -34,7 +34,7 @@ const created = [];
 const titles = new Map();
 
 /** Runs axe on the page as it is now. */
-async function audit(where, { mainHidden = false } = {}) {
+async function audit(where) {
   await evaluate(`window.axe || (0, eval)(${JSON.stringify(AXE)}), true`);
   const r = await evaluate(`axe.run(document, { runOnly: { type: 'tag', values: ${JSON.stringify([...WCAG, "best-practice"])} }, resultTypes: ['violations'] })
     .then(r => r.violations.map(v => ({ id: v.id, impact: v.impact, wcag: v.tags.some(t => ${JSON.stringify(WCAG)}.includes(t)), help: v.help, nodes: v.nodes.map(n => n.target.join(' ')).slice(0, 4), count: v.nodes.length })))`);
@@ -54,15 +54,16 @@ async function audit(where, { mainHidden = false } = {}) {
       title: document.title,
     };
   })()`);
-  // The mobile step list replaces the content (design "Mobile · Step list open"): main is hidden then.
-  const mains = mainHidden ? 0 : 1;
-  check(s.h1 === mains && s.main === mains && s.lang === "en-GB" && s.title.trim().length > 0, `${where}: ${mainHidden ? "main hidden by the step list" : "one h1, one main"}, lang en-GB, a title ("${s.title}")`);
+  check(s.h1 === 1 && s.main === 1 && s.lang === "en-GB" && s.title.trim().length > 0, `${where}: one h1, one main, lang en-GB, a title ("${s.title}")`);
   titles.set(where, s.title);
 }
 
-/** Buttons, links styled as buttons, and option cards: at least 44 px tall (PRD 9.1). */
-async function targets(where) {
-  const small = await evaluate(`[...document.querySelectorAll('main button, main label:has(input[type=radio]), main label:has(input[type=checkbox]), main a.inline-flex, main select, main input:not([type=radio]):not([type=checkbox]):not([type=file])')]
+/** Buttons, links styled as buttons, and option cards: at least 44 px tall (PRD 9.1). root: where to look. */
+async function targets(where, root = "main") {
+  const sel = ["button", "label:has(input[type=radio])", "label:has(input[type=checkbox])", "a.inline-flex", "select", "input:not([type=radio]):not([type=checkbox]):not([type=file])"]
+    .map((s) => `${root} ${s}`)
+    .join(", ");
+  const small = await evaluate(`[...document.querySelectorAll(${JSON.stringify(sel)})]
     .filter(e => e.offsetParent !== null && !e.closest('[data-review-step] ul'))
     .map(e => ({ e, r: e.getBoundingClientRect() }))
     .filter(({ r }) => r.height > 0 && r.height < 44)
@@ -75,6 +76,7 @@ const keys = {
   Space: { key: " ", code: "Space", windowsVirtualKeyCode: 32, text: " " },
   Enter: { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" },
   ArrowDown: { key: "ArrowDown", code: "ArrowDown", windowsVirtualKeyCode: 40 },
+  Escape: { key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 },
 };
 async function press(name, modifiers = 0) {
   const k = keys[name];
@@ -312,9 +314,16 @@ try {
   await open("/apply/step/4/star");
   await audit("C2 your story (mobile)");
   await clickButton("All steps");
-  await waitFor(() => evaluate("!!document.getElementById('mobile-steps')"), "steps open", 5000);
-  await audit("mobile step list open", { mainHidden: true });
-  await targets("mobile step list open");
+  await waitFor(() => evaluate("document.getElementById('mobile-steps-dialog')?.open === true"), "steps open", 5000);
+  await sleep(400); // the slide-in
+  await audit("mobile step list open");
+  await targets("mobile step list open", "#mobile-steps");
+  check(await evaluate("document.activeElement?.closest('#mobile-steps-dialog') !== null"), "mobile step list open: focus moves into the dialog");
+  await press("Escape");
+  check(
+    await waitFor(() => evaluate("document.getElementById('mobile-steps-dialog').open === false && document.activeElement?.getAttribute('aria-controls') === 'mobile-steps-dialog'"), "closed", 3000),
+    "mobile step list: Escape closes it and focus returns to All steps",
+  );
   await viewport(1280, 1000);
 
   // --- Review: the alert after a failed submit ------------------------------------------------

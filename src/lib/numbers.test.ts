@@ -1,5 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { numberInputText, parseNumberInput } from "./numbers";
+import { numberInputText, numbersOnly, parseNumberInput } from "./numbers";
+
+describe("numbersOnly (facts and figures, decision 38)", () => {
+  it("keeps digits and one decimal point", () => {
+    expect(numbersOnly("12", false)).toBe("12");
+    expect(numbersOnly("22.5", false)).toBe("22.5");
+    expect(numbersOnly("1.2.3", false)).toBe("1.23");
+    expect(numbersOnly(".5", false)).toBe(".5");
+  });
+
+  it("drops letters and other characters, typed or pasted", () => {
+    expect(numbersOnly("abc", false)).toBe("");
+    expect(numbersOnly("12a", false)).toBe("12");
+    expect(numbersOnly("about 20", false)).toBe("20");
+    expect(numbersOnly("1,250", false)).toBe("1250");
+    expect(numbersOnly("45%", false)).toBe("45");
+    expect(numbersOnly("£1 000", false)).toBe("1000");
+    expect(numbersOnly("1e5", false)).toBe("15");
+  });
+
+  it("drops the minus sign where negative values are not allowed", () => {
+    expect(numbersOnly("-3", false)).toBe("3");
+    expect(numbersOnly("-", false)).toBe("");
+  });
+
+  it("keeps a leading minus sign where negative values are allowed (C3.3)", () => {
+    expect(numbersOnly("-4.5", true)).toBe("-4.5");
+    expect(numbersOnly("-", true)).toBe("-");
+    expect(numbersOnly(" -4", true)).toBe("-4");
+    expect(numbersOnly("4-5", true)).toBe("45");
+    expect(numbersOnly("--4", true)).toBe("-4");
+    expect(numbersOnly("4", true)).toBe("4");
+  });
+});
 
 describe("parseNumberInput", () => {
   it("empty is null", () => {

@@ -15,7 +15,7 @@ export function StatementCard({ number, label, className = "", ...props }: State
     <label
       className={
         "group flex min-h-11 cursor-pointer items-center gap-4 rounded-xl border border-off-white bg-page px-5 py-4 " +
-        "text-base text-ink transition-colors hover:border-input-border " +
+        "text-body text-ink transition-colors hover:border-input-border " +
         "has-checked:border-blue has-checked:bg-white-soft " +
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue " +
         "has-disabled:cursor-not-allowed has-disabled:opacity-50 " +

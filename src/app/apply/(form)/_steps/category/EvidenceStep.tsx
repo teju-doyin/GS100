@@ -216,7 +216,7 @@ export function EvidenceStep({ sub, code }: { sub: SubStepUi; code: CategoryCode
           <FieldError id="evidence_count-error" message={error} />
 
           <div className="mt-6">
-            <label htmlFor="evidence-link" className="block text-base font-medium text-ink">
+            <label htmlFor="evidence-link" className="block text-body font-medium text-ink">
               {copy.linkLabel}
             </label>
             <div className="mt-2 flex gap-3">

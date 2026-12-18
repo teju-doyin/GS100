@@ -82,7 +82,7 @@ function SavedDialog() {
       aria-labelledby="saved-title"
       className="m-auto w-[min(32rem,calc(100%-2.5rem))] rounded-xl p-6 text-ink backdrop:bg-ink/50"
     >
-      <h2 id="saved-title" className="text-xl font-semibold text-blue">
+      <h2 id="saved-title" className="text-lg font-semibold text-blue">
         {shell.saved.title}
       </h2>
       <p className="mt-3">{shell.saved.comeBack}</p>

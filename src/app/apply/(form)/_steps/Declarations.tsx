@@ -36,7 +36,7 @@ export function Declarations({ groups }: { groups: DeclarationGroups }) {
 function Group({ id, label, items }: { id: string; label: string; items: Item[] }) {
   return (
     <fieldset id={id}>
-      <legend className="text-lg font-medium text-ink">{label}</legend>
+      <legend className="text-base font-medium text-ink">{label}</legend>
       <div className="mt-3 flex flex-col gap-3">
         {items.map((item) => (
           <Statement key={item.id} item={item} />

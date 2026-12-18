@@ -86,7 +86,7 @@ export function CategoryBody({
         })}
       </ol>
       <p className="mt-8 text-sm text-ink">{shell.subStepCounter(index + 1, SUB_KEYS.length)}</p>
-      <h2 className="mt-1 text-xl font-semibold text-ink">{titles[sub]}</h2>
+      <h2 className="mt-1 text-lg font-semibold text-ink">{titles[sub]}</h2>
       {def && RENDERED.categories[code][sub] ? <SubStep sub={def} code={code} example={example} /> : <Placeholder />}
     </>
   );

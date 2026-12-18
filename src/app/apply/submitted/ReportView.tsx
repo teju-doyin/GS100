@@ -89,7 +89,7 @@ function Bar({ level }: { level: number }) {
 
 function H3({ children, id }: { children: ReactNode; id?: string }) {
   return (
-    <h3 id={id} className="text-xl font-bold text-ink uppercase">
+    <h3 id={id} className="text-lg font-bold text-ink uppercase">
       {children}
     </h3>
   );
@@ -102,7 +102,7 @@ export function ReportView({ report, actions }: { report: Report; actions?: Reac
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className={`${eyebrow} text-blue`}>{report.eyebrow}</p>
-          <h2 id="report-title" className="mt-2 text-3xl font-bold text-ink">
+          <h2 id="report-title" className="mt-2 text-2xl font-bold text-ink">
             {report.title}
           </h2>
           <p id="report-submitted" className="mt-1 text-helper">
@@ -114,7 +114,7 @@ export function ReportView({ report, actions }: { report: Report; actions?: Reac
 
       <div id="report-position" className="mt-8 bg-blue p-6 text-white shell:p-8">
         <p className={eyebrow}>{position.eyebrow}</p>
-        <p id="report-headline" className="mt-2 max-w-md text-2xl leading-tight font-bold shell:text-3xl">
+        <p id="report-headline" className="mt-2 max-w-md text-xl leading-tight font-bold shell:text-2xl">
           {position.headline}
         </p>
         <Strip
@@ -123,7 +123,7 @@ export function ReportView({ report, actions }: { report: Report; actions?: Reac
           tone={(n) => (n === position.overall ? "current" : "other")}
           below={{ [position.overall]: position.youAreHere }}
         />
-        <p id="report-meaning" className="mt-6 border-t border-white/25 pt-6 text-lg leading-relaxed">
+        <p id="report-meaning" className="mt-6 border-t border-white/25 pt-6 text-base leading-relaxed">
           {position.meaning}
         </p>
       </div>
@@ -136,7 +136,7 @@ export function ReportView({ report, actions }: { report: Report; actions?: Reac
             <li key={row.code} data-category={row.code} className="border-b border-off-white py-4">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="w-7 text-sm font-bold text-blue">{row.code}</span>
-                <span className={`text-lg font-semibold ${row.level ? "text-ink" : "text-helper"}`}>{row.title}</span>
+                <span className={`text-base font-semibold ${row.level ? "text-ink" : "text-helper"}`}>{row.title}</span>
                 {row.strongestBadge && (
                   <span data-badge className="bg-white-soft px-2 py-1 text-xs font-bold tracking-[0.1em] text-blue uppercase">
                     {row.strongestBadge}
@@ -164,7 +164,7 @@ export function ReportView({ report, actions }: { report: Report; actions?: Reac
               <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue text-sm font-bold text-white">
                 {i + 1}
               </span>
-              <span className="pt-1 text-lg text-ink">{s}</span>
+              <span className="pt-1 text-base text-ink">{s}</span>
             </li>
           ))}
         </ol>
@@ -173,8 +173,8 @@ export function ReportView({ report, actions }: { report: Report; actions?: Reac
       {caseStudy && (
         <div id="report-case-study" className="mt-10 bg-cream p-6 shell:p-8">
           <p className={`${eyebrow} text-blue`}>{caseStudy.eyebrow}</p>
-          <h3 className="mt-3 text-3xl font-bold text-ink">{caseStudy.company}</h3>
-          <p className="mt-3 text-lg leading-relaxed text-ink">{caseStudy.intro}</p>
+          <h3 className="mt-3 text-2xl font-bold text-ink">{caseStudy.company}</h3>
+          <p className="mt-3 text-base leading-relaxed text-ink">{caseStudy.intro}</p>
           <Strip
             levels={report.levels}
             tone={(n) => (n === caseStudy.from ? "before" : n === caseStudy.to ? "after" : "plain")}

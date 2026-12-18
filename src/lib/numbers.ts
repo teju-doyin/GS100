@@ -13,6 +13,19 @@ export function parseNumberInput(text: string): number | string | null {
   return /^-?\d+(\.\d+)?$/.test(plain) ? Number(plain) : trimmed;
 }
 
+/**
+ * Facts and figures cells accept numbers only (decision 38): as the applicant
+ * types or pastes, everything but digits and the first decimal point is
+ * dropped. A minus sign is kept only at the start, and only where the row
+ * allows negative values (C3.3). The server still checks every value.
+ */
+export function numbersOnly(text: string, allowNegative: boolean): string {
+  const negative = allowNegative && text.trimStart().startsWith("-");
+  const [whole, ...rest] = text.replace(/[^\d.]/g, "").split(".");
+  const kept = rest.length ? `${whole}.${rest.join("")}` : whole;
+  return (negative ? "-" : "") + kept;
+}
+
 /** The text to show for a stored value. */
 export function numberInputText(value: unknown): string {
   if (typeof value === "number") return String(value);

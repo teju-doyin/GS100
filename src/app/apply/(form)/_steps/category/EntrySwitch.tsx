@@ -18,7 +18,7 @@ export function EntrySwitch({ step, entry }: { step: number; entry: CategoryUi["
   const option = (value: boolean, label: string) => (
     <label
       className={
-        "flex min-h-11 cursor-pointer items-center rounded-lg px-5 text-base transition-colors " +
+        "flex min-h-11 cursor-pointer items-center rounded-lg px-5 text-body transition-colors " +
         "has-checked:bg-page has-checked:font-semibold has-checked:text-blue has-checked:shadow-sm " +
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue text-ink"
       }
@@ -39,7 +39,7 @@ export function EntrySwitch({ step, entry }: { step: number; entry: CategoryUi["
   return (
     <div className="mt-8 flex flex-col gap-4 rounded-xl border border-off-white px-6 py-5 shell:flex-row shell:items-center shell:justify-between">
       <div>
-        <p id={labelId} className="text-base font-semibold text-ink">
+        <p id={labelId} className="text-body font-semibold text-ink">
           {entry.label}
         </p>
         {entry.helper && (

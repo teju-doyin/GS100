@@ -21,7 +21,7 @@ export function StepView({ step, sub }: { step: number; sub: SubKey | null }) {
   return (
     <>
       <p className="text-xs font-semibold tracking-[0.2em] text-ink uppercase">{eyebrow}</p>
-      <h1 tabIndex={-1} className="mt-3 text-3xl font-semibold text-blue outline-none">
+      <h1 tabIndex={-1} className="mt-3 text-2xl font-semibold text-blue outline-none">
         {title}
       </h1>
       {intro && <p className="mt-4 max-w-[70ch] text-ink">{intro}</p>}

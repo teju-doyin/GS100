@@ -53,7 +53,7 @@ export function Field({ id, label, helper, error, after, notice, labelSize = "de
     <div>
       <label
         htmlFor={id}
-        className={labelSize === "sub" ? "block text-sm text-ink" : "block text-base font-medium text-ink"}
+        className={labelSize === "sub" ? "block text-sm text-ink" : "block text-body font-medium text-ink"}
       >
         {label}
       </label>

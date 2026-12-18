@@ -38,7 +38,7 @@ export function OptionGroup(props: OptionGroupProps) {
 
   return (
     <fieldset id={id} aria-describedby={describedBy} aria-invalid={error ? true : undefined}>
-      <legend id={`${id}-legend`} className="text-lg font-medium text-ink">
+      <legend id={`${id}-legend`} className="text-base font-medium text-ink">
         {legend}
       </legend>
       {helper && (

@@ -124,6 +124,22 @@ try {
           (await evaluate(`document.getElementById('${cell("C3.1", "now")}').inputMode`)) === "decimal",
         "C3: the pay gap cells get the full keyboard (minus sign); other cells the number pad",
       );
+      // Numbers only (decision 38): letters and other characters never appear, typed or pasted;
+      // a decimal point is kept, and a minus sign only where negative values are allowed (C3.3).
+      const valueOf = (id) => evaluate(`document.getElementById(${JSON.stringify(id)}).value`);
+      await fill(cell("C3.1", "now"), "-1,250.5.0%");
+      check((await valueOf(cell("C3.1", "now"))) === "1250.50", "C3: pasted text in a figure keeps digits and one decimal point, no minus sign (C3.1)");
+      await fill(cell("C3.3", "now"), "-4.5 per cent");
+      check((await valueOf(cell("C3.3", "now"))) === "-4.5", "C3: the pay gap keeps its minus sign, letters dropped (C3.3)");
+      await fill(cell("C3.1", "now"), "10");
+      await evaluate(`(() => { const i = document.getElementById('${cell("C3.1", "now")}'); i.focus(); i.setSelectionRange(1, 1); })()`);
+      await page.send("Input.insertText", { text: "a5" });
+      await sleep(150);
+      check(
+        (await valueOf(cell("C3.1", "now"))) === "150" && (await evaluate(`document.getElementById('${cell("C3.1", "now")}').selectionStart`)) === 2,
+        "C3: typing a letter shows nothing and the caret stays in place (1|0 + 'a5' = 15|0)",
+      );
+      await fill(cell("C3.1", "now"), typed["C3.1"].now);
       await shot("c3-facts");
     }
     await next();

@@ -234,7 +234,10 @@ export function ShellProvider({ data, children }: { data: ShellData; children: R
   // New page: move focus to its heading for screen readers. Next keeps the
   // previous page mounted but hidden, and the new one can show a frame
   // later, so wait (briefly) for a visible heading.
+  // On desktop only the main area scrolls (decision 37), so it starts each
+  // page at the top itself; on mobile the window scrolls and Next handles it.
   useEffect(() => {
+    document.getElementById("main-content")?.scrollTo({ top: 0 });
     let frame = 0;
     const until = performance.now() + 2000;
     const tryFocus = () => {

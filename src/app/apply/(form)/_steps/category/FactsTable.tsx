@@ -4,7 +4,7 @@ import { useState } from "react";
 import { controlClass } from "@/components/ui/Field";
 import { FieldError } from "@/components/ui/FieldError";
 import { shell } from "@/content/shell";
-import { numberInputText, parseNumberInput } from "@/lib/numbers";
+import { numberInputText, numbersOnly, parseNumberInput } from "@/lib/numbers";
 import { useAnswer } from "../useAnswer";
 import type { SubStepUi } from "./types";
 
@@ -80,7 +80,8 @@ export function FactsTable({ sub }: { sub: SubStepUi }) {
 
 /**
  * negative: the row may be below zero (C3.3, gender pay gap). Phone number
- * pads have no minus key, so such cells get the full keyboard.
+ * pads have no minus key, so such cells get the full keyboard. Every cell
+ * accepts numbers only; the minus sign only where negative is true.
  */
 function FigureCell(props: {
   rowCode: string;
@@ -122,8 +123,17 @@ function FigureCell(props: {
           className={`${controlClass(!!error)} min-h-11 ${percent ? "pl-9" : ""}`}
           value={text}
           onChange={(e) => {
-            setText(e.target.value);
-            const next = { ...figures, [rowCode]: { ...(figures[rowCode] ?? {}), [column]: parseNumberInput(e.target.value) } };
+            // Numbers only (decision 38): letters and other characters never appear.
+            const input = e.currentTarget;
+            const typed = input.value;
+            const clean = numbersOnly(typed, negative);
+            if (clean !== typed && input.selectionStart !== null) {
+              // Keep the caret where it was, less the characters dropped before it.
+              const caret = numbersOnly(typed.slice(0, input.selectionStart), negative).length;
+              requestAnimationFrame(() => input.setSelectionRange(caret, caret));
+            }
+            setText(clean);
+            const next = { ...figures, [rowCode]: { ...(figures[rowCode] ?? {}), [column]: parseNumberInput(clean) } };
             set(next, key);
           }}
         />

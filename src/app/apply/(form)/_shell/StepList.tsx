@@ -34,18 +34,22 @@ export function ProgressSummary() {
   );
 }
 
-/** Grouped step list with statuses; the current category's sub-steps nested under it. */
-export function StepList({ onNavigate }: { onNavigate?: () => void }) {
+/**
+ * Grouped step list with statuses; the current category's sub-steps nested
+ * under it. idPrefix keeps ids unique: the list is in both the desktop side
+ * panel and the mobile dialog.
+ */
+export function StepList({ onNavigate, idPrefix = "steps" }: { onNavigate?: () => void; idPrefix?: string }) {
   const { location, statuses, subDone, leaveTo } = useShell();
 
   return (
     <nav aria-label="Application steps">
       {GROUPS.map((group) => (
         <div key={group} className="mt-7 first:mt-0">
-          <p id={`steps-${group}`} className="mb-2 text-xs font-semibold tracking-[0.12em] text-ink uppercase">
+          <p id={`${idPrefix}-${group}`} className="mb-2 text-xs font-semibold tracking-[0.12em] text-ink uppercase">
             {shell.groups[group]}
           </p>
-          <ol aria-labelledby={`steps-${group}`} className="space-y-1">
+          <ol aria-labelledby={`${idPrefix}-${group}`} className="space-y-1">
             {STEPS.filter((s) => s.group === group).map((s) => {
               const isCurrent = location?.step === s.n;
               const status = statuses[s.n];

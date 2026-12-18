@@ -42,14 +42,14 @@ export function Submitted() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-page shell:bg-blue shell:px-6 shell:py-10">
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1200px] outline-none bg-page px-5 py-10 shell:rounded-2xl shell:px-12 shell:py-16">
-        <div id="confirmation" className="mx-auto max-w-3xl text-ink">
+    <div className="min-h-screen bg-page text-body shell:bg-blue shell:p-4">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] outline-none bg-page px-5 py-10 shell:rounded-2xl shell:px-14 shell:py-14">
+        <div id="confirmation" className="mx-auto max-w-4xl text-ink">
           {confirmation ? (
             <Confirmed c={confirmation} heading={heading} />
           ) : (
             <>
-              <h1 ref={heading} tabIndex={-1} className="text-3xl font-semibold text-blue focus:outline-none">
+              <h1 ref={heading} tabIndex={-1} className="text-2xl font-semibold text-blue focus:outline-none">
                 {t.title}
               </h1>
               <p id="confirmation-gone" className="mt-6">
@@ -59,7 +59,7 @@ export function Submitted() {
           )}
         </div>
       </main>
-      <footer className="mt-6 hidden text-center text-sm text-white shell:block">{shell.tagline}</footer>
+      <footer className="hidden pt-3 text-center text-sm text-white shell:block">{shell.tagline}</footer>
     </div>
   );
 }
@@ -83,10 +83,10 @@ function Confirmed({ c, heading }: { c: Confirmation; heading: React.RefObject<H
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
       </span>
-      <h1 ref={heading} tabIndex={-1} className="mt-6 text-4xl font-semibold text-blue focus:outline-none">
+      <h1 ref={heading} tabIndex={-1} className="mt-6 text-3xl font-semibold text-blue focus:outline-none">
         {t.title}
       </h1>
-      <p id="thank-you" className="mt-4 text-lg text-ink">
+      <p id="thank-you" className="mt-4 text-base text-ink">
         {before}
         <strong className="font-semibold">{name}</strong>
         {after}
@@ -96,7 +96,7 @@ function Confirmed({ c, heading }: { c: Confirmation; heading: React.RefObject<H
       </p>
 
       <section aria-labelledby="answers-title" className="mt-12">
-        <h2 id="answers-title" className="text-2xl font-semibold text-ink">
+        <h2 id="answers-title" className="text-xl font-semibold text-ink">
           {t.answersTitle}
         </h2>
         <div className="mt-6 flex flex-col gap-4">
@@ -117,7 +117,7 @@ function Confirmed({ c, heading }: { c: Confirmation; heading: React.RefObject<H
       <InfoBox id="download-now">{t.downloadNow}</InfoBox>
 
       <section aria-labelledby="next-title" className="mt-12">
-        <h2 id="next-title" className="text-xl font-semibold text-ink">
+        <h2 id="next-title" className="text-lg font-semibold text-ink">
           {t.nextTitle}
         </h2>
         <ol id="what-next" className="mt-4 border-t border-off-white">

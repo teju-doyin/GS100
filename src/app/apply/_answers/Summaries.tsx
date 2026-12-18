@@ -57,7 +57,7 @@ export function SectionCard({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {step.part && step.part !== step.label && <span className="text-sm font-semibold text-ink">{step.part}</span>}
-        <h2 id={titleId} className="text-lg font-semibold text-blue">
+        <h2 id={titleId} className="text-base font-semibold text-blue">
           {step.label}
         </h2>
         {status && <StatusPill status={status} />}
